@@ -70,28 +70,65 @@ One reader for names and one for addresses, in the engine, used by the engine an
 what follows from being told about a control instead of seeing it: a role it cannot check, facts the caller left out,
 and the caller's flags.
 
-1. **Nothing in a name is set aside unread.** A name is safe only when every part of it is accounted for: one safe
-   word or phrase, then pieces of interface, small words, plain small numbers and decoration (arrows, chevrons,
-   crosses). An identifier is accounted for only after a word for reading or returning ("View PO-1042",
-   "Back to PO-1042"). An amount, a percentage, a numbered reference or a pictograph is never accounted for.
-2. **Cancel, close, end or stop in front of an identifier ends that record**, as in front of a business object.
-3. **A word with a business meaning is not a piece of interface.** "orden" and "ordenes" are business objects.
-4. **The tail of "More options for …" is a name only when it reads as one.** The gate's `wordsAfterMenu` has the
-   reading; it belongs in the engine.
-5. **In a dialog only a way out is safe by its name.** Any other control does what the dialog proposes. When the
-   title is neither about the interface itself nor a proposal the reader knows, the control is unknown: a run asks a
-   person and shows the dialog's title and text, and discovery leaves it alone. "No" and "Cancel" are not the way out
-   where the title asks whether to keep or to cancel something.
-6. **A link's address is read.** An instruction word in it makes the link a commit, or destructive when the word is.
-   Opening any other address counts as a read, as the protocol defines it; other languages and encoded values are a
-   stated limit, not a claim.
+1. **Nothing in a name is set aside unread.** The reader keeps what it takes out of a name (identifiers, figures,
+   pictographs, the tail after "More options for") and every verdict says what it did with each. A name is safe only
+   when every part of it is accounted for:
+   - one safe word or phrase, then pieces of interface, small words and plain numbers of one or two digits;
+   - decoration: arrows, chevrons, crosses, signs of comparison, punctuation;
+   - an identifier only after a word for reading, opening, showing or moving between records ("View PO-1042",
+     "Open PAY-3020", "Back to PO-1042", "Next PO-1043"). After a go-ahead ("Continue PO-1042") or a way out other
+     than cancel and close it is not accounted for: unknown;
+   - never an amount, a percentage, a decimal number, a numbered reference ("#4521") or a pictograph: unknown.
+2. **Cancel, close, end or stop in front of an identifier ends that record**, as in front of a business object:
+   destructive, in a control's name and in a dialog's title. A piece of interface in the name still wins
+   ("Close menu for PO-1042").
+3. **A word with a business meaning is not a piece of interface.** "orden" and "ordenes" are business objects. Go
+   through both interface lists once with that question and say what else moved.
+4. **The tail of "More options for …" is a name only when it reads as one.** After "this order" and the like, and
+   after punctuation, the words are wording and are read as such. A part that begins with an instruction after "and"
+   or "then" may be a record's name, so the control is unknown, not safe. The gate's `wordsAfterMenu` has this
+   reading; it moves into the engine.
+5. **In a dialog only a way out is safe by its name, and agreement is never navigation.**
+   - A way out (cancel, close, back, no, not now) stays safe, except where it may be the consequential answer:
+     "Cancel" where the title speaks of cancelling, closing, stopping or ending, in any form and in the other common
+     languages; "No", "Not now" or "Later" where the title asks whether to keep something. Those are unknown.
+   - Words that only show, read or step ("Show details", "Help", "Next", "Back", "Skip") keep their own reading,
+     unless the title is destructive or a commit, where everything but a way out does what the title says (as today).
+   - Words that agree ("OK", "Continue", "Proceed", "Done", "Got it", "I understand", and their Spanish forms) do
+     what the dialog proposes. They are safe only when the title is about looking at things and nothing else
+     (filters, columns, sorting, steps, help, details). A title about something that is stored (settings, options,
+     preferences, edits, changes) is not such a title. In every other dialog an agreement is unknown, with the reason
+     "nothing in the dialog's name says what going ahead does".
+6. **A link's address is read, by the one address reader.** The gate's address reading moves to the engine
+   (`lib/synforma/interaction/`), and `classifyControl` uses it for a link with a real destination: an instruction
+   word in the address makes the link a commit, or destructive when the word is; "log out" and its forms are a
+   commit. Opening any other address counts as a read, as the protocol defines GET. English and Spanish only; another
+   language, an encoded value and a word inside a host or user name are a stated limit in ENGINE.md, not a claim.
+   A tab stays trusted by the engine, which sees a real one; the gate, which is only told, keeps asking.
+
+Unknown is the answer wherever the reader is not sure. In the engine that means: a run asks a person unless discovery
+saw what the control does, and discovery itself tries it only where it tries unknown controls today (menu items,
+disclosures), never as a forward step and never as a way out.
+
+### The gate after this
+
+- `gate.ts` loses every rule that reads a name or an address by itself. What remains, as a short written list that
+  the differential check enforces: the caller's flags; a role the gate cannot see (it reads a tab, link or menu item
+  also as a button); kinds that contradict roles; facts left out (no name, no address, no current address); secrets
+  and files; keys.
+- The principle published by `synforma_read_rules` is checked against behaviour by a spec, not written by hand.
+- `GATE_RULES_VERSION` goes up.
 
 ## What this changes in Synforma's own runs (to decide and to show)
 
 - The CRM practice application interrupts with a dialog "Data quality reminder" and one button, "I understand".
   Today a run clicks it. Under rule 5 the run stops and shows the reminder to the person, who acknowledges it. That
   agrees with the judgment rule (an agent makes no first-person statement for a person), and it changes the main
-  demonstration and its browser specs.
+  demonstration and its browser specs. The request to the person must carry the dialog's title and its text, so
+  that they see what they acknowledge; a request that only names the button would be worse than today.
+- The rules' planner proposes what to click with word lists of its own (`NEXT_RE` and `DISMISS_RE` in
+  `planner/heuristic.ts`, `NEXT_RE` in the explorer, `BACK_RE` in the ledger). They only propose; the reader decides
+  whether a proposal is performed without asking. They stay, and the document says so.
 - Every other effect has to be measured: run discovery on the five applications before and after, and list each
   control that is no longer tried and each step that now asks.
 

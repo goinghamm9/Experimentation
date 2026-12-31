@@ -5,6 +5,9 @@ Workflow script: `../workflows/wf-agent-connections.js`. The complete result, wi
 
 Head after the second repair: `f91b525`. **The second repair has not been attacked.**
 
+Checked by the coordinator at `f91b525` on 31 December, 22:13 to 22:33 UTC: typecheck, lint, all 12 unit specs
+(gate 919 checks, mcp 254), the build, and the full browser run: 20 of 20 spec files, 641 checks, no retry.
+
 ## Gate and endpoint builder
 
 Build steps 1 to 7 are done and pushed to claude/agent-connections (last commit d5d42eb). POST /api/mcp answers 404 until SYNFORMA_MCP_TOKEN holds a value of 32 characters or more. It then offers exactly three deterministic tools: synforma_classify_action, synforma_read_rules and synforma_structure_objective.
