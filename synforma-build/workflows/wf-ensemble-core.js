@@ -227,7 +227,7 @@ const FINDINGS = {
   required: ['lens', 'findings', 'checked_and_sound', 'spec_gaps', 'brief_unclear'],
 }
 
-const attacker = (lens, round, earlier) => `${common(MAIN, ` For this task you change NOTHING in the working copy: it is shared with two other reviewers who work at the same time. Write every script and every copy under /tmp/ensemble-review/r${round}-${lens.key}/ (make a private copy of the sources there when you need to break something: rsync the working copy without node_modules and .next, and link node_modules), and run scripts with npx tsx from the working copy or your private copy. Do not commit, do not push, do not run npm run build.`)}
+const attacker = (lens, round, earlier) => `${common(MAIN, ` For this task you change NOTHING in the working copy: it is shared with two other reviewers who work at the same time. Write every script and every copy under /tmp/ensemble-review/r${round}-${lens.key}/ (make a private copy of the sources there when you need to break something: cp -a the folders lib, verify and scripts and the files in the top folder, never node_modules or .next, and make node_modules a symbolic link to the working copy's; rsync is not installed), and run scripts with npx tsx from the working copy or your private copy. Do not commit, do not push, do not run npm run build.`)}
 
 YOUR TASK: attack the core of the planning ensemble on this branch (lib/synforma/ensemble/, its specs verify/ensemble.spec.ts and verify/ensemble-exam.spec.ts). It won a three-way competition and passed a hidden examination, so the easy faults are gone. You are one of three reviewers, each with a different lens; stay on yours.
 
