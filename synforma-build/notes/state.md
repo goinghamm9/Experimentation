@@ -1,6 +1,6 @@
 # State of the Synforma enhancement work
 
-Written 31 December 2026, about 20:30 UTC, after the machine was replaced.
+First written 31 December 2026, about 20:30 UTC, after the machine was replaced. Brought up to date at 22:35 UTC.
 
 ## What exists (pushed to goinghamm9/synforma)
 
@@ -9,6 +9,19 @@ Written 31 December 2026, about 20:30 UTC, after the machine was replaced.
 | `main` | `5e4cd01` | the published prototype | |
 | `claude/planner-routes-trust-fixes` (draft pull request 29) | `d06e8a8` | planner fixes, guarded model routes, trust vocabulary, runner fixes (approval bound to the live control, a check right before the click, evidence with its route, a truthful ledger and Undo), the planner time limit | CI green; 946 unit checks, 19 browser spec files |
 | `claude/model-mesh` (draft pull request 30, based on 29) | `6d1ce90` | a model per planner job, named open-model endpoints, the model matrix in Settings, model activity | CI green; model-mesh.spec has 230 checks |
+| `claude/judgment-fix` (based on 29) | moving | the judgment rule in its second-pass form; three builders in turn, then three reviewers | workflow `wf-judgment-rule.js`, run `wf_002ccbf7-097`, still running at 22:35 |
+| `claude/agent-connections` (based on 29) | `f91b525` | the action gate, an MCP endpoint with three rule-based tools behind a token, the Settings section | two review rounds, 51 demonstrated problems repaired (two partly); the second repair not attacked; see `review/agent-connections-rounds.md` |
+| `claude/planning-ensemble` and `-a`, `-b`, `-c`, `-exam` (based on 30) | `6d1ce90` at the start | the ensemble core competition | workflow `wf-ensemble-core.js`, run `wf_634ab693-700`, started 22:32 |
+| `claude/snapshots/<working copy>` | moving | safety copies of uncommitted work, pushed every ten minutes; never merged, deleted when the work has landed | |
+
+## Open findings and decisions
+
+- **The engine's name reader sets parts of a name aside unread** (`review/z-vocabulary.md`). Found by the attack on
+  the agent gate, confirmed by a probe of the engine itself. Not repaired in the engine. To be built after the
+  judgment rule lands, on the same line, then the gate is simplified onto the shared reader and attacked again.
+- **Agent connections has no pull request.** None was asked for. The branch is complete as stage 1.
+- A snapshot loop cannot run without end: the platform stops a background command after two hours and asks that an
+  endless one is not restarted. A run of eleven rounds ends by itself and is started again at each check-in.
 
 ## What was lost on 31 December (never pushed)
 
