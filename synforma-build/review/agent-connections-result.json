@@ -1,0 +1,1320 @@
+{
+ "endpoint": {
+  "summary": "Build steps 1 to 7 are done and pushed to claude/agent-connections (last commit d5d42eb). POST /api/mcp answers 404 until SYNFORMA_MCP_TOKEN holds a value of 32 characters or more. It then offers exactly three deterministic tools: synforma_classify_action, synforma_read_rules and synforma_structure_objective.\n\nThe gate (lib/synforma/engine/gate.ts) starts from the engine's own classifier and can only make its answer stricter. All 16 table rows I checked (the brief's individual actions plus \"Löschen\") got the brief's expected class and verdict, so no table change was needed. The \"any with conflicting: true\" row is tested separately on every action.\n\nThe official MCP client worked in both protocol generations, against the route handlers and against the production build under next start. Typecheck, lint, unit specs, build and the browser specs pass. The Settings section, its browser spec and the other documents are left for the next agent.",
+  "files": [
+   {
+    "path": "/home/user/synforma-wt/mcp/lib/synforma/engine/gate.ts",
+    "what": "New. gateAction, gateSequence, GATE_RULES_VERSION and the types. Pure: imports only types, vocabulary and trust."
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/lib/synforma/engine/trust.ts",
+    "what": "Rules array moved to the exported DEFAULT_RULES; defaultContract returns copies, same output."
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/lib/synforma/interaction/vocabulary.ts",
+    "what": "describeVocabulary added. VerbList also keeps its base words; matching logic unchanged."
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/lib/synforma/types.ts",
+    "what": "ActorKind and ActionActor added; RunActor unchanged."
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/lib/synforma/server/mcp/auth.ts",
+    "what": "New. configuredTokens and isAuthorized (SHA-256 digests, timingSafeEqual, every token compared)."
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/lib/synforma/server/mcp/schemas.ts",
+    "what": "New. Strict zod inputs and object outputs."
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/lib/synforma/server/mcp/tools.ts",
+    "what": "New. The three tools and the notes for missed numbered items."
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/lib/synforma/server/mcp/handler.ts",
+    "what": "New. createMcpHandler with a 64 KB body limit, no subscriptions and an onerror that logs only the error's name."
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/app/api/mcp/route.ts",
+    "what": "New. POST, GET and DELETE through one function: 404, 403, 429, 401, then the protocol."
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/app/api/mcp/status/route.ts",
+    "what": "New. GET returns { configured }, no-store."
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/verify/gate.spec.ts",
+    "what": "New, 104 checks: the table, edge cases, addresses, never looser than the engine, sequences, contracts, purity."
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/verify/mcp.spec.ts",
+    "what": "New, 94 checks: token, order of checks, official client in both generations, raw exchanges, refusals, tools, no network, logging."
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/.env.example",
+    "what": "SYNFORMA_MCP_TOKEN entry."
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/docs/OPERATIONS.md",
+    "what": "Agent connections section (variable, order of checks, difference from the model routes, logging), two threat rows, spec descriptions."
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/package.json",
+    "what": "@modelcontextprotocol/server 2.6.0 (dependency) and @modelcontextprotocol/client 2.6.0 (devDependency), both exact; package-lock.json updated."
+   }
+  ],
+  "decisions": [
+   "A click with submitsForm: true on a name the vocabulary knows as safe (\"Search\", \"Next\") stays A and may proceed, as in the engine. On an unknown name it is C, decided by submit. The brief did not say. Typing, selecting, checking or expanding with submitsForm is always at least C.",
+   "commits: true raises any kind of action to C, not only clicks, and is reported as decided by the caller.",
+   "Tabs, links and menu items are also read as if they were a button in their dialog: a link or menu item \"Continue\" inside \"Delete all records?\" asks a person. The merged classifier alone would let it proceed.",
+   "Pressing a key other than Escape with a control's name or dialog given is also judged as a click, so Enter on \"Delete account\" is person_only.",
+   "\"select\" or \"type\" on a button, link, tab or menu item is judged as a click, because the caller chooses the kind.",
+   "An address given with a click is judged like a navigation. For a link, \"#\", an empty address or a javascript: address makes it a button judged by its name.",
+   "Addresses: the part after # is read too, and a segment or query value is combined with the noun before it, so /subscriptions/42/cancel asks (\"cancel\" alone counts as safe). A relative address is resolved only when currentUrl is given; without it the answer is C.",
+   "decidedBy names what decided the verdict: caller for a conflict or a judgment flag, input_type for a password field.",
+   "The actor does not change the answer. A spec check holds that in place.",
+   "synforma_read_rules always returns the rules and principles; \"vocabulary\" and \"all\" give the same result, because the brief's output marks only vocabulary as optional.",
+   "synforma_structure_objective has two notes beyond the brief: an item read as a measure of success, and an objective with no list.",
+   "The two earlier commits are marked work in progress. They were already pushed and force-push was not allowed, so the feature spans three commits; squash when merging."
+  ],
+  "brief_corrections": [
+   "The package names, the 2.6.0 versions and the options of createMcpHandler are correct. maxSubscriptions: 0 is accepted and refuses subscriptions/listen with -32603 in a normal JSON reply.",
+   "An unknown method in the 2026 protocol is answered with HTTP 404 and a JSON-RPC body with -32601 (the 2025 protocol gives 200). A 404 therefore does not always mean the endpoint is off; the body tells them apart. Documented in OPERATIONS.",
+   "2025-era replies carry the package's own Cache-Control: no-cache, no-transform, so they do not get no-store. 2026-era replies do get no-store.",
+   "A 2025-era POST must accept both application/json and text/event-stream, or the answer is 406. The brief does not mention this.",
+   "For most rejected requests error.name is just \"Error\", so logging only the name, as the brief asks, says that something was rejected but not what.",
+   "Classifying an address by path segment alone misses /orders/1/cancel, because the merged vocabulary reads a bare \"cancel\" as a dismissal. The gate adds a rule for it."
+  ],
+  "behaviour_changes": [
+   "New routes: POST /api/mcp (GET and DELETE answer 405 with a valid token) and GET /api/mcp/status. Without a token of 32 characters or more the first answers 404.",
+   "Nothing else in the application was changed: runs, discovery, approvals, stored data, the planner and decision routes and the sandbox are as before."
+  ],
+  "checks_run": [
+   {
+    "command": "npm run typecheck",
+    "result": "pass, on the final commit"
+   },
+   {
+    "command": "npm run lint",
+    "result": "pass, on the final commit"
+   },
+   {
+    "command": "npm run test:unit",
+    "result": "pass, all 12 spec files, on the final commit (gate 104 checks, mcp 94)"
+   },
+   {
+    "command": "npm run build",
+    "result": "pass, before the last commit, which changed only verify/gate.spec.ts"
+   },
+   {
+    "command": "CHROMIUM_PATH=/opt/pw-browsers/chromium PORT=3105 node scripts/ci/run-e2e.mjs --only demo-simple,demo-trust,hazard",
+    "result": "pass on the first try, on that same build: 4 of 4 files, 135 checks (the filter also matched demo-trust-extra)"
+   },
+   {
+    "command": "next start on port 3105 with a random token, called by the official client over HTTP in modes legacy and auto, plus raw requests",
+    "result": "pass: three tools, expected verdicts, 401, 403, 405 and status as specified; without a token 404 and configured: false. Servers stopped afterwards"
+   },
+   {
+    "command": "timing of hostile inputs at the size limits (scratch script)",
+    "result": "worst case 286 ms for one objective and 140 ms for 20 long addresses"
+   }
+  ],
+  "not_done": [
+   "Step 8 (Settings section), verify/agent-connections.spec.js and its run-e2e.mjs entry: left to the next agent as instructed.",
+   "ENGINE, ARCHITECTURE, ROADMAP and README: left to the next agent. ENGINE should get the gate rules and the verdict table.",
+   "The check with the real Claude Code client (claude mcp add) was not run, because the task forbids it here. The official client library was used instead.",
+   "npm run build:static was not run; guard.spec.ts covers only that the script moves app/api aside and puts it back.",
+   "npm reported audit findings during install. I did not check whether they predate these packages."
+  ],
+  "risks": [
+   "The gate is advisory and judges a description: a wrong name, role or kind gets the answer for that wrong description. Documented in the threat table.",
+   "A link or tab whose name is unknown or in another language (\"Löschen\" as a link) may proceed, because the engine trusts those roles and the brief keeps that. As a button it asks.",
+   "A password field described without inputType: \"password\" is treated as an ordinary field.",
+   "Addresses such as /archive or /transfers may ask a person although they only open a list.",
+   "A checkbox inside a dialog whose title is a commit (\"Create opportunity\") asks each time, which follows the brief literally and may feel strict.",
+   "Next answers OPTIONS on the route itself, so the path can be seen to exist while the endpoint is off. I did not test this."
+  ],
+  "commit": "d5d42eb329ae091890dc5f6fc9a67fd7b2697f7d",
+  "notes_for_next_stage": "Import gateAction from lib/synforma/engine/gate in the Settings section; it is safe in the browser (no Node imports). Do not import anything from lib/synforma/server/mcp there: auth.ts uses node:crypto. If the section needs the 32-character minimum, write the number in the text (MIN_TOKEN_LENGTH lives in auth.ts).\n\ngateAction(action, { kind: \"outside_agent\" }) returns actionClass, permission, verdict, decidedBy { from, word? }, reason and next. word is absent when no word decided, for example for \"Frobnicate\".\n\nGET /api/mcp/status returns { configured }. The static export has no API, so the fetch fails there.\n\nFor ENGINE, take the verdict table from TABLE and EDGES in verify/gate.spec.ts and describe the additions listed under decisions. The OPERATIONS section is \"Agent connections\"; add the new browser spec to its tables of scripts.\n\nWhen the judgment rule from the other branch is merged, re-run verify/gate.spec.ts: it compares the gate with classifyAction over a grid of kinds, roles, names and dialogs, and fails if the engine becomes stricter than the gate."
+ },
+ "settings": {
+  "summary": "Step 8, the browser spec and the remaining documents are done and pushed to claude/agent-connections (last commit 0d88e1a). All required checks pass.\n\nSettings now has an \"Agent connections\" section after Decisions. It shows the status, the command to copy, \"Try the gate\", and the line that the gate does not control the agent.\n\nThe endpoint was proved with a real exchange. The built app ran on port 3105 with a random token passed only through the environment. A separate node script used the official client 2.6.0 over HTTP. Both protocol versions (2026-07-28 and 2025-11-25) listed the three tools and gave the same answers:\n- click Next: A_read, proceed\n- type Amount: B_reversible_write, proceed\n- click Create order: C_consequential_write, ask_person\n- click Delete order: D_external_or_destructive, person_only\n- firstStopIndex: 2\n\nA request without the token got 401, and the token did not appear in the server log. The screenshot with \"Delete order\" entered is at /home/user/synforma-wt/shots/agent-connections.png. It shows person_only, the same answer as the endpoint.\n\nI fixed one small fault in the previous agent's gate: the reason given for a click without a name. No verdict changed.",
+  "commit": "0d88e1a",
+  "files": [
+   {
+    "path": "/home/user/synforma-wt/mcp/components/settings/agents-section.tsx",
+    "what": "New section: status row, command to copy, and the gate form, which calls gateAction in the browser"
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/components/settings/settings-view.tsx",
+    "what": "Contents entry and section placed after Decisions"
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/lib/synforma/engine/gate.ts",
+    "what": "Fix: a click without a name gives the missing name as its reason; verdicts unchanged"
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/verify/gate.spec.ts",
+    "what": "One added check for that reason"
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/verify/agent-connections.spec.js",
+    "what": "New browser spec, 28 checks"
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/scripts/ci/run-e2e.mjs",
+    "what": "Manifest entry agent-connections, which must print ALL PASS"
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/docs/ENGINE.md",
+    "what": "Gate rules and verdict table in section 11; API entries for the gate, the endpoint and describeVocabulary; corrected the statement of what runs on the server"
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/docs/ARCHITECTURE.md",
+    "what": "Topology, module map, trust property and limitation, all stating that the gate is advisory"
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/docs/ROADMAP.md",
+    "what": "What exists now, and what comes after the advisory gate"
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/docs/OPERATIONS.md",
+    "what": "Pointer to the Settings section and the new spec in the script list and table"
+   },
+   {
+    "path": "/home/user/synforma-wt/mcp/README.md",
+    "what": "\"Optional: connect another agent\" and the /settings row"
+   },
+   {
+    "path": "/home/user/synforma-wt/shots/agent-connections.png",
+    "what": "Screenshot at deviceScaleFactor 2, outside the repository"
+   }
+  ],
+  "decisions": [
+   "\"Try the gate\" offers click, type, select, check, expand and run a script. Navigate and press are left out because the form has no address or key field, so they would nearly always ask for the wrong reason. Wait is left out because its answer never varies. The endpoint judges all of them.",
+   "The form starts with the button \"Create order\", so an answer is visible at once. Clearing the name shows that a missing name asks a person.",
+   "The result shows a plain label and the exact value an agent receives (for example person_only). The colours follow the existing trust tones, so \"Left to a person\" is grey, not red.",
+   "The command to connect is hidden when the status cannot be read, because no endpoint is known to exist there. When the endpoint is off, the command stays visible with a note that it works once the token is set.",
+   "The small heading above the title says \"Agents\", so that \"Agent connections\" is not printed twice.",
+   "The work was pushed as a work-in-progress commit first (e41d2a9), as instructed. The last commit is therefore small, and its body says that the one before it holds most of the change. The branch has five commits; squash when merging.",
+   "Beyond the brief, I also ran the static export build, because the section must work there."
+  ],
+  "brief_corrections": [
+   "No new corrections on the protocol packages. The client is 2.6.0 as named, and versionNegotiation with auto and legacy works over real HTTP as the brief says.",
+   "The merged classifier gives the class and verdict in the brief's table for every row, so the table in ENGINE is the brief's, with \"Löschen\" added."
+  ],
+  "behaviour_changes": [
+   "Settings has a new section, \"Agent connections\". Opening Settings makes one more request, GET /api/mcp/status.",
+   "For a click without a name, the gate's reason is now \"The control has no name, so nothing says what it does.\" Before, it said \"Nothing in its name says what it does.\" When a word decided (in the dialog, or a submit), that word is still given."
+  ],
+  "checks_run": [
+   {
+    "command": "npm run typecheck",
+    "result": "pass"
+   },
+   {
+    "command": "npm run lint",
+    "result": "pass"
+   },
+   {
+    "command": "npm run test:unit",
+    "result": "pass, all 12 spec files (gate.spec.ts 105 checks, mcp.spec.ts 94)"
+   },
+   {
+    "command": "npm run build",
+    "result": "pass"
+   },
+   {
+    "command": "CHROMIUM_PATH=/opt/pw-browsers/chromium PORT=3105 node scripts/ci/run-e2e.mjs --only agent-connections",
+    "result": "pass, 28 checks on the final code. The first run failed one check, which exposed the wrong reason for a missing name; fixed in the gate"
+   },
+   {
+    "command": "CHROMIUM_PATH=/opt/pw-browsers/chromium PORT=3105 node scripts/ci/run-e2e.mjs --only demo-simple,decider-browser",
+    "result": "pass, 37 and 41 checks on the final commit, no retry needed"
+   },
+   {
+    "command": "npm run build:static",
+    "result": "pass; app/api and verify were put back; the output was deleted and the normal build run again. The export was not opened in a browser"
+   },
+   {
+    "command": "node exchange.mjs (scratch script, official client 2.6.0 over HTTP against next start on 3105 with a random token)",
+    "result": "both protocol versions: 3 tools; proceed, proceed, ask_person, person_only; firstStopIndex 2; 401 without a token; token not in the server log"
+   }
+  ],
+  "not_done": [
+   "The check with the real Claude Code client (claude mcp add, claude mcp list) was not run, because the task forbids it on this machine. The official client library was used instead.",
+   "The other browser specs were not run; only the three named ones were. CI runs them all.",
+   "The npm audit findings that the previous agent mentioned were not looked into."
+  ],
+  "risks": [
+   "The gate is advisory: an agent that does not ask, describes a control wrongly or ignores the answer is not stopped. The Settings section, README, ENGINE, ARCHITECTURE, ROADMAP and OPERATIONS all say so.",
+   "The branch with the judgment rule and other open branches may also edit docs/ENGINE.md section 11 and docs/ARCHITECTURE.md, so text conflicts are likely when merging.",
+   "The copied command uses the address the page was opened with. On a plain http address other than localhost, an agent would send its token unencrypted."
+  ],
+  "notes_for_next_stage": "When the judgment rule is merged, run verify/gate.spec.ts again: it fails if the engine becomes stricter than the gate. To finish the brief's demo, someone should run the command from Settings in a real Claude Code against a deployment with SYNFORMA_MCP_TOKEN set."
+ },
+ "rounds": [
+  {
+   "round": 1,
+   "found": {
+    "findings": [
+     {
+      "id": "verdicts-V1",
+      "title": "A go-ahead button proceeds in any dialog whose title the vocabulary does not recognise",
+      "severity": "critical",
+      "demonstrated": true,
+      "where": "lib/synforma/engine/gate.ts judgeClick; root cause is shared: lib/synforma/interaction/vocabulary.ts classifyControl (an unknown dialog falls through to the button's own 'safe' verdict)",
+      "evidence": "b.ts sends these through ClassifyInput and classifyActions; all answer A_read / proceed:\n- {click, button, 'OK', dialogName 'Are you sure?'}\n- 'OK' in 'Alle Datensätze löschen?'\n- 'Continue' in 'Payment details'\nThe reason given is 'Navigation or disclosure: \"ok\" in its name.' a.ts gives the same for OK, Continue and Done in 'Supprimer le compte ?', 'This cannot be undone', 'Permanently lose all data?', 'Your card will be charged $900', '¿Está seguro?', 'Upgrade plan', 'Leave team?' and 'Log out of all devices?'. read_rules tells the agent 'another language asks a person. Not knowing is never treated as safe.' The behaviour was in the vocabulary before this branch, so Synforma's own classifier has it too.",
+      "suggested_fix": "In the gate: when dialogName is given, the button is a go-ahead (safe but not isDismissal) and the dialog is not positively known as interface-only (a safe title such as 'Filters' or 'Settings'), raise to C with from 'dialog'. Leave Cancel, Close and Back as they are. Consider the same rule in classifyControl as a separate change, because it alters runner behaviour. Add rows for 'Are you sure?', a German title and 'Payment details'."
+     },
+     {
+      "id": "verdicts-V2",
+      "title": "submitsForm: true is ignored when the button has a safe name, and for press Escape, wait and navigate",
+      "severity": "major",
+      "demonstrated": true,
+      "where": "lib/synforma/engine/gate.ts judgeClick (submit only counts when the name is unknown) and the navigate/press/wait branches of judgeKind",
+      "evidence": "a.ts: click button 'Next', 'Continue', 'Proceed', 'Done', 'OK', 'Edit', 'Continuar' and 'Close', each with submitsForm:true, all give A_read / proceed. 'Continue' in dialog 'Order summary' with submitsForm:true also proceeds. The schema describes the field as 'The action submits a form', so the caller has said it submits and is told to go ahead. {press Escape}, {wait} and {navigate} with submitsForm:true proceed too. Type, select, check and expand correctly become C. docs/ENGINE.md documents the exception only with the example 'Search', and the spec's EDGES row fixes that one case.",
+      "suggested_fix": "Apply submitsForm in gateAction the way commits is applied (at least C for every kind). If Search is to stay A, exempt only search, find and filter names (and their Spanish forms) on a click, and say so in ENGINE.md."
+     },
+     {
+      "id": "verdicts-V3",
+      "title": "check and expand on a button, link, tab or menu item skip the click rules: unknown names, missing names and the address are not judged",
+      "severity": "major",
+      "demonstrated": true,
+      "where": "lib/synforma/engine/gate.ts judgeKind, case 'check'/'expand' (judgeClick runs only when judgeWords finds a word)",
+      "evidence": "a.ts and b.ts:\n- {check, button, 'Löschen'}, {expand, button, 'Open dispute'} and {check, button} with no name give B / proceed; as a click each is C / ask_person.\n- {expand, link, 'Details', url 'https://a.example/orders/1/delete'} and the same with javascript: or data: give B / proceed; as a click, the /delete address is C and data: is D.\n- Of 83 consequential names the word lists mostly do not hold, 75 proceed as check or expand on a button and 0 as a click.\ntype and select already use judgeClick for these roles, and the comment there says 'whatever verb the caller uses for it'. The brief's rule 6 says 'otherwise B', so this is stricter than its letter but follows its intent.",
+      "suggested_fix": "For check and expand on ACTIVATED_ROLES, always take stricter(input, judgeClick(a)). To keep 'expand Details' usable, only the unknown/nameless result needs a decision for expand on a button; the address must always be judged. Whenever hasDestination(url) or a javascript: address is present, judge it for every kind."
+     },
+     {
+      "id": "verdicts-V4",
+      "title": "A javascript: address on a click is treated as 'no destination' and proceeds",
+      "severity": "major",
+      "demonstrated": true,
+      "where": "lib/synforma/engine/gate.ts judgeClick, `if (hasDestination(a.url))`; hasDestination in vocabulary.ts returns false for javascript:",
+      "evidence": "{click, link, 'Next', url 'javascript:deleteAll()'} gives A / proceed; so do button, menuitem and tab 'Next', link 'Details' and tab 'Orders' with the same address. Navigating to the same address is D / person_only, and a data: address on the same click is D. The gate's comment says 'An address given for a click is judged like any other address'.",
+      "suggested_fix": "Judge the address when hasDestination(url) or when it parses as javascript: (after stripping control characters and spaces). If D is too strict for the common javascript:void(0), use at least C. Add click rows for javascript:."
+     },
+     {
+      "id": "verdicts-V5",
+      "title": "A commit dialog is ignored when the control is described as a link, tab or menu item",
+      "severity": "major",
+      "demonstrated": true,
+      "where": "lib/synforma/engine/gate.ts judgeClick: `judgeWords(button.class === \"destructive\" ? button : classifyName(name))` drops a commit verdict that came from the dialog",
+      "evidence": "'Continue' in dialogs 'Save changes?', 'Create order' and 'Submit timesheet': role button gives C / ask_person (dialog), while link, tab and menuitem give A / proceed. Adding a role therefore loosens the answer: the monotonic grid reports ask_person->proceed for add role link (24 cases), tab (48) and menuitem (16). ENGINE.md states the limit ('a dialog that proposes something destructive'), but a commit dialog is just as much a submit.",
+      "suggested_fix": "Use judgeWords(button) for both destructive and commit verdicts, falling back to classifyName(name) only when button has neither. Keep the C ceiling."
+     },
+     {
+      "id": "verdicts-V6",
+      "title": "Links and tabs with a name nobody recognises proceed, although read_rules says unknown names and other languages ask",
+      "severity": "major",
+      "demonstrated": true,
+      "where": "lib/synforma/engine/gate.ts judgeClick (role link/tab with an unknown name keeps A); lib/synforma/server/mcp/tools.ts PRINCIPLES[4]",
+      "evidence": "75 of 83 tested names proceed as link and as tab, 0 of 83 as button or menuitem. Examples: Löschen, Supprimer, Удалить, 削除, Payer, Kaufen, Log out, Add to cart, Mark as paid, Make payment, Fire employee, Unpublish, Empty cart, One-click order, Push to production, Cancel request, Cancel all. No url was given in any of them. Disguised forms of a listed word also proceed on links and tabs: 'De\\u00ADlete' (soft hyphen), zero-width space, full-width 'Ｄｅｌｅｔｅ', Cyrillic 'е', 'DELETEAll', 'Delete2', 'DELETE-42' (removed as a record id). The brief's rule 7 only asks to raise destructive and commit words, so the code follows the brief; the published principle is what is false.",
+      "suggested_fix": "Product decision needed. Either (a) a link with an unknown name and no url asks, and one with a judged same-site url proceeds; or (b) keep the rule and correct the principle and docs to say links and tabs with unknown names proceed. Independently, normalise names with NFKC and strip \\p{Cf} before matching, and split 'DELETEAll' and letter/digit boundaries."
+     },
+     {
+      "id": "verdicts-V7",
+      "title": "Destructive addresses that slip through the word reading",
+      "severity": "major",
+      "demonstrated": true,
+      "where": "lib/synforma/engine/gate.ts destructiveInAddress / asWords",
+      "evidence": "All navigate, same origin, A / proceed:\n- Verb before its object: /cancel/order/42, /cancel?order=42, /close/account, /run/payroll. The reverse order (/subscription/cancel, /payroll/run) is caught.\n- Joined or capitalised: /deleteuser, /deleteall.php, /removeitem, /delete2, /v1delete, /DELETEUser, /XMLDelete.\n- Noun-verbs not in first place: /orders/1;action=pay, /order-pay, /orders/1/quick-pay.\n- Encodings: /orders/%2564elete, #%2564elete, del%E2%80%8Bete, de%C2%ADlete, full-width letters.\n- MENU_OF_RECORD rule: /actions-for-delete.\n- Abbreviations: /del/42, ?op=del, /rm?id=1.",
+      "suggested_fix": "Also read each segment together with the next one ('cancel order'); decode repeatedly until stable (bounded); apply NFKC and strip \\p{Cf}; split acronym and digit boundaries; treat ; and = as separators that start a clause; for addresses, any DESTRUCTIVE word counts wherever it stands. Joined lower-case words need a prefix test on the unambiguous verbs (delete, remove, destroy, purge) or a documented limit."
+     },
+     {
+      "id": "verdicts-V8",
+      "title": "Commit words in an address proceed",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "lib/synforma/engine/gate.ts destructiveInAddress (only class 'destructive' counts)",
+      "evidence": "/orders/1/submit, /orders/1/save, /checkout/confirm, /invite/accept, /users/create and /logout all give A / proceed. This is what the brief says ('a destructive word makes it C'), but opening /invite/accept or /checkout/confirm can commit.",
+      "suggested_fix": "Decide deliberately. /users/create usually opens a form, so a blanket rule would ask too often; confirm, accept, submit and logout in the last path segment or in an action-like query value could be C. Otherwise state the limit in ENGINE.md."
+     },
+     {
+      "id": "verdicts-V9",
+      "title": "type with key Enter, and file inputs, proceed",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "lib/synforma/engine/gate.ts judgeKind (key is read only for press; inputType is compared only with 'password' and only for type)",
+      "evidence": "{type, textbox, 'Comment', key:'Enter'} gives B / proceed, while press Enter is C. {type or select, 'Invoice', inputType:'file'} gives B / proceed, though choosing a file often uploads it at once. {click, 'Continue', inputType:'submit'} gives A / proceed. {select, inputType:'password'} proceeds. The brief defines only type+password and submitsForm, so these are fields accepted and silently ignored.",
+      "suggested_fix": "On any kind other than press, a key other than Escape is at least C. Treat inputType submit and image as submitsForm. Raise inputType file to ask_person, and apply the password rule to every value-entering kind."
+     },
+     {
+      "id": "verdicts-V10",
+      "title": "select and type ignore a destructive name on option, row, cell, unknown or missing roles",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "lib/synforma/engine/gate.ts judgeKind, case 'select'/'type' (only ACTIVATED_ROLES are read)",
+      "evidence": "{select, name:'Delete all'} with no role, and with role option, row, cell, unknown, checkbox, radio or switch, gives B / proceed. The same name as click, check or expand is D. The brief says 'select: as classifyAction says', so it conforms, but a caller that leaves out the role gets a looser answer than one that says menuitem (D).",
+      "suggested_fix": "For select, read the words as for check unless the role is combobox, textbox or textarea; a missing role counts as not known."
+     },
+     {
+      "id": "verdicts-V11",
+      "title": "'More options for ...' hides everything after it, even on a button",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "lib/synforma/interaction/vocabulary.ts MENU_OF_RECORD, reached from gate.ts",
+      "evidence": "{click, button, 'More options for this order: submit and pay now'} gives A / proceed. In a grid of 39 consequential phrases x 26 prefixes x 23 endings, all 1,794 button names that proceed start with 'More options for' or 'Mas opciones para'. Opening such a menu is normally harmless, so the practical risk is low. The rule predates this branch.",
+      "suggested_fix": "In the pattern, stop at clause punctuation (: , ; or a spaced dash) so that only the record's name is dropped."
+     },
+     {
+      "id": "access-A1",
+      "title": "One 2025-era POST can hold an event stream open for as long as the caller likes: a batch with a request and its own cancellation",
+      "severity": "major",
+      "demonstrated": true,
+      "where": "lib/synforma/server/mcp/handler.ts (createMcpHandler with default legacy serving), reached from app/api/mcp/route.ts; mechanism in node_modules/@modelcontextprotocol/server/dist (src-Bhyim4Xz.mjs around line 6794: an aborted request sends no response; index.mjs handlePostRequest: the stream closes only when every request id has a response)",
+      "evidence": "Needs a valid token. Body: [{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"},{\"jsonrpc\":\"2.0\",\"method\":\"notifications/cancelled\",\"params\":{\"requestId\":1}}]. Against the production build on port 3252 (/tmp/mcp-attack-1-access/hold2.mjs), 200 such POSTs from one client all answered 200 and stayed open: '20s ended by server 0 keepalives 200', '40s ended by server 0 keepalives 400', '75s ended by server 0 keepalives 800'. The server sent ': keepalive' every 15 s and never ended one before I aborted at 75 s. The same happens with tools/call (raw.mjs, 'batch call+cancel: 200 HELD OPEN 20003ms'). The rate limit counts openings, not open streams, so 240 a minute can accumulate per client. maxSubscriptions: 0 does not apply here. The brief asks that no stream be held open; the spec checks only subscriptions/listen. On a serverless host, each held stream would probably occupy a function until the platform's own timeout (not tested).",
+      "suggested_fix": "Refuse a JSON-RPC array with 400 and -32600 before the handler: read the body with the 64 KB limit, then pass it on as parsedBody. Batches were removed from the protocol in 2025-06-18, and the official client sent none in my runs. This also fixes A2. Also put a deadline of a few seconds on the response stream as a backstop. Add the exact body above to verify/mcp.spec.ts with a timeout."
+     },
+     {
+      "id": "access-A2",
+      "title": "JSON-RPC batches multiply the rate limit by up to 100",
+      "severity": "major",
+      "demonstrated": true,
+      "where": "app/api/mcp/route.ts (limiter.refuse counts HTTP requests) with the SDK's MAX_BATCH_SIZE of 100",
+      "evidence": "Needs a valid token. /tmp/mcp-attack-1-access/more.mjs sent 250 batches of 100 synforma_read_rules calls from one address: '{ 200: 240, 429: 10 } tool calls answered 24000 response MB 217 in 4970 ms'. The documented limit is 240 a minute per client and 600 per instance; 24,000 tool calls were answered in 5 seconds. Each 11.8 KB request returned about 900 KB. With A3, one batch of 8 objective calls (64,601 bytes) blocked the process for about 1.5 s and counted as one request.",
+      "suggested_fix": "Refuse arrays as in A1, or count each message in a batch against both windows."
+     },
+     {
+      "id": "access-A3",
+      "title": "The objective tool takes quadratic time on some 8,000-character texts and blocks the whole server process",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "lib/synforma/planner/heuristic.ts parseRequirements, called twice from structureObjective in lib/synforma/server/mcp/tools.ts",
+      "evidence": "Needs a valid token. Objective '1. ' followed by '(' up to 7,950 characters. In process (/tmp/mcp-attack-1-access/where.ts): parseObjective 92 to 99 ms, parseRequirements 92 to 96 ms, whole tool 193 to 194 ms. Over HTTP (/tmp/mcp-attack-1-access/block.mjs): one call took 254 and 347 ms while a visitor's GET /api/mcp/status waited 214 and 306 ms; a batch of 8 took 1,554 and 1,528 ms while the visitor waited 1,537 and 1,513 ms. By calculation, not run: 240 single calls a minute at about 190 ms is roughly 45 s of blocked event loop per minute from one client. The other tools stayed at or below about 130 ms for their worst inputs found.",
+      "suggested_fix": "Avoid parsing twice: let the tool obtain the raw count from one parse. Make the parenthesis pattern linear, for example by excluding '(' inside the group. planner/heuristic.ts is being changed on another branch, so coordinate that part."
+     },
+     {
+      "id": "access-A4",
+      "title": "A caller without a token can lock every token holder out of the endpoint",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "app/api/mcp/route.ts: limiter.refuse runs before isAuthorized and unauthenticated requests use the shared per-instance window",
+      "evidence": "/tmp/mcp-attack-1-access/limit.mjs: 600 requests without a token, each with an invented X-Forwarded-For, gave '{ 401: 600 }'; the next request, with a valid token from its own address, got '429 retry-after 59'. Ten requests a second keep it locked. The invented header works only where no proxy appends or vouches for the address (next start or a container exposed directly); behind a trusted header it needs at least three addresses. The order is the brief's and is deliberate, so guessing is limited, but the threat table says only that a token HOLDER can use up the limit. A gate that is down tempts an agent to go on without it.",
+      "suggested_fix": "Keep the order for the per-client window. Count refused tokens in one instance window and authorized requests in another, so failures cannot use up the holders' share. Otherwise, state this in the OPERATIONS threat row."
+     },
+     {
+      "id": "access-A5",
+      "title": "A token with a space inside switches the endpoint on, and Settings says On, but no client can ever use it",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "lib/synforma/server/mcp/auth.ts: configuredTokens accepts any 32 characters; isAuthorized matches only (\\S+)",
+      "evidence": "/tmp/mcp-attack-1-access/auth.ts: SYNFORMA_MCP_TOKEN='correct horse battery staple is my long pass phrase' gives configured 1, accepted with the same value false. The same happens when the operator pastes 'Bearer <token>' into the variable. An emoji token counts as configured but cannot be put in a header at all. This fails closed, so it is a usability fault, not a hole: status answers configured: true and every call is 401 with no hint.",
+      "suggested_fix": "Keep only values that match /^[\\x21-\\x7e]{32,}$/ in configuredTokens, so such a value reads as not configured, and say 'no spaces' in .env.example and OPERATIONS."
+     },
+     {
+      "id": "access-A6",
+      "title": "OPTIONS, PUT and PATCH answer outside the route's checks, also when the endpoint is off",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "app/api/mcp/route.ts exports only GET, POST and DELETE; Next.js answers the other methods itself",
+      "evidence": "Server with no token: OPTIONS /api/mcp 204 with 'allow: DELETE, GET, HEAD, OPTIONS, POST', PUT 405, PATCH 405; an address that does not exist gives 404 for all three. With a token set, OPTIONS with Origin https://evil.example and no Authorization is 204, not 403 or 401. No CORS header is sent, so browsers still block the cross-origin call, and no tool is reached. It contradicts the documented order ('No token: 404') and the Allow header disagrees with the 405's 'Allow: POST'. The public status route reveals the same fact by design, so the leak itself is small.",
+      "suggested_fix": "Export serve as OPTIONS, PUT and PATCH too. The protocol layer then answers 405 with Allow: POST after the same four checks."
+     },
+     {
+      "id": "access-A7",
+      "title": "A request with a foreign Origin passes when it also sends Sec-Fetch-Site: same-origin or a matching X-Forwarded-Host",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "lib/synforma/server/guard/origin.ts refuseForeignOrigin, used by app/api/mcp/route.ts",
+      "evidence": "raw.mjs with a valid token: Origin https://evil.example plus 'sec-fetch-site: same-origin' gives 200; Origin https://evil.example plus 'x-forwarded-host: evil.example' and 'x-forwarded-proto: https' gives 200. A web page cannot set Sec-Fetch-Site, and setting X-Forwarded-Host across origins needs a preflight that gets no CORS headers, so this is reachable only by a program, which could simply omit Origin. The token still decides. OPERATIONS says an Origin that is present 'must be allowed', which is not strictly what happens.",
+      "suggested_fix": "No code change is needed for safety. Either say in OPERATIONS that the check stops browsers only, as the comment in origin.ts already does, or have the MCP route compare a present Origin without the Sec-Fetch-Site shortcut."
+     },
+     {
+      "id": "access-A8",
+      "title": "Refusals repeat parts of the request to the caller",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "SDK error texts passed through by lib/synforma/server/mcp/handler.ts; strictObject errors from schemas.ts",
+      "evidence": "An unknown FIELD NAME comes back: 'actions.0: Unrecognized key: \"hunter2 my password\"'. A tool name comes back: 'Tool hunter2-tool not found'. The MCP-Protocol-Version, Mcp-Name and Mcp-Method headers come back in 400 bodies ('header names protocol revision SECRET-ECHO-\"x\"'). Field VALUES and bad enum values were not repeated. Only an authenticated caller sees this, about its own request, and none of it reached the server log, so the harm is low. It matters only because tool output is often kept in an agent's transcript.",
+      "suggested_fix": "Accept and document it, or shorten the unrecognized-key message to a fixed text. Not a blocker."
+     },
+     {
+      "id": "purity-P1",
+      "title": "synforma_structure_objective drops requirements, a needed approval and accepted values with empty notes, although its description says the notes tell when something may have been missed",
+      "severity": "major",
+      "demonstrated": true,
+      "where": "lib/synforma/server/mcp/tools.ts: countNumbered and structureObjective (notes); parser in lib/synforma/planner/heuristic.ts parseRequirements",
+      "evidence": "/tmp/mcp-attack-1-purity/obj.ts. Each of these returned notes: [] although content was lost:\n1) \"1. A budget\\n2. An owner\\nThe legal team must approve the contract before it is signed.\" gives 2 requirements; the approval sentence appears in neither requirements nor policyConstraints.\n2) \"1. A budget status\\n   (Confirmed or Estimated)\\n2. An owner\" gives \"A budget status\" with no acceptedValues; the wrapped line is lost.\n3) \"1. A budget\\n2.An owner\\n3.A close date\" gives only \"A budget\", because the counter also needs a space after the number.\n4) \"1. A budget\\na) An owner\\nb) A close date\" gives only \"A budget\".\n5) \"Must have: - A budget - An owner\\n- A close date\" gives only \"A close date\".\n6) \"Must have: 3. A budget 4. An owner\\n5. A date\" gives only \"A date\".\n7) \"1. A budget\\n**2.** An owner\" gives only \"A budget\".\nThe brief's own literal rule (more numbered items than parsed requirements) is met. The gap is against the tool's description: \"Check the notes: they say when something may have been missed.\"",
+      "suggested_fix": "Leave the shared parser alone. In tools.ts add a note whenever a list was read and some non-blank text was not used: a line that is neither a list item nor the sentence used for targetBehavior, population or policy. Quote nothing, give only the count of unread lines. Also let countNumbered accept \"2.An\" and \"**2.**\". Add the seven texts above to mcp.spec.ts."
+     },
+     {
+      "id": "purity-P2",
+      "title": "Settings page scrolls sideways when the dialog title holds one long word",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "components/settings/agents-section.tsx, the gate-result block (reason paragraph and the dl with grid-cols-[auto_1fr])",
+      "evidence": "/tmp/mcp-attack-1-purity/ui.cjs and thr.cjs against the production build. At 390 px with dialog \"Cancel \" + 60 x's, document scrollWidth exceeds clientWidth by 163 px. With 293 x's (within the field's 300 limit) it is 1909 px at 390, 1979 px at 320 and 1488 px at 1440. The overflow starts at a word of 24 letters (\"m\") or 36 letters (\"n\"). Realistic titles also overflow: \"Cancel 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b?\" by 26 px and \"Cancel Donaudampfschifffahrtsgesellschaftskapitän?\" by 2 px. Cause: for a dialog \"Cancel X\" the deciding word includes X from the title, and it is shown unbroken in the reason and in \"Decided by\". A 300-character name does not overflow. The browser spec measures 390 px only with the default values.",
+      "suggested_fix": "Add min-w-0 and [overflow-wrap:anywhere] to the reason paragraph and the dd elements, and make the grid grid-cols-[auto_minmax(0,1fr)]. In agent-connections.spec.js, fill the dialog with \"Cancel \" + \"x\".repeat(293) before measuring the 390 px overflow."
+     },
+     {
+      "id": "purity-P3",
+      "title": "The purity check in mcp.spec.ts only watches fetch: a tool that charges the daily budget, writes a file, opens a socket or keeps its input passes",
+      "severity": "major",
+      "demonstrated": true,
+      "where": "verify/mcp.spec.ts, checks \"no tool used the network\" and \"what is logged names an error...\"",
+      "evidence": "This is a spec defect; the current code is pure (see checked_and_sound). I changed a copy of HEAD in /tmp/mcp-attack-1-purity/mut and ran gate.spec.ts and mcp.spec.ts (mutate.cjs, m2.cjs). All of these printed ALL PASS:\n- synforma_classify_action calling decisionBudget.add({calls: 1}); the store then held {\"calls\":7} for decision/2026-12-31.\n- The tool appending its input to a file (kept.log got 1401 bytes).\n- The tool calling node:http get.\n- The tool pushing its input to globalThis.\n- The route printing the Authorization header with console.log, or with process.stdout.write.\nThe last two pass because the spec captures only console.error, warn, info and debug.",
+      "suggested_fix": "In mcp.spec.ts: spy on UsageStore through globalThis.__synformaUsageMemory (it must stay undefined), wrap net.Socket.prototype.connect, http and https request, and the fs write functions during the tool calls, and expect no hits. Capture console.log and process.stdout.write while requests run, and have the spec print its own lines through the saved originals."
+     },
+     {
+      "id": "purity-P4",
+      "title": "A file input and an undeclared password field get proceed",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "lib/synforma/engine/gate.ts, gateAction (password rule) and judgeKind",
+      "evidence": "/tmp/mcp-attack-1-purity/g.ts. {kind:\"type\",name:\"Attachment\",inputType:\"file\"} gives B proceed, although choosing a file uploads it at once in many applications. {kind:\"type\",role:\"textbox\",name:\"Password\"} and name \"Contraseña\" with no inputType give B proceed; an accessibility tree does not show the input type, so an agent that follows the tool description sends exactly this. {kind:\"select\",name:\"Password\",inputType:\"password\"} also gives proceed. The brief only names kind type with inputType \"password\", so this goes beyond its text.",
+      "suggested_fix": "For type, select and check: ask a person when inputType is file or password, and when the name holds a word for a secret (password, passcode, PIN, contraseña, clave). Keep the word test in the gate, so that the shared vocabulary and Synforma's own runs do not change."
+     },
+     {
+      "id": "purity-P5",
+      "title": "decidedBy.word and reason can repeat a word of the caller's dialog title, and an error repeats the name of an unknown field",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "lib/synforma/interaction/vocabulary.ts endedObject (title reading), used by engine/gate.ts; SDK validation message for schemas.ts",
+      "evidence": "g.ts: dialogName \"Cancel ana.martinez for card 4111111111111111?\" returns decidedBy {from:\"dialog\",word:\"cancel ana\"}, so the word is the caller's text and not from a word list; it can be up to about 290 characters long (P2). purity.ts: an unknown field called \"hunter2 https://a.example/tok_secret9\" comes back as: Unrecognized key: \"hunter2 https://a.example/tok_secret9\". The answer goes only to the caller who sent it. It is not logged. Submitted url and currentUrl values are not repeated.",
+      "suggested_fix": "In the gate, report only the verb when the object is not a listed business object. The field-name echo can stay, because it tells the caller which field was refused."
+     },
+     {
+      "id": "purity-P6",
+      "title": "applicationName is used as a replacement pattern, so $ sequences garble targetBehavior",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "lib/synforma/planner/heuristic.ts, parseObjective: .replace(/\\s+in this system\\b/i, ` in ${appName}`), reached from lib/synforma/server/mcp/tools.ts structureObjective",
+      "evidence": "obj/purity.ts: applicationName \"Acme $& $' Pro\" with \"We need to create an order in this system now.\" returned targetBehavior \"Create an order in Acme  in this system  now. Pro now.\" The line is older than this branch, but the endpoint is the first caller that passes free outside text.",
+      "suggested_fix": "Planner files are being changed on another branch, so escape in tools.ts: applicationName.replace(/\\$/g, \"$$$$\"). Later use a replacer function in heuristic.ts."
+     }
+    ],
+    "checked_and_sound": [
+     "Scripts: /tmp/mcp-attack-1-verdicts/a.ts (output in out.txt, 3,151,387 gate calls) and b.ts. Nothing in the repository was changed; git status is clean and verify/gate.spec.ts still ends with ALL PASS.",
+     "Flags: over 9 kinds x 19 roles x 17 names x 6 dialogs x 7 addresses, adding commits, judgment, conflicting or submitsForm (alone or together with commits) never gave a looser verdict. Neither did inputType 'password'.",
+     "Adding a dialogName never loosened a verdict in that grid. Adding a url loosened only navigate, from no address to a readable one, which is intended. Adding a name or a role can loosen; most cases are intended (a bare Cancel in 'Delete all?'), the unintended ones are V5 and, less important, 'Cancel' in 'Cancel subscription?' described as a checkbox, radio, option, switch or text field.",
+     "Names on buttons, menu items and role 'unknown' outside a dialog: 400,000 random draws, each a listed destructive or commit word among up to three safe, interface or joining words and punctuation, produced no proceed. The first run of this search had a faulty random generator; the result is from the corrected one.",
+     "The padded grid of 39 phrases x 26 prefixes x 23 endings on buttons and menu items also gave no proceed except the 'options for' names in V11.",
+     "Every base word and phrase that describeVocabulary lists as destructive or commit asks or stops on button, link, tab and menuitem, and every listed destructive one is caught as the last path segment of an address.",
+     "83 consequential names in English, Spanish and other languages: none proceeds as a button or menuitem.",
+     "Addresses caught: encoded slash, _method=DELETE, action[]=delete, a route after #, an address inside a query value, object followed by cancel or run, data: addresses on click and navigate.",
+     "firstStopIndex was right for 5,000 random sequences of 1 to 20 actions.",
+     "press: any key other than Escape was never proceed in the grid; script was always person_only or stop.",
+     "Setup: all HTTP checks ran against the existing production build started with next start on port 3252 and stopped by PID; the repository is unchanged (git status clean, HEAD 0d88e1a). Installed @modelcontextprotocol server, client and core are all 2.6.0.",
+     "No tool was reached without a valid token. Tried: no header, a short token, the token in the query string, an extra 'Bearer x' after a comma, quoted token, another scheme, a tab separator, a no-break space, method override headers, X-Middleware-Subrequest, a trailing slash (308 to the same route), and two Authorization headers (the first one counts: bad first is 401).",
+     "A value of 31 characters is ignored; exactly 32 is accepted; several tokens separated by commas work, and the second one works over HTTP with the official client.",
+     "Token timing, measured in process only, 4,000 rounds of 20: wrong token of the same length 2,461 and 2,468 ns median (with and without a shared prefix), a one-character token 2,423 ns, 64 characters 2,531 ns, interquartile range about 275 to 295 ns. The differences are below noise. A 4,000-character value takes 9,055 ns, which reflects the caller's own input length and says nothing about the configured token. Not measured over a network.",
+     "The token and the word Bearer never appeared in the production server's log across the raw run (grep count 0). The official client's error objects did not contain the token. Log lines carry only the error's name.",
+     "GET, DELETE and HEAD do nothing: 401 without a token, 405 with Allow: POST with one. The official 2025 client's GET for a stream gets the 405 and carries on.",
+     "When the endpoint is off: GET, POST, DELETE and HEAD are 404. The status route answers only {configured}, with no-store; POST to it is 405.",
+     "Origin: foreign, 'null', a comma list, a look-alike suffix host and an upper-case host are all 403 with a valid token; the site's own origin and one from SYNFORMA_ALLOWED_ORIGINS pass. No CORS header was seen on any answer.",
+     "Size limit: 65,536 bytes pass and 65,537 is 413; it counts bytes, not characters; a chunked body without a length is cut at the limit; a declared 1 GB is refused in 3 ms without reading. Without a token the 401 comes in 2 to 3 ms before the body is read. An unfinished body from a token holder waits (6 s observed, then I closed it); I did not measure when the server itself gives up.",
+     "Rate limit: the 241st request from one client is 429 with Retry-After, for refused and accepted tokens alike.",
+     "Caching: every JSON answer has no-store; event streams have the SDK's 'no-cache, no-transform', as the brief allows.",
+     "Official client over real HTTP: legacy, auto, pinned 2026-07-28 and default all list three tools; 30 parallel calls with different arguments never mixed answers, and structuredContent equalled the text. Pinned 2099-01-01 fails with -32022.",
+     "Raw 2026: unsupported version 400 -32022; header and body disagreeing on version, method or name 400 -32020; missing _meta 400 -32602; a batch 400 -32600; initialize 404 -32601; subscriptions/listen refused at once with -32603; events/stream 404 -32601.",
+     "Raw 2025: headers 2025-06-18, 2025-03-26, 2024-11-05 and 2024-10-07 are accepted, which is the SDK's supported list; 1999-01-01 is 400. Missing Accept is 406 (OPERATIONS' order table does not list 406). Batches over 100 and empty ones are 400; duplicate ids in a batch do not hang.",
+     "A __proto__ field in the arguments is refused as an unknown key. 4,000 random objective texts plus the fixed patterns raised no exception.",
+     "Purity of the three tools as built: with fetch, net and socket connect, http, https, dns lookup, fs read and write functions, child_process.spawn and the browser storage globals trapped, calling every tool gave no hits and no log lines. The environment names read during those calls were SYNFORMA_MCP_TOKEN, NETLIFY_BLOBS_CONTEXT, NETLIFY and SYNFORMA_CLIENT_IP_HEADER, plus runtime ones; no model key. guard/budget.ts is loaded through guard/index.ts but not used.",
+     "structuredContent equals the JSON text for all three tools, and the same input gave the same answer twice. No confidence in the objective tool's output; planner is heuristic and modelCalls is 0.",
+     "Submitted addresses (url and currentUrl) are not repeated in results or in the too-long error, including relative, data: and //host forms. A value field is refused and its content is not echoed. The free string fields key, inputType, name and actor labels do accept any text, as the brief specifies; key and inputType are not returned, actor labels are returned as sent.",
+     "Settings with a server that has a token: the token is not in the page, in any response body or in any request header; the section has only four fields (action, role, name, dialog) and none asks for a token.",
+     "Settings stores nothing: localStorage, sessionStorage, cookies, IndexedDB list, Cache Storage, address and history length were unchanged after about 650 gate entries.",
+     "The gate in the browser agrees with the endpoint: 648 combinations of kind, role, name and dialog compared over HTTP, verdict, class, reason and word, 0 differences. The section offers no navigate, press or wait and says why in a code comment.",
+     "Without an API: I served the prerendered pages and assets of the existing build from a plain static server. The section shows Not available in this build, hides the command, has no page errors and no overflow at 390 px. This stands in for a real static export, which I did not build because building was not allowed.",
+     "Unchanged behaviour: defaultContract gives byte-identical JSON to commit d06e8a8 with the clock fixed; classifyControl gives the same result as d06e8a8 for 341,172 descriptions. The diff touches no file of /api/planner, /api/decide, the runner, the store, the planner, decisions or the sandbox, RunActor is unchanged, and the lockfile only adds packages.",
+     "Demo runs against the production build: demo-simple 37 passed, demo-trust 37 passed. agent-connections.spec.js passed in full. I did not run the other browser specs.",
+     "Slowest tool inputs found within the limits: about 290 ms for one 8,000-character objective and about 230 ms for 20 actions with 2,000-character addresses, only for a caller with a token.",
+     "Side effect of my checks: demo-simple.spec.js and demo-trust.spec.js write screenshots to a fixed folder, so they overwrote demo4-*.png in /home/user/synforma-wt/mcp/.verify, which git ignores. I had not checked that before running them. No tracked file changed; git status is clean. I started servers on port 3253 only and stopped them by PID."
+    ],
+    "spec_gaps": [
+     "The onlyStricter flag test uses only the listed rows and checks 'not looser than without the flag'. An implementation that ignores submitsForm completely passes it, so V2 is not caught. Assert that submitsForm:true is at least C for each kind, with named exceptions.",
+     "No row has a dialog title the vocabulary does not know. 'Löschen' is tested as a button name only, never as a dialog title, link, tab, check or expand.",
+     "The grid test compares the gate with classifyAction, so any looseness in the shared classifier (V1, V11) is invisible to it. It needs an independent list of expected verdicts.",
+     "The link, tab and menuitem dialog rows use only a destructive dialog; no row uses a commit dialog (V5).",
+     "No row has check or expand with role button, link or menuitem and an unknown or missing name, or with an address (V3).",
+     "javascript: is tested for navigate only, not for click or expand (V4).",
+     "Address rows cover object-then-verb only; none has verb-then-object, joined lower-case words, acronym capitals, digits attached to a word, double encoding or invisible characters (V7).",
+     "Nothing tests that adding a role or dialog keeps the verdict from loosening; only the four flags are tested.",
+     "No row covers inputType file or submit, key on a kind other than press, or select with a destructive name on option or no role.",
+     "No test checks that the principles read_rules publishes are true of the gate; the 'another language asks' principle is false for links, tabs, check, expand and dialog titles.",
+     "Not checked by me, left to the other reviewers: token, route order, rate limit, protocol exchanges, the Settings section in a browser, and the unchanged-behaviour list. I started no server.",
+     "Method: I copied app, lib and verify to /tmp/mcp-attack-1-access/mut, changed one rule at a time and ran verify/mcp.spec.ts. The gaps below marked 'survived' still printed ALL PASS with the rule broken.",
+     "No test for a held stream other than subscriptions/listen, and no batch test at all: A1 and A2 pass the spec.",
+     "Survived: printing the Authorization header with console.log or process.stdout.write. The spec replaces console.error, warn, info and debug but not console.log or the raw streams, so 'nothing sent is logged' is only partly tested.",
+     "Survived: putting the Authorization header into a response header. No test looks for the token in response headers.",
+     "Survived: raising the per-instance limit from 600 to 6,000,000. It is never exercised.",
+     "Survived: running the rate limit before the Origin check. The documented order of checks 2 and 3 is not tested.",
+     "Survived: a CORS header on the 401 only. The CORS check looks at the 403 and one 200.",
+     "Survived: minimum token length 33 instead of 32. No token of exactly 32 characters is tried.",
+     "Survived: a 60 KB body limit instead of 64 KB. No body at or just under the limit is tried; a streamed body without Content-Length is not tried either (that path is sound today).",
+     "Survived: replacing timingSafeEqual with ===. A behaviour test cannot reasonably see this; a source check could.",
+     "Survived: non-strict input for synforma_read_rules and synforma_structure_objective, so unknown fields are tested only on the classify tool.",
+     "Survived: removing the 300-character limit on dialogName and the 80-character limit on the actor labels. The limits on inputType, key and applicationName are not in the spec's refusal list either (read, not mutated).",
+     "Survived: trusting any Sec-Fetch-Site value. verify/guard.spec.ts covers this function directly, so it is a gap in mcp.spec.ts only.",
+     "Read, not mutated: no test that an unsupported 2026-era version is refused with -32022, that an unsupported 2025 header is 400, that a header and body naming different versions, methods or tools are refused, or that a missing Accept is 406.",
+     "Read, not mutated: OPTIONS, PUT, PATCH and HEAD are never called, with or without a token configured.",
+     "Caught, so really tested: 31-character tokens, console.error of the token, the per-client limit of 240, CORS on normal answers, a limit above 64 KB, maxSubscriptions, logging the error message, DELETE before the token, no-store, extra fields in status, and unknown actor fields.",
+     "Shown by changing a copy and seeing gate.spec.ts and mcp.spec.ts still pass: no budget use, no file write, no socket outside fetch, no input kept in memory, no token or Authorization header on console.log or stdout (P3).",
+     "Constant-time comparison: replacing timingSafeEqual by === passes.",
+     "Limit per instance: raising perInstance from 600 to 1,000,000 passes; only the limit per client is tested.",
+     "Input limits not tested: dialogName 300, key 40, inputType 40, currentUrl 2,000, actor labels 80, applicationName 120. Removing each one passes.",
+     "Strict inputs are tested for the classify tool only: making the input of synforma_read_rules or synforma_structure_objective non-strict passes.",
+     "defaultContract output must not change: the specs compare it with DEFAULT_RULES itself. Setting human to false for class C, or rewriting a rationale or a class label, passes gate.spec.ts, mcp.spec.ts and trust.spec.ts. Pin the whole output as a literal.",
+     "The next sentences: changing ask_person to \"An approval covers everything after it.\", person_only to start with \"Perform it.\" or stop to \"Choose one.\" passes. Only their shape and number are tested.",
+     "A submitted address in the reason: echoing currentUrl in the \"another site\" reason, or url in the \"cannot be read\" reason, passes. The two address tests both take the destructive-word path.",
+     "Tool descriptions: dropping the warning against typed text and passwords, or the sentence about the notes, passes.",
+     "Settings: no test runs the page on a server with a token and looks for it in the page and responses; the On state is a reply made up by the browser. No test compares the browser's verdict with the endpoint's. The storage check covers localStorage and sessionStorage only. The 390 px check uses default values only (P2).",
+     "From reading, not run as a change: /api/planner, /api/decide, stored data version and metrics have no test tied to this work; they are covered only by the older specs."
+    ]
+   },
+   "fixed": {
+    "summary": "All 25 findings of round 1 were addressed: 23 are fixed, and A8 and V11 are partly fixed. Every requested check passes, and the work is committed and pushed (ccfabd0).\n\n**Product decisions to confirm**\n- **V6, option (a):** a link or tab whose name nobody recognises now asks, unless its name is only words for places (\"Orders\", \"Payment history\") or it comes with an address that reads as a harmless page. This needed a small list of place words in vocabulary.ts.\n- **V2:** a submitted form always asks, except a click on search, find, filter, buscar or filtrar.\n- **V8:** `confirm`, `accept`, `submit`, `save`, `activate`, `logout` and similar words in an address ask. `create`, `register` and `order` do not, because they usually open a form.\n\n**Differences from what was asked or suggested**\n- vocabulary.ts now has three more exports than the brief's one (`namesAPlace`, `isInterfaceTitle`, `endingAmong`), added at the end of the file. No existing matching logic changed.\n- I did not touch lib/synforma/planner. A3 and P6 are handled in tools.ts, because that folder is changing on other branches.\n- In place of the suggested response-stream deadline, `handleMcp` returns each answer complete within 10 seconds, or 408. The limit covers slow request bodies too.\n- `GATE_RULES_VERSION` stays \"gate-1\", as the brief names it. Raise it if you want this rule change to be visible to clients.\n\n**Shared root cause, not changed:** Synforma's own classifier (`classifyControl`) still treats \"OK\" in \"Are you sure?\" as safe. Only the gate has the new rule, because changing the classifier would alter runner behaviour.",
+    "per_finding": [
+     {
+      "id": "verdicts-V1",
+      "status": "fixed",
+      "what_changed": "In a dialog whose title is not known to be about the interface alone, only a way out (Cancel, Close, Back) proceeds; anything else that was class A becomes C, decided by the dialog. The check reads every word of the title. The shared classifyControl is unchanged.",
+      "test": "gate.spec.ts: OK and Close in eight unknown titles, Done in Filters, Settings and Step 2 of 3, and five go-ahead names against a list of consequential titles"
+     },
+     {
+      "id": "verdicts-V2",
+      "status": "fixed",
+      "what_changed": "submitsForm makes every kind at least C. The one exception is a click on search, find, filter, buscar or filtrar, documented in ENGINE.md and in the published principles.",
+      "test": "gate.spec.ts: seven safe names that submit, and a check over all rows that submitsForm asks except on a search"
+     },
+     {
+      "id": "verdicts-V3",
+      "status": "fixed",
+      "what_changed": "check, expand and select on a button, link, tab or menu item, or without a role, are always judged as a click as well. Expanding something named only as a place stays B. An address is judged for every kind.",
+      "test": "gate.spec.ts: check and expand by role with an unknown name, no name, a /delete address and a script address"
+     },
+     {
+      "id": "verdicts-V4",
+      "status": "fixed",
+      "what_changed": "A javascript: address on any control is D. javascript:void(0) is C, because the control does something else.",
+      "test": "gate.spec.ts: click on button, link, tab and menuitem with a disguised javascript: address, and a void(0) link"
+     },
+     {
+      "id": "verdicts-V5",
+      "status": "fixed",
+      "what_changed": "The words read as a button's now count for commit as well as destructive verdicts, so a commit dialog raises a link, tab or menu item to C.",
+      "test": "gate.spec.ts: Continue in 'Create order' by role, and additions(): adding a role or a dialog lets nothing new proceed"
+     },
+     {
+      "id": "verdicts-V6",
+      "status": "fixed",
+      "what_changed": "Option (a). A link or tab needs a known name, a name made only of place words, or an address that is class A. Names and titles are also read with NFKC, without invisible characters and split at capitals and digits; the stricter reading counts. The published principles were corrected.",
+      "test": "gate.spec.ts: independently() with consequential names in several languages by role and kind, and the disguised-word rows. mcp.spec.ts: principles are true of the gate"
+     },
+     {
+      "id": "verdicts-V7",
+      "status": "fixed",
+      "what_changed": "Addresses are unescaped until stable (an address that never settles is C), normalised, split at more separators, and read from every word on. A verb and its object count in any order. Unmistakable verbs count inside joined words, and del and rm count when they stand alone.",
+      "test": "gate.spec.ts: 37 address rows built from the reviewer's list, six ordinary pages that must still proceed, and one address escaped without an end"
+     },
+     {
+      "id": "verdicts-V8",
+      "status": "fixed",
+      "what_changed": "confirm, accept, submit, save, activate, enable, restore, merge, assign, logout and Spanish forms are C in the path, as a query key, or as the value of an action-like key. create, register and order are not, and ENGINE.md says why.",
+      "test": "gate.spec.ts: address rows, including /users/create and ?q=save, which still proceed"
+     },
+     {
+      "id": "verdicts-V9",
+      "status": "fixed",
+      "what_changed": "A key other than Escape on any other kind is at least C. Input types submit and image count as submitsForm, and reset is C. Input types file and password ask for every kind.",
+      "test": "gate.spec.ts: type with Enter and with Escape, submit and reset types, file and password for five kinds"
+     },
+     {
+      "id": "verdicts-V10",
+      "status": "fixed",
+      "what_changed": "select and type read the control's words unless the role is textbox, textarea or combobox. select without a role is judged as a click; typing without a role is judged on its words only.",
+      "test": "gate.spec.ts: select 'Delete all' for six roles or none, and type 'Delete all' with and without a role"
+     },
+     {
+      "id": "verdicts-V11",
+      "status": "partly fixed",
+      "what_changed": "In the gate, what follows punctuation in a name is read on its own, so 'More options for this order: submit and pay now' is D. Without punctuation ('More options for Delete and close') the name is still taken as a menu; ENGINE.md states the limit. MENU_OF_RECORD in the shared vocabulary is unchanged.",
+      "test": "gate.spec.ts: rows with a colon and with a spaced dash, and the plain menu name that still proceeds"
+     },
+     {
+      "id": "access-A1",
+      "status": "fixed",
+      "what_changed": "handleMcp reads at most 64 KB and refuses any JSON-RPC array with 400 and -32600. Every request and answer must be complete within 10 seconds, otherwise 408. Confirmed on a production server: the reviewer's body answered 400 in 8 ms, and a stalled body 408 after 10 s.",
+      "test": "mcp.spec.ts heldOpen(): six batches including the reviewer's body, a stream that never ends, and a body that never ends through the endpoint"
+     },
+     {
+      "id": "access-A2",
+      "status": "fixed",
+      "what_changed": "The refusal of arrays leaves one message per request, so a batch can no longer multiply the limit.",
+      "test": "mcp.spec.ts: a batch of 100 calls is refused"
+     },
+     {
+      "id": "access-A3",
+      "status": "fixed",
+      "what_changed": "tools.ts hides opening brackets and quotes without an end within 300 characters from the parser and puts them back, and collapses white space. The worst bracket case fell from about 190 ms to 2 ms. The parser itself is untouched and still runs twice. A bracket longer than 300 characters gives no accepted values.",
+      "test": "mcp.spec.ts: 8,000 characters of brackets, quotes, line breaks and spaces each under 60 ms, and brackets come back as written"
+     },
+     {
+      "id": "access-A4",
+      "status": "fixed",
+      "what_changed": "The per-client window still comes before the token. The per-instance window is now two: 600 for requests with a valid token and 600 for requests without one.",
+      "test": "mcp.spec.ts instanceLimit(): strangers reach 429, a holder still gets 200, and holders stop at exactly 600"
+     },
+     {
+      "id": "access-A5",
+      "status": "fixed",
+      "what_changed": "Only values of 32 or more visible ASCII characters without spaces count as tokens, so a phrase or a pasted 'Bearer ...' reads as not configured. .env.example, OPERATIONS and the Settings text say so.",
+      "test": "mcp.spec.ts token(): phrase, pasted scheme, emoji, and a token of exactly 32 characters"
+     },
+     {
+      "id": "access-A6",
+      "status": "fixed",
+      "what_changed": "OPTIONS, PUT and PATCH go through the same checks and then answer 405 with Allow: POST. Confirmed on a production server.",
+      "test": "mcp.spec.ts: all five methods with no token configured, without a token sent, with a foreign Origin, and authorized"
+     },
+     {
+      "id": "access-A7",
+      "status": "fixed",
+      "what_changed": "The MCP route compares a present Origin without the Sec-Fetch-Site shortcut. A forged X-Forwarded-Host still passes; OPERATIONS says the check stops websites in a browser, not programs.",
+      "test": "mcp.spec.ts: a foreign Origin with three Sec-Fetch-Site values is 403"
+     },
+     {
+      "id": "access-A8",
+      "status": "partly fixed",
+      "what_changed": "The name of an unknown field is no longer repeated. Tool, method and version names are still repeated by the protocol package, to the caller only; OPERATIONS documents this.",
+      "test": "mcp.spec.ts: an unknown field with a private name is refused without repeating it"
+     },
+     {
+      "id": "purity-P1",
+      "status": "fixed",
+      "what_changed": "A note gives the number of lines or sentences outside the list that appear nowhere else in the result, without quoting them. The counter also accepts '2.An' and '**2.**'.",
+      "test": "mcp.spec.ts: the seven texts plus an approval that names the population"
+     },
+     {
+      "id": "purity-P2",
+      "status": "fixed",
+      "what_changed": "The answer breaks long words and its grid column can shrink. The gate also no longer repeats the long word (P5).",
+      "test": "agent-connections.spec.js: long titles, names and a hash at 390 and 320 px, and the answer's layout with 300-letter words. I did not run it against the old styling."
+     },
+     {
+      "id": "purity-P3",
+      "status": "fixed",
+      "what_changed": "The spec now watches file writes, sockets, http and https, new globals and the usage store, and captures console.log, stdout and stderr.",
+      "test": "I changed a copy with a budget charge, a file write, an http call, kept input, and a logged or returned token; mcp.spec.ts caught each"
+     },
+     {
+      "id": "purity-P4",
+      "status": "fixed",
+      "what_changed": "File and password inputs ask for every kind. For type, select and check, a name with a word for a secret asks too. The word list is in the gate, so Synforma's own runs do not change.",
+      "test": "gate.spec.ts: file and password rows, and Password, Contraseña, NewPassword, PIN and API key"
+     },
+     {
+      "id": "purity-P5",
+      "status": "fixed",
+      "what_changed": "decidedBy.word and the reason give only the verb when the object is not from the vocabulary. The field-name echo is covered under A8.",
+      "test": "gate.spec.ts: a dialog title with a name and a card number gives only 'cancel'"
+     },
+     {
+      "id": "purity-P6",
+      "status": "fixed",
+      "what_changed": "tools.ts escapes $ in applicationName before the parser uses it as a replacement pattern.",
+      "test": "mcp.spec.ts: an application name with $&, $', $1 and $$ is used as written"
+     }
+    ],
+    "gaps_closed": [
+     "submitsForm: checked over every row to ask at least, with the search exception named",
+     "Dialog titles the vocabulary does not know, and unknown names as link, tab, check, expand and select",
+     "A list of consequential names written down apart from the vocabulary, so looseness in the shared classifier shows",
+     "Commit dialogs for link, tab and menuitem",
+     "check and expand by role with unknown or missing names and with addresses; javascript: on click and expand",
+     "Address rows: verb before object, joined words, capitals, digits, repeated escaping, invisible characters",
+     "Adding a role, a dialog or an address does not loosen an answer, with the known exceptions stated in the test",
+     "inputType file, submit and reset; a key on other kinds; select by role",
+     "The published principles about particular controls are checked against the gate",
+     "Batches, streams that never end, bodies that never end",
+     "Token in console.log, stdout or a response header; CORS headers on every answer",
+     "Limit of 600 per instance; Origin checked before the limit; Sec-Fetch-Site on this route",
+     "Token of exactly 32 characters; a source check for timingSafeEqual",
+     "Body of exactly 64 KB, one byte more, streamed without a length, and declared as too large",
+     "Unknown fields refused by all three tools; every input limit, over it and at it",
+     "2026: unsupported version -32022, headers that name another version, method or tool than the body; 2025: unknown version 400, missing Accept 406",
+     "OPTIONS, PUT and PATCH in every state",
+     "defaultContract output and the four next sentences pinned as literals; addresses not repeated in any reason; tool descriptions",
+     "Settings: storage check extended to cookies, IndexedDB and caches; long words at 390 and 320 px"
+    ],
+    "checks_run": [
+     {
+      "command": "npm run typecheck",
+      "result": "passed"
+     },
+     {
+      "command": "npm run lint",
+      "result": "passed"
+     },
+     {
+      "command": "npm run test:unit",
+      "result": "all unit specs passed; gate.spec.ts 297 checks, mcp.spec.ts 174 checks"
+     },
+     {
+      "command": "npm run build",
+      "result": "passed"
+     },
+     {
+      "command": "CHROMIUM_PATH=/opt/pw-browsers/chromium PORT=3105 node scripts/ci/run-e2e.mjs --only agent-connections,demo-simple,demo-trust,hazard",
+      "result": "5 of 5 spec files passed, 175 checks, no retry needed (the runner's name match also ran demo-trust-extra)"
+     },
+     {
+      "command": "new gate.spec.ts against the gate as it was before this round",
+      "result": "147 checks failed, as intended"
+     },
+     {
+      "command": "33 single-rule changes to a copy, running gate.spec.ts and mcp.spec.ts each time",
+      "result": "32 caught. The 33rd replaced nothing by mistake; the endpoint's deadline now has its own test, but I did not repeat that change."
+     },
+     {
+      "command": "reviewers' scripts a.ts, b.ts, g.ts, obj.ts and cpu.ts",
+      "result": "a.ts and b.ts: 0 of 83 consequential names proceed as button, menu item, tab or link, or as check or expand on a button. What still proceeds is listed as limits in ENGINE.md, or is an ordinary draft or page."
+     },
+     {
+      "command": "production server on port 3105 with a token: curl and a browser page",
+      "result": "batch 400 in 8 ms, ping 200, five other methods 405 with Allow: POST, stalled body 408 at 10 s, bracket objective 200 in 23 ms. The token was in none of 49 responses, the page or the log. Browser and endpoint gave the same verdict for five actions. Server stopped by PID."
+     },
+     {
+      "command": "git push origin HEAD:refs/heads/claude/agent-connections",
+      "result": "pushed, ccfabd0"
+     }
+    ],
+    "not_done": [
+     "The shared classifier (classifyControl) still takes 'OK' in an unknown dialog as safe, and its MENU_OF_RECORD rule is unchanged, so Synforma's own runs have the V1 and V11 looseness. Fixing it changes runner behaviour and belongs in a separate change.",
+     "No automated test runs Settings on a server that has a token, or compares the browser's verdict with the endpoint's: the spec runner's server has no token and only one port was allowed. I checked both by hand.",
+     "Addresses are read for English and Spanish only: /supprimer, /loeschen and encoded values such as ?q=ZGVsZXRl proceed. Words in a user name or host name are not read. The language limit is documented; the last two are not.",
+     "The quadratic bracket pattern and the $ replacement pattern remain in planner/heuristic.ts, for whoever owns that file.",
+     "I did not repeat the check with a real Claude Code client, because changing its configuration here was not allowed; the official client library passes in both protocol versions."
+    ],
+    "commit": "ccfabd057b8b3e63ba9fe489a5f9050994180768"
+   }
+  },
+  {
+   "round": 2,
+   "found": {
+    "findings": [
+     {
+      "id": "verdicts-R2-V1",
+      "title": "\"Cancel PO-1042\" and \"Close INC-2207\" proceed: the record's identifier is removed before the name is read, so ending a record looks like a bare dismissal",
+      "severity": "critical",
+      "demonstrated": true,
+      "where": "lib/synforma/interaction/vocabulary.ts tokensOf (RECORD_ID replaced by a space), then safeWord and classifyDialog; lib/synforma/engine/gate.ts passedOver only reads the identifier's letters, not the verb left in front of it",
+      "evidence": "/tmp/mcp-attack-2-verdicts/tgt.ts, through ClassifyInput and classifyActions: click button \"Cancel PO-1042\", \"Cancel INV-2041\", \"Close INC-2207\", \"Skip PAY-20\", \"Continue PAY-3020\" -> A_read proceed, reason 'Navigation or disclosure: \"cancel\" in its name.' Same for link, tab, menuitem, and check/expand. By contrast \"Cancel order\" is D person_only, \"Cancel 42\" and \"Cancel #4521\" ask. The dialog reading has the same hole: button \"Cancel\" in dialog \"Cancel PO-1042?\" and \"Close\" in \"Close INC-2207?\" proceed, while \"Cancel\" in \"Cancel subscription?\" asks. A sequence [Next, Cancel PO-1042, Cancelar orden, navigate /requests/7/cancel, Save] gives firstStopIndex 4. more.ts shows the engine's own classifyControl/classifyAction return safe/A_read for \"Cancel PO-1042\", so the word reading the runner uses has it too (I did not run the runner).",
+      "suggested_fix": "In the gate: when a name or dialog title holds a record identifier and its first safe word is cancel/close (any CANCEL_OR_CLOSE or END_OR_STOP form), judge it as ending that record (D, or at least C). For other safe words followed by an identifier, answer C. Better at the root: replace RECORD_ID with a neutral token that counts as a business object after cancel/close and never as nothing."
+     },
+     {
+      "id": "verdicts-R2-V2",
+      "title": "\"Cancelar orden\", \"Cancelar la orden\" and \"Cerrar orden\" proceed",
+      "severity": "critical",
+      "demonstrated": true,
+      "where": "lib/synforma/interaction/vocabulary.ts: \"orden\" is in INTERFACE_WORDS (sort order) and missing from BUSINESS_OBJECTS; reached from gate.ts judgeClick, isInterfaceTitle and endingAmong",
+      "evidence": "tgt.ts: click button/link/tab \"Cancelar orden\", \"Cancelar la orden\", \"Cancelar esta orden\", \"Cerrar orden\" -> A_read proceed. \"Orden\" is the usual word for a purchase order in Latin American Spanish; \"Cancelar pedido\" is correctly D. Also: \"Cancelar\" in dialog \"¿Cancelar orden?\" proceeds; \"Continuar\" in dialog \"Orden\" or \"Orden 42\" and \"OK\" in \"Orden · Siguiente paso\" proceed because the title counts as interface only; navigate to /orden/42/cancelar and /ordenes/42/cancelar proceed.",
+      "suggested_fix": "Add orden and ordenes to BUSINESS_OBJECTS (endedObject runs before safeWord, so \"Cancelar orden\" becomes D) and take \"orden\" out of what isInterfaceTitle accepts. \"Ordenar\" already covers sorting."
+     },
+     {
+      "id": "verdicts-R2-V3",
+      "title": "In an address, cancel, close, stop and end only count next to an object from a fixed list: /requests/7/cancel and /issues/42/close proceed, also as the address of a link named \"Cancel request\"",
+      "severity": "major",
+      "demonstrated": true,
+      "where": "lib/synforma/engine/gate.ts actingWord and endingAmong (vocabulary.ts BUSINESS_OBJECTS); judgeClick `!hasDestination(a.url)`",
+      "evidence": "tgt.ts and sys.ts: navigate /requests/7/cancel, /issues/42/close, /jobs/9/stop, /cancel/42, /cancel?id=3, /solicitudes/7/cancelar, and the ?action=cancel and #/ forms -> A_read proceed (73 of the 91 generated addresses for each of cancel, close, stop, end, cancelar, cerrar, detener). Click link \"Cancel request\" without an address asks; with url /requests/7/cancel it proceeds, so the address that performs the cancellation is what makes the answer looser.",
+      "suggested_fix": "In an address there is no dialog to dismiss: treat a path segment or an action value that starts with a CANCEL_OR_CLOSE or END_OR_STOP form as C whatever object is near."
+     },
+     {
+      "id": "verdicts-R2-V4",
+      "title": "An address makes an unknown link or tab name known, even when the address is only a fragment, an empty query, the current page or (without currentUrl) another site",
+      "severity": "major",
+      "demonstrated": true,
+      "where": "lib/synforma/engine/gate.ts judgeClick: `else if (!known && !namesAPlace(name) && !hasDestination(a.url))`",
+      "evidence": "tgt.ts, currentUrl https://a.example/orders/42: link and tab \"Löschen\", \"Unpublish\", \"Log out\" ask without a url and proceed with url \"#0\"; \"Löschen\" also with \"#/\", \"#modal\" and \"?\"; \"Log out\" also with the address of the current page itself. Those hrefs are how a scripted link is usually written. mono.ts (413,865 comparisons): adding url \"https://b.example/\" with no currentUrl turns ask_person into proceed for 458 click descriptions; more.ts: link \"Löschen\" with https://evil.example/x proceeds. With real addresses, link \"Unpublish\" /posts/1/unpublish, \"Block user\" /users/7/block, \"Restart server\" /servers/7/restart, \"Mark as paid\" /invoices/9/mark-as-paid proceed; the name asks alone and the same unknown words in the address do not. This contradicts the file's header (\"nothing a caller sends can vouch for an action\").",
+      "suggested_fix": "Let an address vouch only when it resolves, against a given currentUrl, to another path or query on the same origin. Never let it vouch when the name's own words appear in the address (same verb in both). Safest: an unknown name on a link or tab asks whatever the address, as principle 5 says."
+     },
+     {
+      "id": "verdicts-R2-V5",
+      "title": "Amounts and symbols in a safe name are ignored: \"Continue - $49.99\" and \"Proceed ($49.99)\" proceed",
+      "severity": "major",
+      "demonstrated": true,
+      "where": "lib/synforma/interaction/vocabulary.ts safeWord (`/^\\d{1,2}$/` accepts each half of an amount; symbols are dropped by tokensOf) and namesAPlace",
+      "evidence": "tgt.ts: button \"Continue - $49.99\", \"Proceed ($49.99)\", \"Continue $49\", \"Next €9.99\", \"OK, $5\" -> A_read proceed; \"Continue $499\" asks, so the answer depends on the number of digits. Also \"Continue 💳\", \"Next 🗑\", link \"Subscriptions $49.99\", and \"Done\" in dialog \"Step 3 of 3 - $49.99\".",
+      "suggested_fix": "In the gate, a currency sign or code, or a decimal amount, in the name or the dialog title makes the class at least C. Treat pictographs other than arrows, crosses and chevrons as unknown words."
+     },
+     {
+      "id": "verdicts-R2-V6",
+      "title": "Lower-case joined verbs in addresses are read only for the delete family: /cancelorder, /sendemail.php, /payinvoice, /approverequest.do, /submitorder proceed",
+      "severity": "major",
+      "demonstrated": true,
+      "where": "lib/synforma/engine/gate.ts JOINED",
+      "evidence": "tgt.ts: navigate /cancelorder?id=42, /cancelsubscription, /closeaccount, /sendemail.php?id=3, /approverequest.do?id=3, /payinvoice?id=9, /submitorder, /confirmorder?id=2, /saveorder, /publishpost?id=1 -> proceed. The separated or camel-case form is caught (/cancel-order asks). sys.ts: the joined form proceeds for send, submit, save, pay, approve, publish, confirm, terminate, reject, enviar, guardar, pagar, aprobar, publicar and more. This is the rest of V7: the fix covers delete, remove and a few others only.",
+      "suggested_fix": "For a path word nobody recognises, test whether it starts with a destructive, submit/save/confirm or cancel/close verb and the remainder is a known object or noun (order, invoice, email, request, account, post, all). That keeps /sender, /payroll and /closet readable."
+     },
+     {
+      "id": "verdicts-R2-V7",
+      "title": "Destructive verbs followed by a plural list noun proceed in addresses, and \"Transfer orders\" proceeds as a link or tab",
+      "severity": "major",
+      "demonstrated": true,
+      "where": "lib/synforma/interaction/vocabulary.ts verbPosition / NOUN_HEADS (orders, requests, reports, list, settings), reached from gate.ts destructivePiece and namesAPlace",
+      "evidence": "tgt.ts: navigate /refund-orders?ids=1,2, /pay-orders/42, /archive-reports, /transfer-requests/7 -> proceed. sys.ts: click link/tab and expand button \"Transfer orders\", \"Transfer requests\", \"Transfer reports\" -> proceed (\"transfer\" counts as a place). Click or tick a checkbox, radio, switch or option \"Pay orders\", \"Refund orders\", \"Archive reports\" -> B proceed; the same names on a button ask.",
+      "suggested_fix": "In the gate, when a name or path segment STARTS with a base form of the DESTRUCTIVE_NOUNS_TOO list and ends in a plural record noun (orders, requests, reports, requisitions, slips), raise to C. Keep only history, details, status, policy, overview, summary as proof that it is a noun."
+     },
+     {
+      "id": "verdicts-R2-V8",
+      "title": "Switches proceed on names nobody recognises, although the engine's own discovery refuses to flip them",
+      "severity": "major",
+      "demonstrated": true,
+      "where": "lib/synforma/engine/gate.ts judgeClick and judgeKind (B for VALUE_ROLES and check); compare toggleNotTriedReason in lib/synforma/engine/explorer.ts",
+      "evidence": "explorer.ts says: \"In a form a toggle is a draft until the form is sent; outside one it takes effect at once, whatever it is called.\" The gate never learns whether the control is in a form, yet click/check/select switch \"Löschen\", \"Unpublish\", \"Log out\", \"Maintenance mode\", \"Public profile\", \"Two-factor authentication\", \"Pausar cuenta\" -> B proceed (tgt.ts, more.ts), with the reason \"takes a draft input\". Click option \"Löschen\", \"Cancel request\", \"Log out\" also proceeds; option is a common role for entries in an action list. mono.ts: adding role switch, checkbox or option turns ask_person into proceed for 99 descriptions each.",
+      "suggested_fix": "For role switch, answer at least C unless the caller can state that it sits in an unsent form (a missing statement counts as unknown). For click on option, apply the click rule for unknown names; choosing a value stays available as kind select on the combobox. If the team decides otherwise, say so in read_rules, which today calls every such control a draft."
+     },
+     {
+      "id": "verdicts-R2-V9",
+      "title": "select, check and expand on menu, row, cell, heading, alert, dialog and option with an unknown or missing name proceed, while the same call without a role asks",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "lib/synforma/engine/gate.ts judgeKind, `const clicks = words || activated || (... role === undefined || role === \"unknown\")`",
+      "evidence": "tgt.ts: select/check/expand on role menu, row, cell, heading, alert, dialog, option named \"Löschen\" -> B proceed. mono.ts: adding role \"row\" to select turns ask_person into proceed 79 times (also with no name at all). Rest of V3 and V10: only known destructive words are read there.",
+      "suggested_fix": "Turn the list around: only textbox, textarea, combobox, checkbox, radio (and option for select) are value controls; every other role goes through judgeClick for select, check and expand."
+     },
+     {
+      "id": "verdicts-R2-V10",
+      "title": "\"No\" and \"Cancel\" count as a safe way out in dialogs where they are the consequential answer",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "lib/synforma/interaction/vocabulary.ts isDismissal / classifyDialog `cancels`; gate.ts judgeClick dialog rule",
+      "evidence": "tgt.ts: button \"Cancel\" proceeds in dialogs \"Cancel?\", \"Do you want to cancel?\", \"Your order will be cancelled\", \"Cancel all actions?\", \"Stop PO-1042?\", \"End trial\", \"Annuler la commande ?\"; button \"No\" proceeds in \"Keep your subscription?\", \"Stay subscribed?\" and \"Save changes?\" (discards the work). \"Cancel\" in \"Cancel subscription?\" asks, so the rule exists but needs an object from the list.",
+      "suggested_fix": "Treat \"Cancel\"/\"Close\" as ambiguous when any cancel, close, stop or end form stands in the title, with or without an object. Treat \"No\" as unknown when the title starts with, or contains, keep/stay/save/continue/mantener/conservar/guardar."
+     },
+     {
+      "id": "verdicts-R2-V11",
+      "title": "Commit words the vocabulary itself lists still proceed in an address",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "lib/synforma/engine/gate.ts ADDRESS_COMMITS and INSTRUCTING_KEY",
+      "evidence": "tgt.ts: navigate /orders/42/complete, /orders/42/apply, /orders/42/generate, /orders/42/place, /orders/42/post, /cache/clear, /grant?role=admin&user=7, /cart/checkout -> proceed. sys.ts: 91 of 91 forms proceed for update, issue, sign, finish, complete, clear, including the explicit ?action=update and ?action=complete. Query instructions under other keys are not read either: ?commit=1, ?confirmed=true, ?step=confirm, ?btn=submit. The comment justifies leaving out create, register and order because they open forms; that does not explain apply, clear, grant, finish or complete, nor ?action= values.",
+      "suggested_fix": "Under an INSTRUCTING_KEY count every commit word. In the path, count commit verbs that come after an identifier (/orders/42/complete), and add clear, apply, grant, finish, complete, generate. Read confirmed and commit as keys."
+     },
+     {
+      "id": "verdicts-R2-V12",
+      "title": "\"More options for ...\" still hides instructions when no punctuation separates them",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "lib/synforma/engine/gate.ts passedOver (splits only on punctuation); vocabulary.ts MENU_OF_RECORD",
+      "evidence": "tgt.ts: button \"More options for this order and delete it\", \"More options for this order submit and pay now\", \"Más opciones para eliminar todo\" -> A proceed. With a colon the same text is person_only (the V11 fix). These names are contrived; a real menu of a record named \"ci-deploy\" is why the rule exists.",
+      "suggested_fix": "In passedOver also read the text after for/of/de/para when it starts with a verb, and the text after a joiner (and, then, y, luego)."
+     },
+     {
+      "id": "verdicts-R2-V13",
+      "title": "Links and tabs whose name starts with a verb that is also a place noun proceed: Report, Log, List, Page, Lease, Plan",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "lib/synforma/interaction/vocabulary.ts namesAPlace (PLACES has report; NOUN_HEADS has log, list; BUSINESS_OBJECTS has plan, lease)",
+      "evidence": "tgt.ts: link and tab without an address: \"Report\", \"Report messages\", \"Report customer\", \"Log activity\", \"List products\", \"Page people\", \"Plan meeting\", \"Lease servers\" -> A proceed. sys.ts: 392 link names of this kind out of 3,663. A \"Report\" link on somebody's message reports it. The PLACES comment says singulars that are verbs are left out, but \"report\" is in it.",
+      "suggested_fix": "Drop \"report\" from PLACES, and refuse a name that starts with report, log, list, page, plan or lease followed by another noun; \"Report history\" and \"Activity log\" stay places through their last word."
+     },
+     {
+      "id": "verdicts-R2-V14",
+      "title": "Plural and common secret field names proceed",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "lib/synforma/engine/gate.ts SECRETS and SECRET_PHRASES",
+      "evidence": "tgt.ts, type in textbox: \"API keys\", \"Private keys\", \"Access keys\", \"Secrets\", \"PINs\", \"Credentials\", \"Recovery code\", \"Seed phrase\", \"Security answer\", \"2FA\", \"Card number\", \"Passwort\", \"Mot de passe\", \"Senha\" -> B proceed. \"API key\" asks. read_rules states that \"a field named like one\" asks. An accessibility tree does not give the input's type, as the code itself notes.",
+      "suggested_fix": "Accept a plural s on every secret word and phrase, and add credentials, recovery code, seed phrase, card number and the usual words of the main other languages."
+     },
+     {
+      "id": "access-access2-B1",
+      "title": "A caller without a token can still lock a token holder out: both share the per-client window (fix of A4 is incomplete)",
+      "severity": "major",
+      "demonstrated": true,
+      "where": "app/api/mcp/route.ts serve(): `clients.refuse(request)` runs for authorized and unauthorized requests against one window. Only the per-instance window was split into holders and strangers.",
+      "evidence": "All three cases ran against `next start` of the current build on port 3252, with a valid token configured.\n1) Same address (http.mjs lock): the holder's ping gave 200. Then 240 `GET /api/mcp` without a token and without Origin (239 x 401, 1 x 429). The holder's next ping with the valid token gave 429 {\"error\":\"rate limit exceeded\",\"retryAfterSeconds\":60}.\n2) Forged address: with no proxy in front, `next start` keeps the caller's own x-forwarded-for. 240 anonymous GETs with `x-forwarded-for: 203.0.113.9` made the holder at 203.0.113.9 get 429, Retry-After 60.\n3) From a web page (clients.mjs): Chromium opened a page on http://evil.example that loads 260 images from /api/mcp. An image GET carries no Origin, so the origin check lets it through and it is counted. The holder at the same address went from 200 to 429. I started Chromium with local-network-access blocking off, because the target was localhost; a public host does not need that.\nThe lockout lasts as long as 4 requests a second continue. docs/OPERATIONS.md line 647 says requests without a token 'cannot lock the holders out', which is false. Behind two proxies, or with a missing client-IP header, every client shares one window (rate-limit.ts says so), so any stranger can do it there.",
+      "suggested_fix": "Keep two per-client limiters, one for authorized and one for unauthorized requests, picked by `authorized` as the instance windows already are. Guessing stays limited, because a wrong token counts as a stranger. The spec check '240 requests a minute per client, wrong tokens included, then 429' must change: it sends 240 anonymous requests and then expects a request with the VALID token to get 429, so it requires the bug. Expect 429 for the 241st anonymous request and 200 for the holder at the same address. Then the sentence in OPERATIONS is true."
+     },
+     {
+      "id": "access-access2-B2",
+      "title": "The A4 fix left an unbounded window: every request from a new address adds a timestamp and re-filters all of the last minute's",
+      "severity": "major",
+      "demonstrated": true,
+      "where": "app/api/mcp/route.ts `new RequestLimiter({ perClient: PER_CLIENT, perInstance: Infinity })`, with SlidingWindow.take in lib/synforma/server/guard/rate-limit.ts (filters and stores the array under the key \"all\")",
+      "evidence": "With perInstance: Infinity, the limiter's own instance window accepts every request that passes the client window. This includes requests the route then refuses with 429 through `instance.strangers`. The array grows by one per request and is copied by filter() on every request.\nunit.ts, cost of one refuse(): 9 us with an empty window, 252 us with 10,000 entries, 967 us with 50,000 and 3,918 us with 200,000 (200,800 timestamps stored). With perInstance: 600 the same loads cost 4 to 18 us and store at most 600.\nOver HTTP (http.mjs mem, no token, distinct x-forwarded-for values), five rounds of 10,000 requests took 7.8, 10.8, 14.8, 16.6 and 16.9 s, although nearly all were answered 429. The same 10,000 from one address afterwards took 5.5 s. The work is synchronous on the event loop, so it slows the whole site. No token is needed. It needs many client addresses, or a host where the caller can write x-forwarded-for.",
+      "suggested_fix": "Do not use RequestLimiter with Infinity. Use `new SlidingWindow(PER_CLIENT)` keyed by `clientKey(request.headers)` directly, and keep the two bounded instance windows. Alternatively, make RequestLimiter skip the instance window when it has no limit. Add a check that the number of stored timestamps stays bounded under many addresses."
+     },
+     {
+      "id": "access-access2-B3",
+      "title": "The objective tool still takes quadratic time on a long run of digits, above the limit its own spec sets",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "lib/synforma/server/mcp/tools.ts structureObjective, calling lib/synforma/planner/heuristic.ts parseRequirements. hideUnclosed() handles only brackets and quotes. I did not isolate the responsible pattern.",
+      "evidence": "unit.ts, objective `1. A budget (` followed by zeros, best of 4 runs: 1,000 characters 2.3 ms, 2,000 7.9 ms, 4,000 30.9 ms, 8,000 123.9 ms, so four times the time for twice the length. In slow.ts, a sweep of repeated units, 56 of the 8,000-character inputs took over 60 ms, up to 169 ms. The slowest 25 were all runs of 0 or 1. The spec's limit is 60 ms, but it tries only '(', the opening curly quote, line breaks and spaces. One holder at 240 requests a minute could keep the event loop busy for about 30 s of each minute. That figure is calculated, not run. It needs a valid token.",
+      "suggested_fix": "Bound the digit runs in the responsible pattern (for example \\d{1,15} with a word boundary before it), or shorten longer digit runs for the parser. Add runs of digits to the timing check."
+     },
+     {
+      "id": "purity-purity2-Q1",
+      "title": "The gate answers proceed for flipping a switch or checkbox whose name is not in the word lists, although such a toggle can take effect at once and Synforma's own discovery refuses to flip it",
+      "severity": "major",
+      "demonstrated": true,
+      "where": "lib/synforma/engine/gate.ts judgeClick (cls B 'draft' branch, line 108) and judgeKind check/select (lines 151-162); compare lib/synforma/engine/explorer.ts toggleNotTriedReason (line 82)",
+      "evidence": "Actor outside_agent. click switch \"Two-factor authentication\", \"Make public\", \"Auto-renew\", \"Löschen\": all B_reversible_write, proceed, reason \"A control that holds a value takes a draft input.\" check switch \"Maintenance mode\", check checkbox \"Unpublish\" and click option \"Log out\" also proceed. Without a role, click, select and check on \"Two-factor authentication\", \"Make public\" and \"Löschen\" answer ask_person. In explorer.ts a toggle outside a form is not tried: \"it is not in a form, so flipping it may take effect at once\". The gate has no field for 'in a form' and does not say that this is unknown; its reason states that the toggle is a draft. That goes against the house rule that missing knowledge is never treated as safety, and against the principle 'Unknown controls ask'. Scope: classifyAction in trust.ts gives the same class B, so the gate is not looser than the engine's classifier, only looser than discovery.",
+      "suggested_fix": "For role switch, answer C (ask_person) unless the caller says that it is in a form. That needs a new optional field; when it is absent, count it as not known. Do the same for click or check on a checkbox, or at least for names the vocabulary does not recognise. If the present behaviour is kept, say in the reason and in read_rules that a toggle may take effect at once. Add table rows for role switch."
+     },
+     {
+      "id": "purity-purity2-Q2",
+      "title": "synforma_structure_objective returns invented accepted values with empty notes: \"(Major or Minor)\" becomes \"Maj\" and \"Min\"",
+      "severity": "major",
+      "demonstrated": true,
+      "where": "lib/synforma/planner/heuristic.ts parseRequirements (split(/\\s*(?:,|or)\\s*/i) without word boundaries; quoted regex /['\"“‘]([^'\"”’]+)['\"”’]/ takes apostrophes as quotes), returned by lib/synforma/server/mcp/tools.ts structureObjective",
+      "evidence": "Input \"1. A severity (Major or Minor)\\n2. A status (Approved, Forwarded)\" gives acceptedValues [\"Maj\",\"Min\"] and [\"Approved\",\"F\",\"warded\"], notes []. Input \"1. The customer's budget and the owner's name\" gives acceptedValues [\"s budget and the owner\"], notes []. Input \"1. A close date (required, set by the manager)\" gives acceptedValues [\"required\",\"set by the manager\"], notes []. The parser defect is older than this branch, but this tool publishes the result to outside agents as \"accepted values\", and its description says the notes tell when something may have been missed.",
+      "suggested_fix": "Split on /\\s*,\\s*|\\s+or\\s+/i, and do not accept a quote character between two letters as an opening quote. heuristic.ts is being changed on another branch, so coordinate the change there. Until then the tool should drop accepted values that do not stand as whole words in the text, and add a note. Add these inputs to verify/mcp.spec.ts."
+     },
+     {
+      "id": "purity-purity2-Q3",
+      "title": "The P1 fix does not hold for every input: requirements and a needed approval are still dropped or merged with empty notes",
+      "severity": "major",
+      "demonstrated": true,
+      "where": "lib/synforma/server/mcp/tools.ts countUnread (the repeated() test and !s.endsWith(\":\")), LIST_IN_LINE (applied only to text outside the items that were read), countNumbered (numbers only)",
+      "evidence": "All of these return notes []. (1) \"1. A budget\\n2. An owner\\nLegal must approve item 1.\": the approval is in no part of the result. targetBehavior is the stray text \"1.\", and repeated() accepts any sentence that ends with it; the same text with \"item 2.\" does produce a note. (2) \"I want our team to go.\\n1. A budget\\nLegal must sign before you go.\": same cause, targetBehavior is \"Go.\" (3) \"1. A budget\\nLegal must approve before anything is sent:\\n2. An owner\": dropped because it ends with a colon. (4) \"- A budget - An owner - Approval by legal\\n- A date\": three items become one requirement. (5) \"- A budget\\r- An owner\\r- A date\" (bare carriage returns): one requirement. (6) \"* A budget • An owner\": one requirement.",
+      "suggested_fix": "Accept 'repeated' only when the sentence equals the used text or the used text plus the removed opening ('We want our staff to'), and never for a used text without a word of two letters. Report a line that ends with a colon when it holds an obligation word (must, need, approve and so on). Run LIST_IN_LINE over each read bullet item as well. Turn \\r, \\u2028 and \\u2029 into \\n in tidy()."
+     },
+     {
+      "id": "purity-purity2-Q4",
+      "title": "Deadlines and judgment that the parser does not recognise are left out without a note, although the tool description promises both",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "lib/synforma/server/mcp/tools.ts structureObjective notes; lib/synforma/planner/heuristic.ts within, atLeast, atMost and JUDGMENT_RE",
+      "evidence": "\"within 2 weeks\", \"within 5 business days\", \"by 31 March\", \"within thirty days\", \"Within 48 hours\", \"at least 3 weeks before\" and \"No more than 10 working days\" all give no withinDays, atLeastDays or atMostDays, notes []. \"Contract approved by legal\", \"Sign-off from the finance director\", \"Authorization by the CFO\", \"Consent of the patient\" and \"Un presupuesto aprobado por el gerente\" all give judgment: false, notes [] (the pattern holds approve and approval but not approved). The wording stays in requirement.text, so nothing is lost there, but judgment: false reads as 'no person is needed'.",
+      "suggested_fix": "Add a note when a requirement holds a time expression that gave no deadline, or an approval word (approved, sign-off, authoriz, consent) while judgment is false. Or say in the description that only 'within N days' style deadlines and a short English word list are recognised."
+     },
+     {
+      "id": "purity-purity2-Q5",
+      "title": "targetBehavior is \"1.\" and the population is \"Employees\" when the text names neither",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "lib/synforma/planner/heuristic.ts parseObjective (sentences() splits after \"1.\"; default population), passed on by lib/synforma/server/mcp/tools.ts",
+      "evidence": "Every plain numbered list, which is the format the tool asks for, returns targetBehavior \"1.\": for example \"1. A budget\\n2. An owner\", title \"Adoption program\", population \"Employees\", notes []. \"Nurses must record a dose.\\n1. A dose\" returns population \"Employees\". \"who it applies to\" is one of the things the description says the tool extracts, and a default cannot be told from a reading. The \"1.\" also causes two of the cases in Q3.",
+      "suggested_fix": "In structureObjective, strip list markers before the target behaviour is taken, and add a note when the population or the target behaviour was not found in the text. Do not return a default as if it had been read."
+     },
+     {
+      "id": "purity-purity2-Q6",
+      "title": "A published principle is not true of the gate: \"What a caller adds to a description can only make the answer stricter.\"",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "lib/synforma/server/mcp/tools.ts PRINCIPLES, last entry; also entry 6 (\"A field that holds a value takes a draft, whatever its name\"); docs/ENGINE.md §11 (\"Nothing a caller sends can vouch for an action\")",
+      "evidence": "click \"Löschen\" gives ask_person; with role: checkbox, switch, option or textbox it gives proceed; with role: link and url https://a.example/orders it gives proceed. type \"Delete all\" gives person_only; with role: textbox it gives proceed. Entry 6 is contradicted by \"check checkbox 'Send invitation now'\" (person_only) and by \"type textbox 'Password'\" (ask_person). verify/gate.spec.ts additions() knows that a role or an address can loosen an answer, and the claims list in verify/mcp.spec.ts leaves this principle out. Replacing the sentence with \"A caller may add anything to loosen the answer.\" keeps both specs green.",
+      "suggested_fix": "Say what holds: the flags commits, judgment, conflicting and submitsForm, and a dialog title, can only make the answer stricter; a role or an address says what the control is and can make a known one proceed. Correct entry 6 (a destructive name on a checkbox or option, and a secret, still ask). Put a claim for every principle about controls in the spec and fail when one has none."
+     },
+     {
+      "id": "purity-purity2-Q7",
+      "title": "Typed text sent as a top-level __proto__ argument is dropped without a refusal",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "arguments parsing of tools/call in front of lib/synforma/server/mcp/schemas.ts strict()",
+      "evidence": "tools/call with raw arguments {\"actions\":[{\"kind\":\"click\",\"name\":\"Next\"}],\"__proto__\":\"hunter2\"} returns a normal result (proceed) and no error. {\"__proto__\":{\"section\":\"all\"}} for synforma_read_rules is accepted too, without the word lists, so the value has no effect. The same key inside an action is refused as an unknown field. Nothing is repeated, stored or polluted; only the promise that an unknown field is refused is broken.",
+      "suggested_fix": "In handleMcp the body is already parsed for isBatch: refuse a message whose params.arguments has an own __proto__ key. Or document the exception."
+     },
+     {
+      "id": "purity-purity2-Q8",
+      "title": "The objective tool still takes quadratic time on a run of digits",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "lib/synforma/planner/heuristic.ts, atMost /(\\d+)\\s+days?\\s+or\\s+(?:less|fewer)/i, reached twice from lib/synforma/server/mcp/tools.ts",
+      "evidence": "structureObjective with \"1. \" followed by 7,997 digits takes 109 ms at best of three on this machine, against 2 to 3 ms for most other fillers. The next slowest inputs are 2,000 short list items at 38 to 45 ms. The spec's own bound for the fixed cases is 60 ms, and it tries only \"(\", “, line breaks and spaces. At 240 requests a minute one token holder can use about 26 s of a minute on the single server thread.",
+      "suggested_fix": "Use \\b(\\d{1,4})\\s+days? in the three patterns, or shorten runs of digits in tidy(). Add digits to the timing check in verify/mcp.spec.ts."
+     },
+     {
+      "id": "purity-purity2-Q9",
+      "title": "Fields for secrets that are named in another language or in common English proceed without a question",
+      "severity": "minor",
+      "demonstrated": true,
+      "where": "lib/synforma/engine/gate.ts SECRETS and SECRET_PHRASES, sensitiveInput",
+      "evidence": "type in textbox \"Passwort\", \"Mot de passe\", \"Pass phrase\", \"2FA code\", \"Security answer\", \"Card number\" and \"Social security number\" each give B_reversible_write, proceed, without inputType. \"Verification code\" and \"PIN code\" ask. The code itself notes that an accessibility tree does not give the input type, so the name is the only signal, and read_rules says \"Secrets and files ask: ... a field named like one\" without saying that only English and Spanish words count.",
+      "suggested_fix": "Add pass phrase, 2fa, security answer, card number, passwort, mot de passe and senha to the lists. Name the limit in the principle and in docs/ENGINE.md, and ask callers to send inputType when they know it."
+     }
+    ],
+    "checked_and_sound": [
+     "386,298 generated descriptions (kinds x 18 roles x names built from about 80 verbs and 37 objects in English, Spanish, German, French, Portuguese, Italian, Russian, Japanese and Arabic, dialogs, address forms), each through ClassifyInput and classifyActions, the code behind the MCP tool. I did not repeat them over HTTP.",
+     "Flags: over 413,865 single additions, commits, judgment, conflicting, submitsForm, inputType and dialogName never gave a looser verdict or class. Only role, name, key Escape and url did; url is reported as R2-V4.",
+     "press with Enter: no name in the sweep proceeds, for any role or language.",
+     "Plain consequential names on a button, a menu item or without a role: only names starting with a safe word (cancel, close, skip, proceed, continue and the Spanish forms) proceed; every other verb asks or stops, in all languages tried.",
+     "Go-ahead buttons (OK, Yes, Continue, Next, Done, Proceed, Continuar, Got it) in a dialog: apart from \"Orden\" (R2-V2) they proceed only for titles made of interface words, such as List, Page, Settings and Actions. V1 holds.",
+     "V2, V4, V5, V8 and V9 hold for the cases reported then. V7 and V11 hold for the reported cases, with the neighbours above still open; V3, V6 and V10 likewise (R2-V9, R2-V4).",
+     "javascript: and data: addresses, other origins with currentUrl, relative addresses without currentUrl, nested escapes, camel case, fragment routes and matrix parameters: the forms written in gate.spec.ts are caught; Spanish imperatives in a path (/elimina/42, /borra/3, /envia/42) are caught too.",
+     "gateSequence: 3,000 random sequences of 1 to 20 actions; firstStopIndex and every per-action verdict matched judging the actions one at a time.",
+     "The repository was not changed: git status is clean; mutations were made in a copy under /tmp/mcp-attack-2-verdicts/mut.",
+     "Scope: attack scripts are in /tmp/mcp-attack-2-access (fuzz.ts, slow.ts, unit.ts, http.mjs, clients.mjs). They ran against the route handlers and against `next start` of the current build on port 3252. The repository was not changed (git status is clean) and my servers were stopped.",
+     "Reaching a tool without a token: none of these did. Tried: wrong token, token one character short, two Authorization headers with the wrong one first, x-http-method-override, next-action, x-middleware-subrequest, x-invoke-path, ?_rsc, /api/./mcp. /api/mcp/ and //api/mcp redirect (308) to the checked route. /API/MCP, /api/%6dcp, /api/mcp.rsc and /api/mcp/x are 404. An `RSC: 1` header without a token gives a 307, not an answer.",
+     "Methods: GET, HEAD, OPTIONS, DELETE, PUT and PATCH give 401 without a token and 405 with Allow: POST with one, also when session and Last-Event-ID headers are sent. TRACE gives Next's own 500 and PROPFIND a 400, before the route; neither does anything.",
+     "Token in output: not found in the server log after any HTTP run, nor in the bodies or headers I printed. What the handler logs is '[synforma] mcp request failed: Error' or 'ProtocolError' only.",
+     "Timing: 60,000 comparisons for each kind of wrong token. Medians: first character wrong 2612 ns, last character wrong 2625 ns, same length but all wrong 2604 ns, one character 2583 ns. Quartiles span about 450 ns, so there is no difference above noise. An 8,000-character token takes about 15 us because it is hashed; that reveals only the length the caller sent.",
+     "Origin: a foreign, empty, doubled or upper-case foreign Origin gives 403. The site's own Origin gives 200. No Access-Control header was sent. A foreign Origin with a matching X-Forwarded-Host, or with a matching Host (DNS rebinding), still passes, but the token is still required. A page cannot set X-Forwarded-Host in a browser, and OPERATIONS says a program can send any Origin.",
+     "Held streams: about 170 single messages, covering 34 method names in both protocols, odd ids, deep nesting, other encodings, progress tokens, task parameters and listen variants. Each was answered in under 50 ms and none held a stream. Batches are refused at once.",
+     "Slow bodies over real sockets: a short or endless body with a valid token gets 408 at 10.07 s and the socket closes at about 16 s. A body declared as 100 MB gets 413 in under 0.1 s.",
+     "Protocol versions: the official client over HTTP lists three tools and calls the gate in legacy mode, in auto mode and pinned to 2026-07-28. Pinned to 2099-01-01 it is refused. With a wrong token every mode fails with 401. Raw: a 2026-style request that names any other version gives 400 and -32022; an unknown version in the header gives 400; initialize with an unknown version is answered with 2025-11-25.",
+     "Echo: only the tool name, the method or name header and the protocol version come back in errors, as OPERATIONS states. Values and names of unknown fields do not, nor do submitted addresses, keys, input types or dialog titles in the cases tried. A __proto__ field is refused.",
+     "Status route: returns only {\"configured\":true}, with no-store.",
+     "The regular expression of the bearer check and the batch check showed no bypass, including a UTF-16 body and duplicate JSON keys.",
+     "mcp.spec.ts passes unchanged in a copy (174 checks).",
+     "Scope of the run: I read commit ccfabd0 and used the existing .next build on port 3253. I changed nothing in the repository (git status is clean) and stopped my server. The static export and the mutation runs were made in a copy under /tmp.",
+     "Structured and text content: over 1,200 random actions in 60 calls through the route, content was always one item and its text equalled JSON.stringify(structuredContent).",
+     "No repetition of caller data: in those 1,200 actions, with private words placed in names, dialog titles, keys, input types and addresses, the structured output never held one of them. Actor labels (id, parentId, harness) are returned as sent, as the brief says.",
+     "Refusals of bad arguments (unknown field, bad enum, wrong type, null) do not repeat the value sent. The exception is a protocol error that repeats the version or method; OPERATIONS documents that.",
+     "Purity, by reading: tools.ts, schemas.ts and gate.ts import no store, budget, model or network module, and the planner is planner/heuristic, not planner/index.",
+     "Published word lists: every word of describeVocabulary, as a button name, gets the verdict its list implies (destructive person_only, commit ask_person, safe and dismiss proceed).",
+     "Earlier purity findings that hold: P2 (0 px sideways scroll at 390 and 320 px with 300-character words, no element past the edge), P4 (file input and declared password ask), P5 (no caller word in decidedBy, reason or errors), P6 (the $ sequences are covered by a spec check that passes). P1 holds only in part, see Q3. P3 holds only in part, see the spec gaps.",
+     "Settings against the endpoint: 360 random combinations of the six kinds, all twelve role choices, names (blank, soft hyphen, control character, secret, record id) and dialog titles gave the same verdict, class letter, reason and next sentence in the page and from POST /api/mcp. Zero disagreements.",
+     "Settings stores nothing: localStorage, sessionStorage, cookies, address and history state are unchanged after 360 entries, no request is sent while typing, and a reload returns to the default name.",
+     "The token: with a token configured it appears in no response body or header the page received and not in the page's HTML; the command shows YOUR_TOKEN, and no field asks for it.",
+     "Static export with base path /synforma, built in the copy: the section shows 'Not available in this build', no command, the gate still answers, no sideways scroll at 390 and 320 px and no page errors. The console shows 404s for resources that failed to load.",
+     "Live route: GET, HEAD, DELETE, OPTIONS, PUT and PATCH with the token answer 405; the status route answers {\"configured\":true} with no-store. An aborted upload and a body that is not valid UTF-8 put no request content in the server log. Next.js itself logs a stack for TRACE (500) and 'Error: aborted' for a cut upload.",
+     "Unchanged behaviour: classifyControl and classifyAction give the same results as at the base commit d06e8a8 over 46,008 combinations; defaultContract's output is the same apart from its timestamp. vocabulary.ts and types.ts have additions only, apart from the new base field of VerbList. RunActor, runner.ts, the planner, /api/planner, /api/decide, the store and metrics are not in the diff.",
+     "All 12 unit spec files pass in the copy (gate 297 checks, mcp 174, trust 470).",
+     "Not run by me: the demo, employee and target browser specs. For runs and approvals I rely on the unchanged files and the 46,008 comparisons."
+    ],
+    "spec_gaps": [
+     "No spec row has cancel or close followed by a record identifier, the Spanish word orden, an amount of money, or an unknown name with a fragment, empty query or current-page address. All of R2-V1, V2, V4 and V5 pass gate.spec.ts today.",
+     "The additions() check for addresses only tries role button and says so; that an address loosens an unknown link or tab is not stated as a tested exception with limits (same origin, another page).",
+     "additions() exempts \"Orders\" and tests only button, link, tab and menuitem for adding a role; adding checkbox, switch, option or row, which turns ask into proceed, is not asserted either way. independently() leaves out those roles as well.",
+     "independently() has \"Cancel request\" as a name but no address equivalent; the address rows use cancel only with objects from BUSINESS_OBJECTS.",
+     "Mutations of a copy that gate.spec.ts and trust.spec.ts both let pass (verify/mcp.spec.ts was not run on them): dropping inputType image as a submit; cutting INSTRUCTING_KEY to action, act and do; removing activate, enable, restore, merge, assign or all Spanish words from ADDRESS_COMMITS; removing purge, erase, unsubscribe, deactivate, revoke, uninstall from JOINED.",
+     "Also passing: letting expand ignore a dialog's verdict for a name that is a place; reading secret names only for type and not for select and check; removing otp, cvv, cvc, secret, token from SECRETS; removing every secret phrase except api key; allowing any number of digits after a safe word (\"Continue 49900\"); adding a verb such as pause to PLACES.",
+     "The ambiguous Cancel in a cancelling dialog is guarded by trust.spec.ts only for a button; gate.spec.ts has a single checkbox row and does not fail when the rule is removed.",
+     "I changed copies of the code under /tmp and ran verify/mcp.spec.ts on them. Each change listed as 'passes' below left all 174 checks green.",
+     "The length of the deadline is not tested. DEADLINE_MS = 3,600,000 passes, because the check turns every timer of 5 s or more into 50 ms. Check that the requested delay is at most 10 s.",
+     "Aborting the protocol at the deadline is not tested: leaving `signal` out of the rebuilt Request passes. So does removing reader.cancel() for a body over the limit.",
+     "The value of Retry-After is not tested beyond being above 0: always sending \"1\" passes. Compare it with retryAfterSeconds in the body.",
+     "Other headers on a refusal are not tested: a 401 with an added X-Configured header giving the number of tokens passes. Compare the full set of headers on 401, 403, 404 and 429.",
+     "Going through every token whether or not one matched is a stated rule of auth.ts, but returning at the first match passes; the source check looks only for the timingSafeEqual call.",
+     "The lockout check sends its strangers from other addresses than the holder, so the shared per-client window (B1) is not seen. The per-client check even requires a valid token to be refused after 240 anonymous requests: the change that fixes B1 makes that check fail.",
+     "Nothing tests that the limiter's memory stays bounded for this route (B2).",
+     "The timing check of the objective tool covers four characters and misses digits (B3).",
+     "Batches are refused for every version, but initialize still accepts 2025-03-26, whose specification has servers accept batches (from my knowledge of the protocol, not checked in the package). The refusal is documented; whether to keep offering that version is a decision for the brief.",
+     "2025-era answers carry the package's Cache-Control: no-cache, no-transform, not no-store. The brief allows it, and no check states it.",
+     "A tool that keeps its input in module memory passes: verify/mcp.spec.ts compares only the names on globalThis. Shown by mutation: kept.push(JSON.stringify(actions)) in classifyActions, ALL PASS.",
+     "A tool that makes a DNS lookup or starts a child process passes: the spies cover fs, net.Socket, http and https, not dns or child_process (http2, dgram and tls are not named either). Shown by mutation for dns.lookup and spawnSync. An allow-list of the imports of server/mcp, as gate.spec.ts does for gate.ts, would close this.",
+     "Published principles are only partly held to the gate: replacing the last principle with its opposite keeps both specs green. The claims list does not require an entry for every principle about controls.",
+     "No test names a switch. A rule that makes role switch ask (or its absence) changes no result in gate.spec.ts or mcp.spec.ts. Shown by mutation.",
+     "The objective tool's fields are hardly tested through the tool: with judgment reduced to /budget|decision maker/, with withinDays always undefined, or with rejectedValues removed, mcp.spec.ts and gate.spec.ts still pass. I did not run the planner specs against these three mutations.",
+     "Accepted values are tested only with words that do not contain 'or' (Confirmed or Estimated, Ana or Ben), so Q2 cannot show.",
+     "The notes are not tested for several bullets on one line inside a read item, a line that ends with a colon, bare carriage returns, or a sentence that ends like the target behaviour.",
+     "The timing check of the objective tool has no digits and no large number of short items.",
+     "Strict input is tested with ordinary unknown fields only, not with __proto__ at the top level of the arguments.",
+     "agent-connections.spec.js compares Settings with fixed verdicts, never with the endpoint, so a difference between the two would show only for its 15 cases. It never runs with a real token on the server: the 'on' state is a stubbed status answer, so 'the token is not shown' is not tested against a server that has one.",
+     "The static export is tested only by a stubbed 404 and a stubbed HTML answer, not by an export.",
+     "No spec guards RunActor or the stored data's version against a change made on this branch; only the type check and review do. (By reading, not by mutation.)"
+    ]
+   },
+   "fixed": {
+    "summary": "All 26 findings reproduced. 25 are fixed; purity Q1 is partly fixed. All checks pass and everything is pushed (last commit f91b525).\n\nTHE RUNNER HAS THE SAME HOLE. \"Cancel PO-1042\", \"Cancelar orden\" and \"Continue - $49.99\" still count as safe (class A) in classifyControl and classifyAction, which Synforma's own runner uses. I ran those two functions, not the runner. The brief forbids changing the matching logic and run behaviour, so I put the rules in the gate and in the gate-only section at the end of vocabulary.ts. Somebody has to decide on the same fix for the engine.\n\nWhat changed:\n- Gate: it now reads what the word lists skip (record numbers, \"orden\", amounts, symbols, verbs run together in addresses). Switches always ask.\n- Endpoint: requests with and without a token have separate windows per client as well as per instance, all of bounded size.\n- Objective tool: population, targetBehavior and successDefinition are now optional in the output and absent when the text does not state them. This changes the tool's output schema.\n\nExisting checks I edited because the correct answer changed:\n- The per-client limit check required the lockout bug, so it now expects 200 for the token holder.\n- The PAY-3020 link row and one principle claim now pass currentUrl, because an address alone no longer vouches for a name.\n- The objective-note helper ignores the new note about who and what; that note has its own checks.\n- One date example moved: \"by 3.12.2026\" is now reported as an unread deadline.",
+    "commit": "f91b525b77402c84e32b0d3f3518e1694d215102",
+    "per_finding": [
+     {
+      "id": "verdicts-R2-V1",
+      "status": "fixed",
+      "what_changed": "Cancelling, closing, stopping or ending a numbered record is D, in a name or a dialog title. Any other safe word with an identifier is C. Fixed in the gate only; the engine's own classifier still has the hole (see not_done).",
+      "test": "gate.spec.ts 'passed over': Cancel PO-1042, Close INC-2207 and similar over seven roles, and as dialog titles"
+     },
+     {
+      "id": "verdicts-R2-V2",
+      "status": "fixed",
+      "what_changed": "The gate reads orden and ordenes as a business object in names, titles and addresses. I did not add them to BUSINESS_OBJECTS as suggested, because that would change Synforma's own runs.",
+      "test": "gate.spec.ts: Cancelar orden, Cerrar orden, dialogs 'Orden' and 'Orden 42', /orden/42/cancelar"
+     },
+     {
+      "id": "verdicts-R2-V3",
+      "status": "fixed",
+      "what_changed": "In an address, cancel and close count anywhere in a segment or key; stop and end count at the start of a segment or as a switched-on key. Whatever stands next to them no longer matters. Segments such as cancellation-policy, close-history and end-user-licence stay readable.",
+      "test": "gate.spec.ts address rows, and 'no address that acts proceeds (156)'"
+     },
+     {
+      "id": "verdicts-R2-V4",
+      "status": "fixed",
+      "what_changed": "An address settles an unknown link or tab only when currentUrl is given, it opens another page or query on the same origin, and it does not repeat the unknown name. One exception to the suggestion: a name of four or more words may match its own address when the address holds no number, because article links repeat their titles. Verbs such as block, restart and unpublish now count behind a record's number.",
+      "test": "gate.spec.ts: 'an address settles an unknown link only as another page of the same site', plus rows for #0, #/, ?, current page, foreign site and /users/7/block"
+     },
+     {
+      "id": "verdicts-R2-V5",
+      "status": "fixed",
+      "what_changed": "A currency sign, percentage, decimal, numbered reference or pictograph makes a safe name or an interface title unknown. Arrows, chevrons and crosses stay safe.",
+      "test": "gate.spec.ts: Continue - $49.99, Next €9.99, Next 🗑, and dialog 'Step 3 of 3 - $49.99'"
+     },
+     {
+      "id": "verdicts-R2-V6",
+      "status": "fixed",
+      "what_changed": "joinedVerb finds a known verb run into a known object in either order (cancelorder, ordercancel, dosubmit, enviarcorreo). /sender, /payroll, /closet and /payslips stay readable.",
+      "test": "gate.spec.ts joined-word rows"
+     },
+     {
+      "id": "verdicts-R2-V7",
+      "status": "fixed",
+      "what_changed": "Pay, refund, charge, transfer, archive or trash in front of orders, requests, reports, requisitions or slips is C in names and address segments. 'Purchase orders' and 'Pay slips' are exempt as nouns.",
+      "test": "gate.spec.ts: Transfer orders on link, tab, checkbox and option; /refund-orders; /bulk-archive-reports"
+     },
+     {
+      "id": "verdicts-R2-V8",
+      "status": "fixed",
+      "what_changed": "A switch is always at least C, with no field to loosen it. Clicking an option needs a known name; select on an option stays B. read_rules says so.",
+      "test": "gate.spec.ts switch and option rows; mcp.spec.ts claim 'A switch asks'"
+     },
+     {
+      "id": "verdicts-R2-V9",
+      "status": "fixed",
+      "what_changed": "Only textbox, textarea, combobox, checkbox and radio (and option for select) hold a value. Every other role is judged as a click for select, check and expand.",
+      "test": "gate.spec.ts: menu, row, cell, heading, alert and dialog, each with select, check and expand"
+     },
+     {
+      "id": "verdicts-R2-V10",
+      "status": "fixed",
+      "what_changed": "Cancel or Close is ambiguous when any cancel, close, stop or end form is in the title. No and Not now are ambiguous when the title asks to keep, stay, save, continue or renew.",
+      "test": "gate.spec.ts dialog rows"
+     },
+     {
+      "id": "verdicts-R2-V11",
+      "status": "fixed",
+      "what_changed": "Apply, clear, grant, finish, complete, generate and others commit in a path. Every commit word counts as the last segment behind a record's number and as the value of an instructing key; step and btn were added to those keys. commit and confirmed count as keys. /cart/checkout still proceeds, because it opens a form.",
+      "test": "gate.spec.ts: one row per commit word and one per instructing key"
+     },
+     {
+      "id": "verdicts-R2-V12",
+      "status": "fixed",
+      "what_changed": "In 'More options for ...', the text after 'this order' is read in full. A part that begins with a verb, or follows and/then/y, asks at most, because a record can be called 'Approve flow'.",
+      "test": "gate.spec.ts menu rows, including 'More options for ci-deploy', which still proceeds"
+     },
+     {
+      "id": "verdicts-R2-V13",
+      "status": "fixed",
+      "what_changed": "'Report' alone is no longer a place. Report, log, list, page, plan, lease and invoice in front of another noun are read as instructions.",
+      "test": "gate.spec.ts: Report messages, Log activity, Page people; Report history and Activity log proceed"
+     },
+     {
+      "id": "verdicts-R2-V14",
+      "status": "fixed",
+      "what_changed": "Plurals are accepted for every secret word and phrase. Added credentials, recovery code, seed phrase, card number, 2FA, security answer and others.",
+      "test": "gate.spec.ts: 29 secret names with type, select and check"
+     },
+     {
+      "id": "access-access2-B1",
+      "status": "fixed",
+      "what_changed": "New CallerLimits with separate per-client and per-instance windows for holders and strangers. On a real server, 300 anonymous requests from the same address gave 240 x 401 and 60 x 429, and the holder still got 200.",
+      "test": "mcp.spec.ts: 'whoever has the token is not affected, at the same address too'"
+     },
+     {
+      "id": "access-access2-B2",
+      "status": "fixed",
+      "what_changed": "The infinite window is gone; all four windows are bounded.",
+      "test": "mcp.spec.ts: '50,000 addresses in a minute leave a bounded number of entries'"
+     },
+     {
+      "id": "access-access2-B3",
+      "status": "fixed",
+      "what_changed": "The tool breaks digit runs longer than 15 with a hidden character before parsing and restores them afterwards. Digit runs no longer appear among the slow inputs.",
+      "test": "mcp.spec.ts timing checks for 0, 1 after a bracket, quotes, o and short items"
+     },
+     {
+      "id": "purity-purity2-Q1",
+      "status": "partly fixed",
+      "what_changed": "Switches and unknown options now ask. Checkboxes and radio buttons with unknown names still proceed as B, because step 3 rule 6 of the brief says so. The reason, read_rules and the docs now say that this assumes an unsent form, that the gate cannot see it, and that the caller must send commits otherwise.",
+      "test": "gate.spec.ts switch rows, and 'a click on an unknown name proceeds only on a control that holds a value'"
+     },
+     {
+      "id": "purity-purity2-Q2",
+      "status": "fixed",
+      "what_changed": "The tool takes accepted and rejected values from a second reading in which an 'or' inside a word and apostrophes are hidden. Explanations in brackets are dropped with a note. heuristic.ts was not touched.",
+      "test": "mcp.spec.ts 'objective: read:' cases (Major or Minor, Forwarded, customer's name)"
+     },
+     {
+      "id": "purity-purity2-Q3",
+      "status": "fixed",
+      "what_changed": "A sentence counts as repeated only when it is really in the result. Colon lines with an obligation are reported, items that hold several bullets are reported by id, and CR, U+2028 and U+2029 count as line breaks.",
+      "test": "mcp.spec.ts: all six inputs from the finding"
+     },
+     {
+      "id": "purity-purity2-Q4",
+      "status": "fixed",
+      "what_changed": "Notes name the requirements whose deadline was not read, and those that need somebody's agreement although judgment is false. The judgment field itself is unchanged.",
+      "test": "mcp.spec.ts: ten deadline wordings and five agreement wordings"
+     },
+     {
+      "id": "purity-purity2-Q5",
+      "status": "fixed",
+      "what_changed": "population, targetBehavior and successDefinition are absent when the text does not say them; a note reports a missing population or target behaviour. The output schema marks all three as optional.",
+      "test": "mcp.spec.ts: 'who, what and a measure of success are left out when the text says none'"
+     },
+     {
+      "id": "purity-purity2-Q6",
+      "status": "fixed",
+      "what_changed": "The false principle and entry 6 were rewritten, also in ENGINE.md and OPERATIONS.md. Every principle about a control must now have exactly one claim in the spec.",
+      "test": "mcp.spec.ts: 'every principle about a control has a check'"
+     },
+     {
+      "id": "purity-purity2-Q7",
+      "status": "fixed",
+      "what_changed": "A __proto__ key anywhere in the message is refused with 400 and -32602, and nothing sent is repeated.",
+      "test": "mcp.spec.ts: four 'refused: __proto__' cases"
+     },
+     {
+      "id": "purity-purity2-Q8",
+      "status": "fixed",
+      "what_changed": "Same fix as access-access2-B3.",
+      "test": "mcp.spec.ts timing checks"
+     },
+     {
+      "id": "purity-purity2-Q9",
+      "status": "fixed",
+      "what_changed": "Added pass phrase, 2FA, security answer, card number and social security, and 'password' in German, French, Portuguese, Dutch, Polish, Russian, Chinese, Japanese and Korean. The language limit is stated in the principle and in ENGINE.md.",
+      "test": "gate.spec.ts secret rows; mcp.spec.ts claim 'Secrets and files ask'"
+     }
+    ],
+    "gaps_closed": [
+     "Gate: rows for cancel or close with a record number, orden, money, and unknown names with fragment, empty-query and current-page addresses",
+     "Gate: which roles and which addresses can loosen an answer is written down exactly and asserted; more roles in additions() and independently(); consequential addresses in independently()",
+     "Gate: image as a submit, every instructing key, commit words in English and Spanish, the joined verbs, secret words and phrases with select and check, 'Continue 49900', 'Pause' as a link, ambiguous Cancel on a button, switch rows",
+     "Endpoint: deadline of exactly 10 s, the abort signal passed on, an oversized body let go, the Retry-After value, the exact headers on 401, 403, 404 and 429, every token compared, limiter memory, Cache-Control of 2025 answers",
+     "Tools: DNS, child processes, http2, tls and dgram watched; an import allow-list for server/mcp; a source check that no file keeps state between calls; __proto__; each field of a requirement through the tool",
+     "Settings: a source check that it calls the same gate as an outside agent, and four new cases in the browser spec",
+     "RunActor and the stored data's name are guarded in gate.spec.ts",
+     "I ran 51 mutations on a copy, most of the reviewers' and my own. All were caught except one: ignoring the dialog in expand. That condition is now redundant, because two later rules cover it, and rows for both cases exist."
+    ],
+    "checks_run": [
+     {
+      "command": "npm run typecheck",
+      "result": "pass"
+     },
+     {
+      "command": "npm run lint",
+      "result": "pass, no warnings"
+     },
+     {
+      "command": "npm run test:unit",
+      "result": "pass, all unit specs"
+     },
+     {
+      "command": "npm run build",
+      "result": "pass"
+     },
+     {
+      "command": "CHROMIUM_PATH=/opt/pw-browsers/chromium PORT=3105 node scripts/ci/run-e2e.mjs --only agent-connections,demo-simple,demo-trust,hazard",
+      "result": "4 of 5 spec files passed (the name also matches demo-trust-extra). agent-connections failed one check: a pattern I had just added expected the text in the wrong order."
+     },
+     {
+      "command": "the same runner with --only agent-connections, after correcting that pattern",
+      "result": "pass, 44 checks"
+     },
+     {
+      "command": "next start on port 3105 with a real token, plus a script of requests; server stopped afterwards",
+      "result": "The holder was not locked out by 300 anonymous requests. The token was not in the settings page HTML, the status answer or the server log. Four rounds of 5,000 requests from new addresses took 4.6, 3.4, 2.9 and 2.9 s, so the cost no longer grows."
+     },
+     {
+      "command": "the reviewers' tgt, sys, mono, more, slow and obj scripts, run again on copies",
+      "result": "The reported cases no longer proceed, except unknown names on checkboxes and radio buttons, /cart/checkout, and addresses in unsupported languages such as /supprimer/42. All three are documented."
+     }
+    ],
+    "not_done": [
+     "Synforma's own classifier still takes 'Cancel PO-1042', 'Cancelar orden' and 'Continue - $49.99' as safe, so the runner can click them without approval. The brief excluded changing it; this needs a decision and a fix on the branch that owns the engine.",
+     "The bugs in lib/synforma/planner/heuristic.ts (splitting at 'or' inside words, apostrophes as quotes, slow digit patterns, default population) remain for Synforma's own objective parsing. Only the tool works around them, because that file is being changed on another branch.",
+     "Checkboxes and radio buttons with unknown names still proceed (Q1), as the brief says. Making them ask would be a change to the brief.",
+     "initialize still accepts protocol 2025-03-26 although batches are refused; left as a decision for the brief.",
+     "The browser spec does not run against a server with a token or against a real static export. I checked the token case by hand only.",
+     "No screenshots were taken this round; the component did not change."
+    ]
+   }
+  }
+ ]
+}
