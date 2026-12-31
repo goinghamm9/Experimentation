@@ -1,0 +1,93 @@
+# State of the Synforma enhancement work
+
+Written 31 December 2026, about 20:30 UTC, after the machine was replaced.
+
+## What exists (pushed to goinghamm9/synforma)
+
+| Branch | Head | What it holds | Checks |
+|---|---|---|---|
+| `main` | `5e4cd01` | the published prototype | |
+| `claude/planner-routes-trust-fixes` (draft pull request 29) | `d06e8a8` | planner fixes, guarded model routes, trust vocabulary, runner fixes (approval bound to the live control, a check right before the click, evidence with its route, a truthful ledger and Undo), the planner time limit | CI green; 946 unit checks, 19 browser spec files |
+| `claude/model-mesh` (draft pull request 30, based on 29) | `6d1ce90` | a model per planner job, named open-model endpoints, the model matrix in Settings, model activity | CI green; model-mesh.spec has 230 checks |
+
+## What was lost on 31 December (never pushed)
+
+1. **Judgment rule.** The first implementation (one commit) and the second pass in progress. The rule and the review
+   survive: `review/z-judgment.md`, `review/z-judgment-repair.md`, `review/z-judgment-round1.summary.txt`.
+   `notes/judgment-runner-excerpts.txt` holds about 500 lines of the lost `runner.ts` as it was read, for reference.
+2. **Planning ensemble core.** The winner of a three-way competition with grafts from the other two, a hidden test set
+   of 118 cases, and the fit onto the model mesh. Its brief is lost too. What is known is below.
+3. **Swarm runtime core.** Agents with budgets, the transition table, recording and replay drivers, the handoff rule,
+   and the fit onto the runner fixes (326 checks; the full browser run passed 19 of 19 files on that base). Its brief
+   survives: `designs/swarm-runtime.stage1.md`. The fit report survives: `notes/swarm-fit-report.txt`.
+4. **Briefs** for ensembles, the adaptive guide and the model mesh, and the six documents on where each area goes
+   later. The model mesh is built, so its brief is not needed again.
+5. The reviewers' attack scripts, screenshots, and the stored answers of the live planner measurement.
+
+## What was learned and is written nowhere else
+
+### Planner against a live model (pull request 29 preview, 40 requests: 8 objectives, 5 runs each)
+- 37 passed on the first attempt. No garbled or rejected answer, no retry. The 3 failures were timeouts at the
+  route's old 8-second limit, all on the ERP objective. The limit is now derived from the host's real 30-second cut.
+- Median latency per objective between 3.4 and 5.2 seconds.
+- A model flags more requirements as judgment than the rules do (on the CRM all five), and its flags differ between
+  runs. Anything that asks a person about judgment fields must work for any number of fields.
+- Not yet repeated after the time-limit change: the host was paused.
+
+### Host
+- The host cuts a request at 30 seconds (measured: 28 s answered, 35 s and more cut at 30.2 to 30.4 s with a 502).
+- The project was paused for exceeded usage on 31 December. No request has been sent to it since, by agreement.
+
+### Judgment rule
+- The first implementation attached "judgment" to the plan's action. Reviewers got around it 26 ways. The second-pass
+  document replaces five causes: one write guard on the live field; a commit gate that reads no values; recorded
+  provenance of context values; one closed door for a person's values; endings read from what happened.
+- Product decisions taken in the second pass: "I will enter it myself" also means the person submits; the approval
+  dialog shows the source of every value.
+- Four of the five sandbox applications have a first-person confirmation box on the commit screen. They are ticked
+  by the rules today. The second pass marks them at approval as a statement the person makes by approving.
+
+### Planning ensemble
+- Contract of the lost core: an `EnsemblePlanner` with an injected `call` (one member, one job), `takeCalls()` and
+  `takeEnsemble()`. Member ids `rules`, `rules:names`, `rules:options`, `model:<provider>`, `decision`. Item ids such
+  as `mapping:r3`. Position ids `<route>::<fieldKey>`. Files were `lib/synforma/ensemble/` `table.ts`, `budget.ts`,
+  `members.ts`, `positions.ts`, `align.ts`, `readers.ts`, `objective.ts`, `mapping.ts`, `planner.ts`.
+- Budget: at most 5 members, 1 round, depth 1, 10 calls, 60,000 tokens; wall clock to be derived from the planner's
+  deadlines.
+- The competition: three builders (the winner wrote the rules as tables), each 116 or 117 of 118 on a hidden test set
+  written by a fourth agent, each with a fault another had handled: one hung on a call that never returned; one
+  reported a false dispute on "(line 2)" fields; one applied step modes to the wrong steps, the commit step included.
+- Decisions taken for the wiring: members come from the status route's list of models; a job routed to the rules is
+  not asked of models; `PLANNER_ENSEMBLE` is a list or off; a `member` parameter only for participating members; a
+  vendor's rate limit stops only that member; a constraint nobody stated is rejected and stays visible; silence is
+  abstention; a judgment placement is never applied without a person's ruling; the commit step's mode is left to the
+  rules; the member limit counts models only; a dropped member keeps its first answers; a ruling stores enough to be
+  applied again; the waiting line is supported.
+- Disputes become contested claims that a person rules on; a contested claim stops autonomy for that step.
+
+### Exploration swarm
+- Design: explorers never write the final graph. They record transitions; the coordinator runs the ordinary
+  `explore()` over the recordings, so its result is the single explorer's by construction.
+- The honest result so far: the coordinator still performed 99 of 106 actions itself on the in-memory application
+  (7 only when handed complete recordings). Causes, largest first: a worker tries the items of a shared menu that the
+  coordinator only opens and closes, and never records the closing (65% of live actions); once live, the coordinator
+  stays live until its next fresh load (60% of live actions happen only because of that); areas no worker opened;
+  second visits to a page keyed by how the first visit ended.
+- Three review rounds on the lost core found 39 problems, 4 critical. Rules that came out of them: a state stands for
+  a page plus the pages it was reached through since the load; a recording driver has its own commit barrier and must
+  also refuse a switch outside a form; a click the caller declines is not recorded; entries are returned as copies.
+- Same-origin iframes share one thread. A swarm can only gain where the single explorer is waiting, not computing.
+- If the best coordinator saves little, the single explorer stays the default and the page says so.
+
+### Working method
+- A competition (three builders with different strategies, an examiner who writes hidden tests without seeing them, a
+  judge who runs everything and grafts) found faults in every candidate that another had handled.
+- A panel of three reviewers with different lenses, after one agent builds once for all three, finds more than one
+  reviewer with a long list. Reviewers must not rebuild; each gets its own port.
+- Reviewers who break one rule at a time in a private copy show which rules no test holds in place.
+- A single builder with a long rule produced 26 holes. A rule has to be turned into a few structural causes first.
+
+## Ports and places
+Builders use one port per working copy (3100 upward); a reviewer panel uses `3200 + (port - 3100) * 10 + 1..3`.
+Unit specs: `node scripts/ci/run-unit-specs.mjs [filter]`. Browser specs:
+`CHROMIUM_PATH=/opt/pw-browsers/chromium PORT=<port> node scripts/ci/run-e2e.mjs [--only a,b]`.

@@ -1,0 +1,84 @@
+== summary
+The groundwork is done and committed as one commit. Typecheck, lint, all unit specs, the build and the six required browser specs pass. The swarm spec has 326 checks (it had 320).
+
+There is now one mechanism for looking again before activating: the driver's ClickCheck. A control that turns into a commit under the cursor is refused in a real iframe, and verify/hazard.spec.js section E proves it. ExplorerDriver lives in explorer.ts, and the swarm's copy and the spec's cast for explore() are gone. The driver has goto(url, { fresh }) and the background option.
+
+Measured on the in-memory application: the single explorer needs 106 actions. The coordinator needs 7 with complete recordings, and 99 on average over the 50 seeded runs. Of the seeded actions, 65% come from one cause: workers do not close a menu with Escape the way the coordinator does.
+== commit
+a8118f88aeaa11ac2c742b509eae3d760befc93e
+== decisions
+[
+ "The driver now applies a check it is given to every action on an element (type, select, check), not only click and expand, because the core's guard covered all of them. The runner only passes a check for click and expand, so its behaviour is unchanged.",
+ "ExplorerDriver keeps the driver's full perform signature, so the replay driver honours a check too. If the recorded page does not show the control, it goes to the real frame instead of answering.",
+ "A click the caller declines is not recorded, because it says nothing about the application. A refusal by the recorder's own commit barrier is still recorded as a failed action, as before.",
+ "In a background frame, choosing in a select also dispatches focusin and focusout, and an editable element gets focusout. The ordinary driver only focuses those two.",
+ "A fresh load of an address with a fragment goes through about:blank first. Otherwise the browser would only scroll, and the driver would wait 15 seconds for a load that never comes.",
+ "I added a small background() helper to the /dev/engine harness so the recorder can be tested in a real frame. It is outside the listed steps but was needed for the proof."
+]
+== expectations_changed
+[
+ "Because explore() changed: \"a page that differs the second time is looked at a second time\" failed on this base. explore() now follows a wizard button only when its whole name is safe, so the fixture's \"Continue setup\" is now \"Continue\". The check itself is unchanged.",
+ "Because explore() and the vocabulary changed: the fixture's checkbox \"Send a digest\" would never be tried (\"send\" is now consequential), so it is now \"Weekly digest\". A new check requires that it is tried and that its field is found.",
+ "Because explore() changed: \"whatever it does to that switch, it leaves it as it was\" and the NOTE line are replaced by a stricter check. The switch is never activated, its node says why, and the checkbox in the form is tried.",
+ "Because the driver changed: \"the hazard is there ... until driver.ts reads the guard\" is reworded to \"... by a driver that does not ask again\". The asserted result is the same.",
+ "Stricter: the check for a control that is another one by the time of the click now also requires refused: true. The check for two loads that differ now also covers inForm, inputType, dialogName and statuses.",
+ "Call shape only: lookTwice is now the third argument of RecordingDriver.perform.",
+ "The workaround in FakeFrames that reset the switch when a frame came back is removed.",
+ "Counts: 326 checks, was 320 (one of which failed on this base). One was replaced and six are new. The single explorer's action count on the fixture went from 104 to 106."
+]
+== measurements
+{
+ "single_explorer_actions": "106 physical actions for 28 states (104 before the fixture was brought in line with the snapshot).",
+ "coordinator_live_actions_with_complete_recordings": "7, with two complete recordings. With recordings made area by area, one per screen and all complete: 97.",
+ "coordinator_live_actions_seeded": "99 on average over the 50 seeds, 4952 in total, against 106 for the single explorer. It was 97 against 104 before this commit.",
+ "top_reasons_for_going_live": [
+  "1. A worker was on this very page state but did not do this action: 456 of 873 switches to live, and 3233 of 4952 live actions. In 446 of the 456 the action was closing the Account menu with Escape. The coordinator knows that menu already and closes it; each area worker starts with an empty list of seen menus and tries the items instead. The coordinator then stays live for the rest of the page.",
+  "2. No worker opened the page: 261 switches, 1335 live actions. The spec leaves out about 20% of the areas, and /app/projects/P-102 is missing in all 50 seeds because the list of areas comes from the states found and P-102 looks like P-101.",
+  "3. The page was recorded only as a visit with another history: 80 switches, 156 live actions, mostly /app/templates (43) and /app/projects/P-101 (35), which the coordinator opens a second time to restore a state.",
+  "Close fourth: the recorded page offers nothing of its own (/app/reports/people and /app/reports/sales?period=q1), so it is checked by looking: 76 switches, 228 live actions. With complete recordings this is the main reason: 2 of the 3 switches; the third is a recorded action that had failed."
+ ],
+ "how_measured": "The totals are the spec's own counters (FakeApp.actions, printed in its equality checks). The reasons come from a temporary copy of the swarm code and spec outside the repository, with a log line at each switch to live; it reproduced the same totals and nothing of it is committed. Of the 4952 seeded actions, 873 were the action that caused the switch, 1085 were the way back to the page (reload and repeat), and 2994 followed because the driver was already live."
+}
+== checks_run
+[
+ {
+  "command": "npm run typecheck",
+  "result": "Pass."
+ },
+ {
+  "command": "npm run lint",
+  "result": "Pass, no output."
+ },
+ {
+  "command": "npm run test:unit",
+  "result": "All 11 unit specs pass; swarm.spec.ts has 326 checks."
+ },
+ {
+  "command": "npm run build",
+  "result": "Pass."
+ },
+ {
+  "command": "CHROMIUM_PATH=/opt/pw-browsers/chromium PORT=3104 node scripts/ci/run-e2e.mjs --only targets,engine,hazard,demo-simple,connect-resilience,sandbox-data",
+  "result": "6 of 6 spec files pass, 149 checks, no retry needed. Run twice, the second time on the final build. hazard has 63 checks, 7 of them new."
+ },
+ {
+  "command": "Temporary script, not committed: discover() with the ordinary and with the background driver on crm, billing, data, erp and assistant",
+  "result": "State ids, their order, paths and graph node ids are identical on all five; run times differ by less than 5%. The server was started on 3104 and stopped by PID."
+ }
+]
+== not_done
+[
+ "The other browser specs (employee, demo-advanced, demo-trust, epics, friction, graph and the rest) were not run; only the six that were asked for.",
+ "scope, linkGroups, explore-swarm.ts, the frame pool, the store and the interface were left out, as instructed.",
+ "The recorder's barrier refuses commits but does not repeat explore()'s rule about switches outside a form. An agent that calls the recorder directly could still flip one."
+]
+== notes_for_the_coordinator_builders
+- The number to beat is 99 live actions on average in the seeded runs, against 106 for the single explorer. 7 is what complete recordings give. Today the seeded swarm saves almost nothing.
+- The biggest gain is the shared menu. If area workers also record opening the Account menu and closing it with Escape, the largest cause goes away: 65% of the live actions are in those stretches. The table already treats open and Escape as leading back to the same state.
+- Going live is sticky: the coordinator stays live until its next fresh load. 60% of the live actions happen only because of that, and 22% are the way back.
+- Assign every instance link, not only the pages that became states: P-102 is never recorded in the spec's setup. Second visits to a URL are keyed by how the first visit ended, so a worker that opens each area once cannot answer them.
+- API: RecordingDriver.perform(action, check?, { lookTwice }?). A refusal has refused: true. LiveDriver is a Pick of IframeDriver, so a pool can hand out new IframeDriver(el, { paceMs: 0, background: true }) directly.
+- The background option stops only the driver from moving the focus. An application can still call focus() itself, so the focus guard of the brief's step 7 is still needed. Escape goes to the frame's active element or its body; that was enough on all five sandboxes, but an application that listens only on the open menu might miss it.
+- In a real browser, use window.__synforma.background() and discover(url, limits, { background: true }) on /dev/engine.
+- Status messages now count when two recordings are compared. An application whose status messages come and go will show more conflicts, and so more live actions.
+Shell cwd was reset to /home/user/Experimentation
