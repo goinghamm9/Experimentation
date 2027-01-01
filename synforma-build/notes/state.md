@@ -261,6 +261,22 @@ of 23 spec files, 840 checks, in 32 minutes, in a working copy of its own (`stag
 on the four known ensemble checks, which the merge fix is repairing. When that fix is in and touches nothing the
 application imports, `claude/enhanced` is fast-forwarded to the staging branch.
 
+**10:20 to 10:25, the integration line has the judgment rule, and the ensemble's wiring started.** The merge
+fix (three agents: repair, independent check, second repair) ended at `d1ba39a`; the independent check found a
+loosened examination check, a case of point 31 that was not built and a flag of the decision model that reached
+the commit step, and the second repair fixed all three. `claude/enhanced` was moved forward to `d1ba39a` (all 23
+unit spec files pass; the browser run of the merge stands). The staging branch has done its work and the working
+copy `stagecheck` is removed. Running now, two workflows:
+
+- the judgment rule's fourth repair (section V), task `w1b0eurwn`, run `wf_002ccbf7-097`, working copy `judgment`;
+- the ensemble's wiring, with `stopAfterAttack`, task `ww7j9gtl8`, run `wf_5b319e47-6c8`, working copy `wiring`,
+  branch `claude/ensemble-wiring`, port 3107. Four builders, then three reviewers; it stops after the first
+  attack for the briefs to be amended.
+
+After the judgment repair: merge it into `claude/enhanced` (through the staging branch again, with a full check),
+bring the source-or-ask brief and script in line with what section V already built, then launch the vocabulary
+pass and the fleet.
+
 The swarm's second stage is briefed and scripted (`designs/swarm-fleet.stage2.md`, `workflows/wf-swarm-fleet.js`):
 to launch on a working copy `fleet`, branch `claude/swarm-fleet`, from `claude/enhanced` once the judgment rule is
 merged (it changes the driver, the store and the session code the fleet touches).
