@@ -102,6 +102,31 @@ ids (F6); a sentence the rules hold as a constraint or as a requirement that is 
 - Typecheck, lint and all unit specs pass. The full browser run has not been run on this branch: no browser spec
   plans with a model.
 
+### Third part: every value a plan enters (`36108ba`)
+
+The planning ensemble's second review round showed two things its guard missed (its findings honesty-1, honesty-2,
+rules-10 and safety-r2-1). The single-model planner's guard, written the same night, missed both too
+(`review/probes/planner-companion-and-option.ts`):
+
+- **The date that goes with a requirement.** A requirement with a time window ("within 30 days") mapped to a field
+  brings a calculated date into the date field beside it. That date field held another requirement, a judgment one:
+  one field, two values, the later entered over the earlier. The other way round too: a mapping put a requirement into
+  a field that held another requirement's date.
+- **An option taken away.** The rules enter an option that a requirement's text names ("Crimson"). A mapping of
+  another requirement onto that choice field removed it, and nothing said so.
+
+The guard had compared where each requirement's own value went. It now compares every value the plan enters: a hint
+may change what is entered for its own requirement, its date included, and nothing else; and neither may land in a
+field that holds another requirement's value or a value the rules took from a requirement's text.
+
+The planner spec has 71 checks on the branch (73 on the integration line, which has two of the model mesh's own); three
+of the four new ones fail on `b15e4b3`. The generator was taught to see a field written twice and a value gone, and on
+4,000 cases it found neither against the old guard: its forms seldom put a field and its date field side by side.
+These two are held by the spec's own cases, not by the generator.
+
+Two guards for one question is the cause. The wiring stage of the ensemble begins by making them one
+(`designs/planning-ensemble.stage2.md`, 0.5).
+
 ### Noted for other work
 
 - `needsJudgment` does not flag "Approved by" or "A named approver" (its pattern has approve and approval only). This
