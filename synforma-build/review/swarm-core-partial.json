@@ -1,0 +1,490 @@
+[
+ {
+  "label": "examine:hidden-tests",
+  "result": {
+   "summary": "The hidden examination is written, committed and pushed: /home/user/synforma-wt/swarm-exam/verify/swarm-exam.spec.ts has 274 cases, each with an id and the sentence of the brief it tests. It imports only ../lib/synforma/swarm/index. It builds its own clock, timers, fake frames, hand-settled tasks and seeded generator. The eight properties are checked over 600 generated trees, each played three times: twice plainly, and once with every copy spoiled.\n\nCases run in a child process. One that waits fails after 2 real seconds. One that blocks the process is killed from outside and counted as failed, so the other cases still get results. Typecheck and lint pass. With the stub, 271 of 274 cases fail and none hangs; the three that pass are limits-default, roles-profiles and limits-zero-allowed.\n\nNo builder directory or branch was read.",
+   "pushed": true,
+   "commit": "e3c93ce7d6eb25fced3653a774287e6036679327",
+   "cases": 274,
+   "by_area": [
+    {
+     "area": "limits, their validation, role profiles",
+     "cases": 13
+    },
+    {
+     "area": "the root, run, default clock",
+     "cases": 10
+    },
+    {
+     "area": "ids, spawning, join",
+     "cases": 15
+    },
+    {
+     "area": "refusals, their order, canSpawn",
+     "cases": 35
+    },
+    {
+     "area": "step, charge, the budget event",
+     "cases": 15
+    },
+    {
+     "area": "carved budgets and what goes back",
+     "cases": 16
+    },
+    {
+     "area": "the deadline",
+     "cases": 11
+    },
+    {
+     "area": "what ends an agent, children of an ended parent",
+     "cases": 11
+    },
+    {
+     "area": "cancelling",
+     "cases": 14
+    },
+    {
+     "area": "grace period and abandoned tasks",
+     "cases": 9
+    },
+    {
+     "area": "frames",
+     "cases": 20
+    },
+    {
+     "area": "misuse",
+     "cases": 7
+    },
+    {
+     "area": "lanes",
+     "cases": 4
+    },
+    {
+     "area": "observations and conflicts",
+     "cases": 10
+    },
+    {
+     "area": "planHandoff",
+     "cases": 24
+    },
+    {
+     "area": "events, record, listeners that throw or cancel, copies",
+     "cases": 29
+    },
+    {
+     "area": "hostile tasks",
+     "cases": 22
+    },
+    {
+     "area": "two swarms at once",
+     "cases": 1
+    },
+    {
+     "area": "the eight properties over 600 generated trees",
+     "cases": 8
+    }
+   ],
+   "assumptions": [
+    "limits-fixed-at-start: changing the options object after construction changes nothing. Read from 'Every limit is a number given at the start … Nothing grows them later.'",
+    "root-budget-lowered: a value run is not given stays the limits' value, with no default share for the root. Read from 'The root's budget is the limits' budget, lowered by what run is given.'",
+    "default-clock-long: with the default timers, a wallClockMs above 2^31-1 ms must not fire at once. Read from 'When an agent's deadline passes, its signal is aborted'; any whole number of at least 1 is a valid limit.",
+    "refuse-budget-no-steps: a budget without steps is refused with \"budget\". Read from '`steps` must be given' and 'Nothing throws.'",
+    "can-spawn-no-budget: canSpawn() without a budget asks about everything except the budget. Read from '`ctx.canSpawn(budget?)` answers the same question'.",
+    "end-cancelled-while-children-end: an agent whose task returned but whose child still lives can still be cancelled, and is then stopped with its result. Read from 'An agent ends when its task has settled and all its children have ended' and 'the agent was never cancelled'.",
+    "cancel-first-cause: a second cancel does not change the reason. Read from 'the reason is that cause'; a signal can be aborted only once.",
+    "cancel-then-frame: withFrame and exclusive called after the cancel also reject with SwarmCancelled. Read from 'its wait for a frame or a lane is rejected with a SwarmCancelled error' and 'treated as cancelled from then on'.",
+    "frames-dispose-throws, frames-dispose-rejects, frames-dispose-never-settles: a faulty dispose changes neither the outcome nor the disposal of other frames, and does not hold up run. Read from '`run` resolves when the root has ended' and 'every frame is disposed of'.",
+    "frames-events: an agent that finds a free slot has no frame_wait event. Read from '`frame_wait` when an agent has to queue'. The waited time is accepted in durationMs or as any value in data.",
+    "lane-any-role: every role may use a lane. Read from '`ctx.exclusive(lane, fn)`: at most one agent is inside a lane', which names no role.",
+    "handoff-later-group-fits: a smaller group after one that does not fit is still given. Read from 'A group is given when … its budget fits'.",
+    "handoff-estimate-wrong-kept: a bad estimate throws also where everything would be kept. Read from 'An estimate that is not a whole number of at least 0 throws a RangeError.'",
+    "record-current: current is absent once the agent has ended. Read from 'The label of its last step, while it runs.'",
+    "record-order-ten: a0.10 comes after a0.9, by number and not as text. Read from 'in id order: a0, a0.1, a0.1.1, a0.2, …'.",
+    "hostile-not-a-promise: a task that returns a plain value may end done with that value, or failed; nothing else. Read from property 5 and '`done` (the task returned …)'.",
+    "hostile-calls-after-end, hostile-after-run: after the end, step and charge return false, and withFrame (and exclusive, in the first) rejects with any error without running fn. Read from property 5: 'calls its context after it has ended … ends as that agent's failure or refusal and as nothing else'.",
+    "swarms-apart: two swarms running at once share no lanes, frames, ids or board. The brief only speaks of 'the whole run'; no sentence says it outright.",
+    "carve-default-share-exact, handoff-shares-exact: 29 of 100 steps of 100 tokens is 29, not the 28 that dividing first gives in floating point. Read from 'times steps / (the parent's remaining steps), rounded down'.",
+    "refuse-*, events-spawned, events-ended and on-event cases: event data uses the brief's own words as keys (role, depth, steps, reason, status). Read from 'data its role, depth and steps', 'data the reason', 'data the status and the reason'. For budget events any key is accepted, because the brief only says 'data the dimension'.",
+    "property-1: AgentRecord.spent may be the agent's own spending, or that plus what its ended descendants spent, as long as one reading holds for the whole run. See the first brief problem.",
+    "property-4: the order in which frames are served is not checked in trees where making a frame takes time or fails, because the brief does not say whether a reused frame may overtake one still being made."
+   ],
+   "brief_problems": [
+    "Budgets: 'what an agent has spent, plus what its living children hold, plus what it has left, equals its budget' does not hold together with 'Over the whole run the sum of what all agents spent never exceeds the root's budget'. Once a child that spent something has ended, the first sentence needs its spending inside the parent's spent, and then the second counts it twice. The examination checks the parent's remaining() against its own count, with ended children's spending included, and accepts either reading of the record's spent.",
+    "What a task that returns a non-promise becomes: property 5 says such a task 'ends as that agent's failure or refusal and as nothing else', while 'What ends an agent' says `done` when 'the task returned'. Either is accepted.",
+    "Reason of a stopped agent: '`stopped` (it was cancelled, by whatever cause; the reason is that cause)' against 'the agent ends `stopped` with the reason \"no end in time\"'. Built as: the second is the exception for abandoned tasks.",
+    "Misuse: the Tests section speaks of 'the three kinds of misuse', but the Frames section lists four: wrong role, second frame, join while holding, no provider. All four are examined.",
+    "Event labels: 'label: A step's label, a goal, a lane or an observation key', but none of the nine event kinds is about a lane. Not examined.",
+    "planHandoff rule 5 lists \"agent limit\" as a first reason nothing was given. With valid limits that cannot happen there: rule 1 has already returned when no slot is left, and the first group always has a slot.",
+    "A parent that joins a child which ignores a cancel of both gets its join answer at the same moment its own grace period ends, so it may be abandoned through no fault of its own. The brief does not order the two; the examination only asks for stopped and for run in time."
+   ],
+   "trial": "A private trial implementation under /tmp/swarm-exam-trial, written from the brief alone, passes 274 of 274 cases in about 3 seconds. Six runs at once through a copy of the unit runner all passed, at about 20 seconds each.\n\nDeliberate faults: 106 of 107 caught, each put in alone. The one not caught removes a check that changes nothing observable in the trial, because an ended agent there has nothing left to spend. The same fault together with a kept remainder is caught by two cases.\n\nTen variants that the brief also allows were tried, such as no spawned event for the root, misuse thrown at once, and join rejecting for a cancelled caller. All pass, so the cases do not demand the trial's own choices.\n\nWriting the trial also showed two wrong expectations in the spec and one over-strict check in the generated trees, all corrected. The spec in turn found a real double disposal of a frame in the trial. After the fault run I only shortened the per-case time limit from 4 to 2 seconds and made the tree loop stop after five hung trees; the faults were not run again after that.",
+   "how_to_run": "Copy verify/swarm-exam.spec.ts into the implementation's verify/ and run: node scripts/ci/run-unit-specs.mjs swarm-exam. The runner prints only the last 40 lines of a failing spec, so for the full list run: npx tsx verify/swarm-exam.spec.ts\n\nOne group of cases: npx tsx verify/swarm-exam.spec.ts frames- (any part of an id). Ids, sentences and assumptions without running anything: npx tsx verify/swarm-exam.spec.ts --list\n\nA failing case prints FAIL, its id and sentence, then expected and came. The last lines give 'N of 274 cases passed' and the failed ids.",
+   "not_done": [
+    "Left out because the brief does not decide it: cancel, record and observations before run; invalid numbers in the budget given to run; what record.cancelled says when only a0 is cancelled by id or the root's deadline passes; whether a refused step leaves a step event, or a cancelled agent's refusal a budget event; whether a replacement frame reuses the revoked frame's index; children that were joined but still run when the parent's task settles; which sentence of why wins when several conditions of planHandoff rule 1 hold; whether wallClockMs 0 is allowed for a child.",
+    "The spec fails on this branch by design, because only the stub is there, so npm run test:unit is red here until an implementation replaces it. I did not run the other unit specs; no file they use was changed."
+   ]
+  }
+ },
+ {
+  "label": "build:candidate-c",
+  "result": {
+   "summary": "The swarm runtime core is built in lib/synforma/swarm/, with its tests in verify/swarm.spec.ts, and pushed to claude/swarm-runtime-c. Typecheck, lint and all 12 unit spec files pass. I broke 135 rules or guards one at a time in a copy outside the repository. The final spec catches 133 of them, and reading the code, the other two change no behaviour. One hostile case cannot be contained in Node: a task whose abort listener throws raises an uncaught exception in the process (see risks).",
+   "pushed": true,
+   "commit": "09d415afa5855c9a94a8ac09dc1e424fc0e5689e",
+   "files": [
+    {
+     "path": "/home/user/synforma-wt/swarm-c/lib/synforma/swarm/index.ts",
+     "what": "Exports the names and types of the brief."
+    },
+    {
+     "path": "/home/user/synforma-wt/swarm-c/lib/synforma/swarm/types.ts",
+     "what": "Vocabulary, frozen ROLE_PROFILES and DEFAULT_SWARM_LIMITS, SwarmMisuse, SwarmCancelled."
+    },
+    {
+     "path": "/home/user/synforma-wt/swarm-c/lib/synforma/swarm/scope.ts",
+     "what": "One agent as a scope: cancel, settle, end, budgets, spawn, join, holds, context and record."
+    },
+    {
+     "path": "/home/user/synforma-wt/swarm-c/lib/synforma/swarm/turns.ts",
+     "what": "Lanes and the frame pool, both first come first served."
+    },
+    {
+     "path": "/home/user/synforma-wt/swarm-c/lib/synforma/swarm/journal.ts",
+     "what": "Event numbering, and telling listeners in order and only after a change is complete."
+    },
+    {
+     "path": "/home/user/synforma-wt/swarm-c/lib/synforma/swarm/board.ts",
+     "what": "Observations and conflicts."
+    },
+    {
+     "path": "/home/user/synforma-wt/swarm-c/lib/synforma/swarm/guard.ts",
+     "what": "Helpers for untrusted values and calls: counts, text cutting, error messages, safe promises, long timers."
+    },
+    {
+     "path": "/home/user/synforma-wt/swarm-c/lib/synforma/swarm/handoff.ts",
+     "what": "planHandoff and its types."
+    },
+    {
+     "path": "/home/user/synforma-wt/swarm-c/lib/synforma/swarm/swarm.ts",
+     "what": "The Swarm class: limits, run, cancel, record, observations."
+    },
+    {
+     "path": "/home/user/synforma-wt/swarm-c/verify/swarm.spec.ts",
+     "what": "140 checks on a manual clock, including the seeded schedules."
+    }
+   ],
+   "design": "Every agent is an AgentScope that owns its children, its holds (a frame or lane it waits for or has), its timers and its share of each budget. There are three paths, one method each. cancel goes down the tree: it marks the whole subtree, ends the waits, starts the grace timers, then aborts the signals. settle runs once, when the task returns, throws or is abandoned: it takes back every hold and cancels the living children. The end step runs once no child is left: it returns the budget, fixes the status and lets the parent end. Frames and lanes leave a scope through a single release method, which does nothing the second time. The pool and lanes keep only queues and free frames. Listeners are told only after the outermost change is complete, so a cancel from onEvent or onRecord always meets a consistent state.",
+   "decisions": [
+    "AgentRecord.spent is what the agent itself spent. What its children spent is in their own records.",
+    "The root has no `returned` field, because it has no parent.",
+    "The first cause of a cancellation stays. A deadline and a cancel at the same instant: whichever arrives first. A deadline counts from the moment the clock shows it, even if its timer fires late.",
+    "record.cancelled is the cause by which the root was cancelled, so it is also set to \"budget: time\" when the root's deadline passes.",
+    "Once its task has settled, an agent's context is closed (spawn is refused with \"ended\"), even while its children wind down. A frame still in use at that point is disposed of, not reused.",
+    "Every child still living when the task settles is cancelled, including one in a join that was not awaited.",
+    "An agent cancelled after its task returned, while it waits for children, ends stopped with its value as the result.",
+    "A task always starts, even if its agent was cancelled before its first microtask, because the brief says it starts at once. The exception is an agent that has already ended by then.",
+    "Grace timers are armed children first, so a parent that only waits in join for a child that never ends can still return its partial result instead of being abandoned with it.",
+    "A cancelled agent may still join. Its children are cancelled too, so the wait is bounded.",
+    "join accepts only the agent's own children; anything else is SwarmMisuse, because agents waiting for each other could stand still.",
+    "Extra SwarmMisuse cases beyond the brief's list: a second withFrame while the first still waits, a lane this agent is already in or waits for, join while waiting for a frame or lane, and a frame or lane requested while a join is pending.",
+    "Misuse is a rejected promise, not a synchronous throw.",
+    "Every promise the context returns is safe to ignore: it causes no unhandled rejection.",
+    "The argument of create is a running counter over all calls, failed ones included. A frame that arrives first goes to whoever asked first. A create that never settles keeps its slot, while others use the remaining room.",
+    "dispose is called but not waited for, so run can resolve before an asynchronous dispose finishes.",
+    "frame_wait is recorded only when there is no free frame and no room to make one. A revoked frame gives frame_released with data.revoked true. Lanes give no events.",
+    "frameWaitMs and frameHeldMs are added when a wait or a use is over, not while it runs.",
+    "A charge by a role without models also records the one budget event per dimension, so that the refusal is visible.",
+    "canSpawn() without a budget asks about everything except the budget; canSpawn({}) is refused with \"budget\", as spawn would be.",
+    "An unknown role in a spec, or a spec that cannot be read, is refused with \"role\". A task that is not a function is a failed agent.",
+    "A child that asks for more time than is left is cut to its parent's deadline, and its recorded budget shows the cut value.",
+    "run rejects with a RangeError for an unknown role or an unsound root budget. Root values above the limits are lowered to them.",
+    "cancel before run does nothing.",
+    "For a failure, the error's message is cut to 200 characters and \"failed: \" comes on top.",
+    "A stopped agent whose task returned undefined has no result key.",
+    "planHandoff goes on to later groups after one that does not fit, and rejects an unsound minStepsPerAgent with a RangeError."
+   ],
+   "brief_problems": [
+    "\"what an agent has spent, plus what its living children hold, plus what it has left, equals its budget\" cannot hold together with \"the sum of what all agents spent never exceeds the root's budget\" once a child has ended with something spent. With own spending the first sentence misses what ended children used; with inclusive spending the second counts it twice. I built own spending: spent + held by living children + used by ended children + left = budget.",
+    "\"A parent cannot wait for a child while holding a frame or a lane\" (property 4) is not secured by the listed misuse, which only covers join called while holding. A task can join first and then take a frame, so I made that SwarmMisuse too.",
+    "Agents can still stand still against each other: one holds a frame and waits for a lane whose holder waits for a frame, or two agents take two lanes in opposite order. The brief does not forbid it, and only a deadline or a cancel ends it. The next stage should fix an order, for example frame before lane.",
+    "In planHandoff rule 5, \"agent limit\" can never be the reason that nothing was given. Rule 1 has already returned for a full run, and concurrency is at least 1.",
+    "AgentEvent.label is said to hold \"a lane\", but no event kind concerns lanes.",
+    "\"Every limit is a number given at the start\" has no limit on refusals or observations. A task that loops on spawn or observe with pauses grows the record until its deadline, and refusals even after it.",
+    "\"No task, whatever it does, keeps run from resolving later\" cannot hold for a task that blocks the thread in a synchronous loop.",
+    "AgentSpec.task takes AgentContext without the frame type, so a task sees its frame as unknown and has to annotate its own context."
+   ],
+   "own_checks": 140,
+   "seeded_runs": "400 generated schedules per spec run, with all eight properties checked on each. Budget accounting, maxAgents and maxDepth are checked after every operation and in every listener call. Frame and lane exclusivity is checked inside each use, and the rest at the end of the run. Every fourth seed runs twice and must give the same record and the same events. The same spec passed once with 60,000 schedules in a copy outside the repository.",
+   "checks_run": [
+    {
+     "command": "npm run typecheck",
+     "result": "passes"
+    },
+    {
+     "command": "npm run lint",
+     "result": "passes; verify/ is outside the lint configuration"
+    },
+    {
+     "command": "npm run test:unit",
+     "result": "all 12 spec files pass; swarm.spec.ts has 140 checks and takes about 2.4 s"
+    },
+    {
+     "command": "135 single-rule mutations in /tmp/swarm-mutations-c, each run against the spec",
+     "result": "The first valid round left 19 uncaught. I added checks, and changed the frame pool where a mutant behaved better than my code. In the last round 133 were caught and 2 were not; reading the code, those 2 change no behaviour. That round came before a one-line correction to the spec's own model of observations."
+    },
+    {
+     "command": "swarm.spec.ts with 60,000 seeded schedules, in a copy outside the repository",
+     "result": "all checks passed. An earlier run with 15,000 had shown a mistake in the spec's own model of observations at the exact deadline, which I corrected."
+    },
+    {
+     "command": "A task whose abort listener throws, run on Node",
+     "result": "The agent ends correctly, but Node reports an uncaught exception. Not contained; see risks."
+    }
+   ],
+   "not_done": [
+    "npm run build and the end-to-end specs were not run: nothing in the application imports the module, and the task did not ask for them."
+   ],
+   "risks": [
+    "An abort listener of a task that throws raises an uncaught exception in Node, which ends the process unless it is handled. The swarm's own state stays right. In a browser it should only be reported as an error.",
+    "The stricter misuse rules refuse some harmless patterns, for example starting a join, using a frame, then awaiting the join. A caller or a hidden test that relies on them would fail.",
+    "Arming grace timers children first means a parent waiting on an abandoned child usually ends with the cancel reason, not \"no end in time\". A test that expects the parent to be abandoned too would disagree.",
+    "A listener that itself spawns or steps on every event can loop without end. The brief only allows cancel there, which is safe.",
+    "Shares are computed in floating point, so they can be off by one where the product exceeds 2^53. They never exceed what is left."
+   ]
+  }
+ },
+ {
+  "label": "build:candidate-b",
+  "result": {
+   "summary": "The swarm runtime core is built in lib/synforma/swarm/ as an ordered log of facts, with its own spec in verify/swarm.spec.ts (172 checks). Typecheck, lint and all 12 unit specs pass. The last commit is pushed to claude/swarm-runtime-b. I broke the code in 136 ways, one at a time, in a copy under /tmp/swarm-mutations-b. The spec catches all but three: two change no behaviour, and one only adds an extra field to a handle.",
+   "commit": "85d5b85346a925bbaf2b2b23a6975aedb324554f",
+   "pushed": true,
+   "files": [
+    {
+     "path": "/home/user/synforma-wt/swarm-b/lib/synforma/swarm/log.ts",
+     "what": "The fact types, the state folded from them (apply is the only function that changes state), what is left of a budget, the final-status rule, replay, and the record and observations as copies read from the state."
+    },
+    {
+     "path": "/home/user/synforma-wt/swarm-b/lib/synforma/swarm/swarm.ts",
+     "what": "The Swarm class: runs tasks, decides from the state, appends facts, and calls signals, timers, the frame provider and the callbacks only after an operation is complete."
+    },
+    {
+     "path": "/home/user/synforma-wt/swarm-b/lib/synforma/swarm/handoff.ts",
+     "what": "planHandoff and its types, with the brief's rule numbers in comments."
+    },
+    {
+     "path": "/home/user/synforma-wt/swarm-b/lib/synforma/swarm/values.ts",
+     "what": "Checks on numbers and texts from outside, limits, exact proportional shares, and carving a child's budget."
+    },
+    {
+     "path": "/home/user/synforma-wt/swarm-b/lib/synforma/swarm/types.ts",
+     "what": "The brief's vocabulary, the frozen role profiles and defaults, and the two error classes."
+    },
+    {
+     "path": "/home/user/synforma-wt/swarm-b/lib/synforma/swarm/index.ts",
+     "what": "Exports exactly the names the brief gives."
+    },
+    {
+     "path": "/home/user/synforma-wt/swarm-b/verify/swarm.spec.ts",
+     "what": "172 checks on a manual clock, including 400 generated trees. The unit runner picks it up without a change."
+    }
+   ],
+   "design": "Every happening is one typed fact in one ordered log, and a single function, apply, folds it into the state. What is left of a budget, the frame queue and lanes, the board, final statuses, the events (apply returns them) and the record are all read from that state. The state is folded as facts are appended. The spec also folds the finished log again from nothing and requires the same record and the same events. Live objects that cannot be facts (abort controllers, promises, task results, frames) sit in a small separate map. Outside code is called only once an operation has finished, and onEvent and onRecord calls never overlap, so calling back into the swarm from a callback or an abort listener finds it consistent.",
+   "decisions": [
+    "spent in an agent's record is what it spent itself. What is left also subtracts what ended children did not give back (see brief_problems).",
+    "The root's record has no returned value, because it has no parent for anything to go back to.",
+    "A failed reason is 'failed: ' plus the message cut to 200 characters, so at most 208 in all.",
+    "A whole number must also be a safe integer (up to 2^53 - 1); above that a budget could not go down by one.",
+    "Shares are computed exactly with BigInt, because 100 * (29/100) rounds down to 28 in floating point.",
+    "A child asking for more wall-clock time than its parent has is cut, not refused. Its recorded budget shows the cut value.",
+    "A deadline is noticed on any operation of the agent once the clock has reached it, even if the timer has not fired. A cancel at or after the deadline instant therefore always gives 'budget: time', and the grace period is counted from the deadline.",
+    "cancel(reason) before run is remembered: the root starts cancelled. The brief is silent, and a person's stop should not be lost. cancel(reason, id) before run does nothing.",
+    "record.cancelled is the root's first cancel cause, so it is also set by cancel(reason, 'a0') and, as 'budget: time', by the root's own deadline.",
+    "A task always starts, even if its agent was cancelled first; it then sees an aborted signal.",
+    "All children still living when a task settles are cancelled with 'parent ended', including those in a join that has not resolved.",
+    "Once a task has settled, its context is refused everything as 'ended', even while children still live. Frames it still holds are revoked and its lanes released, since code it left running could still use them.",
+    "An agent cancelled or past its deadline after its task returned, but before it ended, is stopped and keeps its result.",
+    "A stopped agent whose task returned undefined has no result field.",
+    "If a later frame is ready before an earlier one, it goes to whoever asked first, and the pending creations shift down the queue. A failing create rejects the agent it stands for at that moment.",
+    "create gets a running index that goes on counting after a failed or revoked frame.",
+    "A slot is free as soon as dispose is called; the swarm does not wait for a dispose promise, which might never settle. An asynchronous dispose can therefore overlap briefly with a new frame.",
+    "run does not wait for a create that is still pending. A frame that arrives later is disposed of at once.",
+    "A revoked frame gives a frame_released event with data { revoked: true }.",
+    "Misuse beyond the brief's list: waiting for a frame or lane counts as holding it; withFrame and exclusive are refused while this agent's join is unresolved (property 4); entering a lane the agent is already in or waiting for; joining anything but its own children, null included; a lane name that is not a string.",
+    "An unknown child role is refused with 'role'. A task that is not a function becomes an agent that fails.",
+    "canSpawn() without a budget skips the budget check; canSpawn with a budget that lacks steps answers 'budget', as spawn would.",
+    "A role without models gets one budget event for each dimension it named; charge({}) from it returns false with no event.",
+    "An invalid role or budget for the root rejects run with a RangeError and does not use up the one run.",
+    "Promises from withFrame, exclusive and join that a task never awaits do not cause unhandled rejections.",
+    "frameWaitMs and frameHeldMs are added when the wait or the use is over, not while it goes on."
+   ],
+   "brief_problems": [
+    "'what an agent has spent, plus what its living children hold, plus what it has left, equals its budget' and 'the sum of what all agents spent never exceeds the root's budget' cannot both hold with one meaning of spent. Once a child has ended having spent something, the first needs that counted in the parent, and the second then counts it twice. I kept spent as the agent's own and added the ended children's spending to the identity.",
+    "Property 4, 'No standing still', is not fully reached by the listed misuses. One agent holding a lane and waiting for a frame, while another holds the last frame and waits for that lane, stand still until a deadline or a cancel. The same goes for two lanes taken in opposite orders. The brief gives no rule for this; the next stage should fix an order, such as lane before frame.",
+    "'A lane is released ... when its agent is abandoned' and 'never a lane with two' hold only for agents, not for running code: an abandoned function can still be executing when the next agent enters.",
+    "'Agents get frames in the order they asked' and 'that agent's withFrame rejects with the same error' need a rule for frames that become ready out of order; the brief has none.",
+    "Handoff rule 5 lists 'agent limit' as a reason nothing was given, but rule 1 already returns when the run is full and concurrency is at least 1, so with valid limits it cannot occur there.",
+    "The label comment on AgentEvent mentions a lane, but no event kind concerns lanes. Lane waits are in the internal log only.",
+    "'The reason is \"failed: \" and the error's message, cut to 200 characters' does not say whether the cut covers the prefix."
+   ],
+   "own_checks": 172,
+   "seeded_runs": "400 generated trees, each run twice to compare the outcome, record and events. Accounting and limits are checked during the run as well as after it. After each run the spec checks: budgets, including what each agent gave back against what its subtree spent; agent, depth, frame and lane limits; every spawn call accounted for and every agent ended once; frames given in the order asked, queues empty and every frame disposed of; run resolved by the root's deadline plus grace; ids, join order and seq; first values and conflicts; one change to a returned record that must not reach the swarm (the fuller copy checks are separate cases); and that folding the log again gives the same record and events. I also ran 8,000 seeds once outside the repository, and they passed.",
+   "checks_run": [
+    {
+     "command": "npm run typecheck",
+     "result": "passes"
+    },
+    {
+     "command": "npm run lint",
+     "result": "passes with no findings (the repository's lint ignores verify/)"
+    },
+    {
+     "command": "npm run test:unit",
+     "result": "all 12 spec files pass; swarm.spec.ts has 172 checks and took 2.4 s"
+    },
+    {
+     "command": "python3 /tmp/swarm-mutations-b/mutate.py",
+     "result": "The first run reported every mutant caught, which was false: the copies had no tsconfig, so one check always failed. With that fixed and an unmutated control passing, 16 mutants had survived. I added checks for 14, removed one redundant guard, and left one that changes nothing. After adding more mutants and one more check, 133 of 136 are caught. The three left: an idle-frame count that cannot matter, a lane test that gives the same answer either way, and an extra field on a handle."
+    },
+    {
+     "command": "tsx verify/swarm.spec.ts with RUNS = 8000, in a copy under /tmp",
+     "result": "all checks pass"
+    },
+    {
+     "command": "tsx smoke script with the default timers",
+     "result": "a root and a child that never settle, 100 ms deadline and 50 ms grace: run resolved after 151 ms"
+    }
+   ],
+   "not_done": [
+    "npm run build and the browser specs were not run: they are not in this task's checks, and nothing in the application imports the module yet.",
+    "Deadlocks between a lane and a frame, or between two lanes, are neither detected nor refused; they end at a deadline or a cancel.",
+    "The handle returned by spawn is frozen, but no check covers that."
+   ],
+   "risks": [
+    "A task that never yields to timers (a synchronous endless loop, or an endless chain of microtasks) blocks the whole thread, so run cannot resolve in time. No in-process runtime can prevent that.",
+    "An abort listener that throws, or a rejection in a promise the task made itself and never handled, is reported by the platform as an uncaught error. In Node that can end the process; the swarm cannot catch it without wrapping AbortSignal.",
+    "The log is kept for the life of the Swarm. Its size follows steps, charges and refusals, so a task that calls spawn again and again after being refused makes it grow.",
+    "A task's result is handed on by reference, so two readers of one outcome share the same object.",
+    "Hidden tests may read the unclear places differently. The likeliest are: cancel before run, record.cancelled after the root's deadline, the 208-character failed reason, the missing returned on the root, and withFrame refused during a pending join."
+   ]
+  }
+ },
+ {
+  "label": "build:candidate-a",
+  "result": {
+   "summary": "The swarm runtime core is built under lib/synforma/swarm/, with index.ts exporting the names in the brief, and is pushed to claude/swarm-runtime-a. Typecheck, lint and all unit specs pass. The spec has 171 checks, including 400 generated schedules, and a one-off run of 15,000 schedules also held. 111 deliberately broken variants of the code are each caught by the spec. Real timers exposed a bug the manual clock could not: a clock tick could make a parent be abandoned before its child and lose its partial results. That is fixed and has its own check. One intermediate pushed commit (bae3879) has one failing check; the last commit fixes it.",
+   "commit": "bad43b1bd32396890a5514172b44b07547754fd8",
+   "pushed": true,
+   "files": [
+    {
+     "path": "/home/user/synforma-wt/swarm-a/lib/synforma/swarm/types.ts",
+     "what": "Vocabulary of the brief: roles, budgets, limits, context, records, events, and the two error classes. Profiles and default limits are frozen."
+    },
+    {
+     "path": "/home/user/synforma-wt/swarm-a/lib/synforma/swarm/tables.ts",
+     "what": "The rules as tables: agent life, final status, permissions per phase, ordered spawn refusals, use life, frame-place life, lane life."
+    },
+    {
+     "path": "/home/user/synforma-wt/swarm-a/lib/synforma/swarm/ledger.ts",
+     "what": "Accounting of carved budgets: what is left is worked out from the tree by one function; carve, share, settle, and the audit used by the tests."
+    },
+    {
+     "path": "/home/user/synforma-wt/swarm-a/lib/synforma/swarm/handoff.ts",
+     "what": "planHandoff, a pure function following the six numbered rules."
+    },
+    {
+     "path": "/home/user/synforma-wt/swarm-a/lib/synforma/swarm/swarm.ts",
+     "what": "The Swarm class: looks up the tables, hands out frames and lanes, keeps the record and the events."
+    },
+    {
+     "path": "/home/user/synforma-wt/swarm-a/lib/synforma/swarm/index.ts",
+     "what": "The public exports named by the brief."
+    },
+    {
+     "path": "/home/user/synforma-wt/swarm-a/verify/swarm.spec.ts",
+     "what": "171 checks on a manual clock, including the seeded schedules. Picked up by the unit runner without a change to it."
+    }
+   ],
+   "design": "Each life (an agent, one use of a frame or lane, a place for a frame, a lane) is a table from state and happening to the next state or null. What an agent may do in each phase is a table, and the spawn refusals are an ordered list. The class looks its answers up there. What an agent has left is never stored: ledger.ts derives it from the tree, and the tests run auditLedger after every event. Abort listeners, the frame provider, onEvent and onRecord are called only once a change is complete, so a call made from inside them finds a consistent swarm.",
+   "decisions": [
+    "AgentRecord.spent is the agent's own spending only; what ended children spent stands in their records.",
+    "An agent whose task has settled but whose children are still ending is refused with 'ended'. If it is cancelled or reaches its deadline in that time it becomes 'stopped' and keeps its result.",
+    "All children still living when a task settles are cancelled with 'parent ended', including those in a join that has not resolved yet.",
+    "join is not rejected by a cancel: it still resolves when the children end, so a parent can return partial results.",
+    "At the end of the grace period children end before their parent is asked about; a parent with a hanging child gets one more timer of 0 ms per level.",
+    "If a deadline is noticed late because a timer was late, the grace period still counts from the deadline. Operations also check the clock themselves, so an overdue agent is stopped at its next call.",
+    "An agent cancelled before its task started still has its task started, with an aborted signal, as the brief says every task starts.",
+    "A frame or lane use left running when its task returns or throws is taken back at once: the frame is disposed of, the lane freed, pending waits rejected.",
+    "Misuse added beyond the brief's list: a frame or lane while a join is pending, join while waiting for a frame or lane, a second withFrame while the first waits, a lane inside itself, a lane name that is not a text, and join with handles that are not the agent's own children. All reject with SwarmMisuse.",
+    "One agent asking twice for a lane before it is inside takes its turns; only a request made while inside is misuse.",
+    "create is called with a running counter, so a retry or a replacement gets a new index, not the old one.",
+    "A frame that becomes ready goes to whoever asked first, even if it was being made for another agent.",
+    "frame_wait is emitted only when no place is free, not while a frame is being made in a free place.",
+    "A frame taken back emits frame_released with data { revoked: true }.",
+    "A failed reason is cut to 200 characters including 'failed: '.",
+    "An unknown child role or a missing specification is refused with 'role'. An unknown root role or a root budget that is not a count rejects run with a RangeError and does not use up the run.",
+    "A root wallClockMs of 0 given to run is allowed and the root is overdue at once.",
+    "canSpawn() without a budget skips the budget check; with one it answers exactly as spawn would.",
+    "A charge by a role without models returns false and records no budget event, since no budget was lacking. A cost that is not an object is refused without an event too.",
+    "A child's recorded wallClockMs is what it really got, cut to its parent's deadline.",
+    "record.cancelled is set by a cancel of everything or of a0, not by the root's deadline. cancel before run does nothing. An empty or non-text reason becomes 'cancelled'.",
+    "Whole numbers must be safe integers, so the accounting stays exact. Timers longer than setTimeout can hold are split.",
+    "A task that returns something that is not a promise is 'done' with that value.",
+    "Late spawn calls after the end are still recorded as 'ended' refusals, so no spawn call is without a trace.",
+    "The root gets a spawned event too; its record has no 'returned', because it has no parent.",
+    "frameWaitMs and frameHeldMs count a wait or hold that is still going on up to now.",
+    "planHandoff looks at every group, so a small one may fit after a large one did not."
+   ],
+   "brief_problems": [
+    "'what an agent has spent, plus what its living children hold, plus what it has left, equals its budget' cannot hold together with 'Over the whole run the sum of what all agents spent never exceeds the root's budget' if 'spent' is one quantity: once a child that spent something has ended, the first sentence misses that amount, and adding it to the parent would count it twice in the second. Built: spent is the agent's own, and the sentence also counts what ended children did not bring back.",
+    "Misuse lists only 'join while it holds a frame or a lane', but property 4 says 'A parent cannot wait for a child while holding a frame or a lane'. A join started first and a frame asked for afterwards breaks property 4 without being on the list. Built as misuse.",
+    "'A task that has not settled graceMs after its agent was cancelled is abandoned' and 'No task ... keeps run from resolving later than the root's deadline plus graceMs' conflict when the deadline timer fires late. Built: the second wins.",
+    "The event label is described as possibly 'a lane', but no event kind exists for lanes, so nobody can see who waits for one.",
+    "Property 5 says a task that returns something that is not a promise 'ends as that agent's failure or refusal', while 'done' is defined as 'the task returned'. Built: done.",
+    "In planHandoff rule 5, 'agent limit' as the first reason cannot occur with valid limits, because rule 1 already keeps everything when the run has maxAgents.",
+    "'Agents get frames in the order they asked' and 'that agent's withFrame rejects with the same error' pull apart when an earlier asker takes a frame that was being made for a later one. Built: the order wins, and a failed creation rejects an agent only if it is still waiting for that creation.",
+    "Two agents that take a lane and a frame in opposite order can wait for each other until a deadline ends them; the brief does not forbid asking for a frame inside a lane."
+   ],
+   "own_checks": 171,
+   "seeded_runs": "400 generated schedules per run, and every tenth is run twice and must give the same outcome, record and events. All eight properties are checked after each: budgets (ledger audit after every event, amounts given back, steps spent against steps reported), limits, every spawn and every end accounted for once, queue order and disposal of frames, end within deadline plus grace, ids and join order, conflicts with both sources, and copies. Queue order is skipped in schedules where a frame could not be made, because an agent may then ask again; fixed cases cover that. A further check fails if the generator stops reaching the hard cases. A one-off run of 15,000 schedules also held.",
+   "checks_run": [
+    {
+     "command": "npm run typecheck",
+     "result": "pass"
+    },
+    {
+     "command": "npm run lint",
+     "result": "pass"
+    },
+    {
+     "command": "npm run test:unit",
+     "result": "pass, all 12 spec files; swarm.spec.ts 171 checks"
+    },
+    {
+     "command": "swarm.spec.ts with 15,000 generated schedules, in a copy under /tmp/swarm-mutations-a",
+     "result": "pass"
+    },
+    {
+     "command": "python3 /tmp/swarm-mutations-a/run.py (one rule broken at a time)",
+     "result": "All 111 broken variants are caught, and the unbroken control passes. In the last full run (110 variants and the control) one variant survived; I strengthened that check, added one variant, and re-ran only the affected variants, not the whole set."
+    },
+    {
+     "command": "small script on real setTimeout, a hanging child in a frame, 8 runs with a 60 ms deadline and 30 ms grace",
+     "result": "resolved after 90 to 94 ms; the parent stopped with 'budget: time', the child with 'no end in time'"
+    }
+   ],
+   "not_done": [
+    "npm run build and the browser specs were not run; nothing in the application imports this module yet.",
+    "No protection against a task whose own abort listener throws (see risks)."
+   ],
+   "risks": [
+    "An abort listener of a task that throws is reported by the host and not by the swarm: in Node that ends the process, in a browser it is an uncaught error. The same holds for errors in timers or promises a task starts itself and nobody awaits.",
+    "A task that loops without ever yielding blocks every timer, so no deadline can fire; nothing in one thread can prevent that.",
+    "A misuse or cancellation that a task never awaits is silent, because the promises the context returns are marked as handled to keep the process alive.",
+    "A create that never settles keeps its place until the run ends; with concurrency 1 the other agents then wait until their deadlines.",
+    "swarm.ts is about 850 lines; the rules are in the tables, but the frame queue still has to be read in code.",
+    "On real timers, a chain of hanging agents can end the run a few milliseconds after deadline plus grace, one 0 ms timer per level."
+   ]
+  }
+ }
+]

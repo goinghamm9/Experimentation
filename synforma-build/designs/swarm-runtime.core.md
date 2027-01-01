@@ -2,6 +2,26 @@
 
 Written on 1 January 2027. The direction is in `swarm.md`; read it first. Base: branch `claude/model-mesh`.
 
+## Amended on 1 January at 03:45 UTC, from what the three builders and the examiner reported
+
+All four named the same places where this text did not hold together. Each is decided below, mostly the way the
+builders built it; where an implementation or a test follows the earlier text, this one decides.
+
+1. **Spent is an agent's own spending.** The accounting sentence counts what ended children used (Budgets).
+2. **No waiting for a child while holding or wanting a frame or a lane**, in either order (Frames, misuse).
+3. **One order for what agents hold: a frame, then one lane.** Asking for a frame inside a lane, or for a lane
+   inside a lane, is misuse, so two agents cannot wait for each other (Lanes).
+4. **The grace period counts from the moment an agent was cancelled or its deadline passed**, not from when a late
+   timer noticed; and children are abandoned before their parents (Cancelling).
+5. **Lanes have events**, so that a person can see who waits for one.
+6. **A task that returns something that is not a promise is `done`** with that value.
+7. **Frames go to whoever asked first; a frame that cannot be made rejects the agent it was being made for**, if it
+   still waits.
+8. **What a task can make grow is bounded**: refusals and conflicts listed, observation keys.
+9. Smaller points: the reason `"agent limit"` leaves handoff rule 5; the 200 characters of a failure's reason include
+   `"failed: "`; a task's context carries the frame's type; a task that never gives up the thread is outside what
+   anything here can stop, and the text says so.
+
 ## Goal
 
 Several agents work at the same time, each on a narrow job, each with a budget that came out of its parent's, and a
@@ -77,21 +97,22 @@ Three dimensions are **carved**: `steps`, `modelCalls`, `tokens`. One is a **dea
   without `models` is refused every `charge`. When `step` returns false the action must not be performed.
 - When an agent's deadline passes, its signal is aborted with the reason `"budget: time"`, and it is treated as
   cancelled from then on (below).
-- For every carved dimension and at every moment: what an agent has spent, plus what its living children hold, plus
-  what it has left, equals its budget. Over the whole run the sum of what all agents spent never exceeds the root's
-  budget.
+- `spent` is what an agent charged itself, never what its children did. For every carved dimension and at every
+  moment: what an agent has spent itself, plus what its living children hold, plus what its ended children did not
+  bring back, plus what it has left, equals its budget. Over the whole run the sum of what all agents spent
+  themselves never exceeds the root's budget.
 
 ## Spawning
 
 ```ts
-export interface AgentSpec<R = unknown> {
+export interface AgentSpec<R = unknown, F = unknown> {
   role: AgentRole;
   /** What the agent is for, in a few words for a person. Cut to 200 characters. */
   goal: string;
   /** The part of the work it owns, for a person: a route, an application. Cut to 200 characters. */
   area?: string;
   budget: Partial<AgentBudget> & { steps: number };
-  task: (ctx: AgentContext) => Promise<R>;
+  task: (ctx: AgentContext<F>) => Promise<R>;
 }
 export type RefusalReason = "role" | "depth" | "agents" | "budget" | "cancelled" | "ended";
 export interface AgentHandle<R> { readonly id: string; readonly __result?: R }
@@ -119,8 +140,9 @@ export type AgentOutcome<R> =
 
 - **An agent ends** when its task has settled and all its children have ended. Children that were not joined when
   the task settles are cancelled with the reason `"parent ended"`: nobody would read what they return.
-- Its final status is `done` (the task returned, and the agent was never cancelled), `failed` (the task threw, and
-  the agent was never cancelled; the reason is `"failed: "` and the error's message, cut to 200 characters), or
+- Its final status is `done` (the task returned, a value that is not a promise included, and the agent was never
+  cancelled), `failed` (the task threw, and the agent was never cancelled; the reason is `"failed: "` and the
+  error's message, the whole cut to 200 characters), or
   `stopped` (it was cancelled, by whatever cause; the reason is that cause). A stopped agent whose task still
   returned a value within the grace period has that value as `result`: a partial result is a result.
 
@@ -132,10 +154,17 @@ export type AgentOutcome<R> =
   `SwarmCancelled` error; `step`, `charge` and `observe` return their refusal; `spawn` is refused with
   `"cancelled"`. Its task is expected to return or throw soon.
 - **A task is a guest.** A task that has not settled `graceMs` after its agent was cancelled is abandoned: the agent
-  ends `stopped` with the reason `"no end in time"`, a frame it holds is revoked (disposed of, never handed to
-  another agent), its lanes are released, and whatever it returns or throws later is ignored and recorded nowhere.
-- `run` resolves when the root has ended. No task, whatever it does, keeps `run` from resolving later than the
-  root's deadline plus `graceMs`, measured on the injected clock and timers.
+  ends `stopped` with the reason `"no end in time"` (this reason replaces the cause), a frame it holds is revoked
+  (disposed of, never handed to another agent), its lane is released, and whatever it returns or throws later is
+  ignored and recorded nowhere. The grace period counts from the moment of the cancel or of the deadline on the
+  injected clock, also when a timer fires late. Children are abandoned before their parents: a parent whose task
+  settles as soon as its children have been abandoned is not abandoned for their sake.
+- `run` resolves when the root has ended. No task that gives up the thread, whatever else it does, keeps `run`
+  from resolving later than the root's deadline plus `graceMs`, measured on the injected clock and timers. A task
+  that never gives up the thread (a loop that never awaits) cannot be stopped by anything in the language; that is
+  outside this promise, and the stage after this one gives such work to nothing but code of its own.
+- Abandoning ends an agent, not its code. Code of an abandoned task may still run for a while; what it can still
+  reach is a frame that has been disposed of.
 
 ## Frames
 
@@ -153,11 +182,14 @@ export interface FrameProvider<F> {
 - Frames are made when first needed and reused. `create` is called with 0, 1, … and never more than `concurrency`
   times for frames that are alive at once. A frame that was revoked is disposed of and a new one is made when needed.
   When the root has ended, every frame is disposed of.
-- `create` rejecting: that agent's `withFrame` rejects with the same error, the slot is free again, and the next
-  agent in the queue is tried.
-- Misuse throws a `SwarmMisuse` error inside the task, which then fails or handles it: `withFrame` by a role without
-  `frame`; `withFrame` while this agent already holds a frame; `join` while it holds a frame or a lane (a parent
-  that waits for a child while holding what the child needs would never end); `withFrame` with no provider.
+- A creation is started for the agent at the head of the queue. A frame that becomes ready goes to whoever is at
+  the head of the queue then. `create` rejecting: the agent it was started for gets that error from `withFrame` if
+  it is still waiting, the slot is free again, and the next agent in the queue is tried.
+- Misuse throws a `SwarmMisuse` error inside the task (or rejects the call), which then fails or handles it:
+  `withFrame` by a role without `frame`; `withFrame` with no provider; `withFrame` while this agent already holds or
+  waits for a frame; `join` while it holds or waits for a frame or a lane, and `withFrame` or `exclusive` while a
+  `join` of its own is pending (a parent that waits for a child while holding what the child needs would never
+  end); `join` with a handle that is not one of its own children; and the two under Lanes.
 - Each wait and each use is an event: `frame_wait` when an agent has to queue, `frame` when it gets one (with the
   time it waited), `frame_released`.
 
@@ -166,6 +198,12 @@ export interface FrameProvider<F> {
 `ctx.exclusive(lane, fn)`: at most one agent is inside a lane of a given name at a time, in the order they asked.
 For the few things that must not happen twice at once, such as a control that changes what every frame of an
 application sees. A lane is released when `fn` settles, and when its agent is abandoned.
+
+- **One order.** An agent takes a frame first and a lane inside it, and one lane at a time. `withFrame` inside a
+  lane and `exclusive` inside a lane are misuse. So an agent inside a lane waits for nothing, and two agents cannot
+  wait for each other.
+- Each wait and each use is an event: `lane_wait` when an agent has to queue, `lane` when it is inside (with the time
+  it waited), `lane_released`. The label is the lane's name.
 
 ## Observations
 
@@ -187,7 +225,11 @@ export interface SwarmConflict {
   (once). A different value is a conflict: recorded once for each (key, other value), with both sources, and a
   `conflict` event. The first value is never replaced.
 - A key over 200 characters, a value over 2,000, and anything that is not a string are `"refused"` and recorded
-  nowhere. So is an observation by an agent that was cancelled or has ended.
+  nowhere. So is an observation by an agent that was cancelled or has ended, and a new key once the board holds
+  2,000.
+- The record lists the first 200 conflicts and the first 200 refusals; what comes after is counted
+  (`conflictsNotListed`, `refusalsNotListed`) and still has its event. A task that asks in a loop cannot make the
+  record grow without end.
 
 ## The handoff rule
 
@@ -231,8 +273,8 @@ export function planHandoff(input: HandoffInput): HandoffPlan;
    1.5, rounded up. `modelCalls` and `tokens` are the agent's remaining amounts times the group's share of the
    agent's remaining steps, rounded down. `wallClockMs` is the agent's remaining time.
 4. A group that is not given goes to the backlog, with its items in order.
-5. `why` is `"split"` when something was given, else the first reason nothing was: `"no budget for a split"`,
-   `"agent limit"`, or `"nothing worth an agent of its own"`.
+5. `why` is `"split"` when something was given, else the first reason nothing was: `"no budget for a split"` or
+   `"nothing worth an agent of its own"`. (`"agent limit"` is rule 1's; it cannot be the reason here.)
 6. The same input gives the same plan. An estimate that is not a whole number of at least 0 throws a `RangeError`.
 
 ## What the swarm reports
@@ -259,7 +301,8 @@ export interface AgentRecord {
 }
 
 export type AgentEventKind =
-  | "spawned" | "refused" | "step" | "budget" | "frame_wait" | "frame" | "frame_released" | "conflict" | "ended";
+  | "spawned" | "refused" | "step" | "budget" | "frame_wait" | "frame" | "frame_released"
+  | "lane_wait" | "lane" | "lane_released" | "conflict" | "ended";
 
 export interface AgentEvent {
   /** 1, 2, 3, … over the whole run. */
@@ -274,9 +317,11 @@ export interface AgentEvent {
 export interface SwarmRecord {
   id: string; limits: SwarmLimits; startedAt: number; endedAt?: number;
   agents: AgentRecord[];            // in id order: a0, a0.1, a0.1.1, a0.2, …
-  conflicts: SwarmConflict[];
-  refusals: { agentId: string; reason: RefusalReason; goal: string; at: number }[];
-  cancelled?: string;               // the reason, when the whole run was cancelled
+  conflicts: SwarmConflict[];       // the first 200
+  conflictsNotListed: number;
+  refusals: { agentId: string; reason: RefusalReason; goal: string; at: number }[];   // the first 200
+  refusalsNotListed: number;
+  cancelled?: string;               // the reason, when the whole run or the root was cancelled
 }
 
 export interface Timers { set(fn: () => void, ms: number): unknown; clear(handle: unknown): void }
@@ -336,11 +381,13 @@ export interface AgentContext<F = unknown> {
 3. **Nothing is lost.** Every spawn call ends as an agent in the record or as a refusal in it. Every agent ends in
    exactly one final status, once. `run` resolves after every agent has ended, and the record it returns has no
    agent that is `running`.
-4. **No standing still.** A parent cannot wait for a child while holding a frame or a lane. Queues are served in
-   order. Cancelling empties them. Every frame is disposed of at the end.
+4. **No standing still.** A parent cannot wait for a child while holding or wanting a frame or a lane. An agent
+   inside a lane waits for nothing. Queues are served in order. Cancelling empties them. Every frame is disposed of
+   at the end.
 5. **A task is a guest.** A task that throws at once or later, returns something that is not a promise, never
    settles, ignores its signal, spawns in a loop, calls its context after it has ended, or passes numbers and texts
-   of any kind, ends as that agent's failure or refusal and as nothing else. `run` still resolves in time.
+   of any kind, ends as that one agent's own end (done, failed or stopped) with its calls refused where they must
+   be, and as nothing else. `run` still resolves in time.
 6. **Order and ids.** Ids depend on the order of spawn calls alone. `join` answers in the order it was asked. The
    same tasks under the same timing give the same record and the same events.
 7. **Observations are kept.** A first value is never replaced. A different one is a conflict with both sources.
@@ -360,7 +407,7 @@ real time, and none depends on the machine's speed. A case for every rule above 
 - a deadline reached by the root, by a child before its parent, and a child's deadline cut to its parent's;
 - more agents wanting frames than there are, in a known order; a frame that cannot be made; a frame revoked from an
   abandoned task and never handed on; every frame disposed of at the end;
-- the three kinds of misuse;
+- every kind of misuse listed under Frames and Lanes;
 - a lane with three waiters, one of them cancelled while waiting;
 - observations: first, same, conflict, a second conflict on one key, every kind of refusal;
 - cancelling one subtree while its sibling goes on; cancelling everything; cancelling from inside `onEvent`;
