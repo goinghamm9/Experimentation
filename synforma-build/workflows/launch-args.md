@@ -51,7 +51,7 @@ unchanged (task `wayp5e847`).
 (`review/ensemble-wiring-attack-2.json`), and the second repair was closing them by recognising more cases. The
 stage 2 brief now begins with the amendment of 18:10 (points 21 to 38), stage 1 has "Changed by the wiring's second
 review", and the repair's prompt for round 2 has one more paragraph (a journal replay shows every earlier prompt
-unchanged). Resumed with the same arguments as at 15:26.
+unchanged). Resumed at 18:11 with the same arguments as at 15:26 (task `wba1ot3wz`).
 
 Arguments, as JSON (resume without `stopAfterAttack` after the first attack has been read and the briefs amended):
 

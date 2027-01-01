@@ -405,8 +405,9 @@ of no other variable of the server; one source for every sentence on the page). 
 wiring's second review". The repair's prompt for round 2 gained one paragraph; a journal replay shows every
 earlier prompt unchanged. Resumed with the same arguments.
 
-**The order from here.** Running: the wiring's second repair (resumed 18:15), and the vocabulary pass (second
-builder). When both have
+**The order from here.** Running: the wiring's second repair (resumed 18:11, task `wba1ot3wz`, the same run
+`wf_5b319e47-6c8`), and the vocabulary pass (second builder, task `w8150kpsn`). Next check-in: 23:05 UTC
+(`trig_01LVfQqiUmU5N4kB6HPTkGaA`). When both have
 landed on `claude/enhanced` (each through the staging branch with a full check), the fleet and source or ask
 start as the second pair, each with `stopAfterAttack`; both briefs name that base and tell their first agent to
 stop if a part is missing. Section Y of the judgment rule (a choice of buttons has a name) is built after the
