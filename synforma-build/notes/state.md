@@ -205,6 +205,19 @@ repairs that answered a miss with more of the same.
   exemption. To carry into the ensemble with its wiring (brief, point 0.6): a flag is never lost while it could
   belong to a requirement.
 
+**07:45 to 07:55, the merge of the judgment rule prepared.** A trial merge of the judgment branch (its work in
+progress at `f68dac4`) into `claude/enhanced` conflicts in two documents only and typechecks, but five unit checks
+of the two lines fail for each other: one of the agent-connections spec (a sentence that the repaired word list
+now flags) and four of the ensemble's (the judgment rule's planner lets a flagged requirement hold several fields
+and no longer enters an option named in a flagged requirement's text; the core assumed one entry a requirement).
+So the merge is done on a staging branch, `claude/enhanced-judgment`, in the working copy `staging` (dependencies
+installed), and `claude/enhanced` stays green until the staging branch is. The ensemble brief has the amendment for
+the merged line (points 29 to 34), and `workflows/wf-merge-fix.js` repairs a module on a merged line and has the
+repair checked by an independent agent. Order once the judgment repair has ended: merge into staging, fix the one
+agent-connections check by hand, launch the merge fix for the ensemble core on staging together with the
+vocabulary pass (told which ensemble checks fail there and are not its own); then the full check on staging,
+fast-forward `claude/enhanced`, and the wiring.
+
 The swarm's second stage is briefed and scripted (`designs/swarm-fleet.stage2.md`, `workflows/wf-swarm-fleet.js`):
 to launch on a working copy `fleet`, branch `claude/swarm-fleet`, from `claude/enhanced` once the judgment rule is
 merged (it changes the driver, the store and the session code the fleet touches).
