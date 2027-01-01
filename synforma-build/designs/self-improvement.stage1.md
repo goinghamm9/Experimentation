@@ -8,7 +8,8 @@ with the judgment rule (sections U, V and X of `review/z-judgment-repair.md`) an
 
 1. **A run needs a person, so the test set has one.** Since section V an agent enters only what the plan binds to
    a requirement nobody flagged, and every other field the form requires is put to the person; after source or ask
-   a bound value without a source is a draft the person takes. `runAttempt` therefore plays a person, and the
+   a bound value without a source is asked, with a draft beside it where the record, a date bound or the work
+   context gives one. `runAttempt` therefore plays a person, and the
    person is part of the task: `GoldenTask` gains `person: Record<string, string>` (answers by field label, both
    interface versions' labels accepted) and `takesDrafts: boolean`. The attempt answers what is asked from that
    map, ticks the boxes the map names, and takes drafts when the task says so. A question for a field the task has

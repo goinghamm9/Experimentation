@@ -47,6 +47,21 @@ What follows:
 6. **Nothing about this depends on a model.** With a model, a draft is better and a reading of the objective finds
    more sources. Without one, Synforma asks more.
 
+## Narrowed by the stage brief on 1 January (the brief decides)
+
+Three rows of the table above were narrowed before the stage was built, each for the same reason: as written they
+let a value in because something was recognised.
+
+- **The objective** is a source only when every word of the requirement is accounted for (the field's name, one
+  value, connecting words). Anything left over, and the person is asked.
+- **The record** gives a suggestion and is no source: a form exists to change a record, so a field called like one
+  of the record's entries is not thereby meant to hold the record's value.
+- **The work context** is a source only for an entry the person wrote, and only for a field of exactly that name.
+  An example Synforma seeded is a suggestion until the person makes it theirs.
+
+And point 2 above: no model composes a draft in the first stage, and the rules compose none. A draft comes from a
+date bound the objective gives, from the record, or from the work context.
+
 ## What it changes
 
 Default runs in the five practice applications ask more: the decision timeline, the cost centre, the refund reason,

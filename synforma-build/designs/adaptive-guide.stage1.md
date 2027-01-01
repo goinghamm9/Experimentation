@@ -71,8 +71,11 @@ These come first because the five features stand on them. Each gets a check that
   where it comes from, and keeps the values a person said to use every time. Build on both, do not build beside
   them: "where the value comes from" in the hand-over preview and in "What goes here?" is that recorded source, in
   the approval's own words, and a field without one is said to be the person's, with the draft when there is one.
-  The answer sources `work_context` and `your_record` are read from it. The panel of part 5 shows the list of
-  standing values as a section of its own, so that a person finds everything Synforma keeps for them in one place.
+  The answer sources `work_context` and `your_record` are read from it. The panel of part 5 shows the work
+  context as a section of its own: the entries the person wrote or kept (the standing values), and the examples
+  Synforma seeded, marked as suggestions. That is the one place where a person finds what Synforma keeps for them.
+  Since the amendment of 1 January to source or ask, the record gives suggestions only, and an entry a person
+  wrote counts for a field of exactly its name.
 
 Faults 1 and 2 belong to the judgment rule. Check them on the base: if either is still open, fix it in the write
 guard and say so.
