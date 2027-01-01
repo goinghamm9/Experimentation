@@ -224,6 +224,84 @@ fails without points 1 and 2: the reviewers' seven forms of INV3-2 and the form 
 the same forms with every field renamed to words no list knows ("Field A", "Box 7"), which must give the same
 result, since the rule no longer reads names to decide what is entered.
 
+### V. Added on 1 January at 09:22 UTC, after the fourth round's attack and before its repair: no place left where a guess lets a value in
+
+The fourth round found 41 things, one critical, and for the first time none of them is a rule choosing a value for
+a field that the third round's forms showed. Section U held where it was attacked head on: a routine fill grounded
+onto a judgment field is refused in every scope, and the forms with names no list knows end as the named ones do.
+What the reviewers found is every other place where something is still *recognised* before a value may go in:
+whether a form "needs a judgment" (decided late, or per address, so that defaults of earlier screens went out:
+INV4-1, INV4-2, R4-C4), whether an entry is "bound" (by a name that looks alike, or by the driver's own weaker
+matching: R4-C2, R4-C3, INV4-7, records-R4-5), whether a box is "a statement" (by how its words begin: R4-C8,
+INV4-6), whether a heading or a field "does not count" (a task-like heading, "Search", "Filter": R4-C7, INV4-4,
+INV4-10). Each is a guess that lets a value in. This section removes them. It also settles when a person's answers
+end (the critical finding, R4-C1). It decides the findings it names, also against their suggested fixes.
+
+1. **No form is special. The rule of U2 holds on every form.** Whether a form "needs a judgment" is not decided
+   any more, at no moment and for no address. On every form an agent enters only what is bound (point 2), and a
+   field the form requires, or the plan would have filled, that is not bound is the person's: asked in the question
+   of its screen, or left and listed where nobody is asked. The state that remembered whether a form needs a
+   judgment, the taking back of earlier entries, and the condition on the address go: there is nothing to take
+   back when nothing was made up. A flag and a field's own words still decide three things and no others: that a
+   field is a judgment field (only the person's answer for that very field, as before), how the question is worded,
+   and that its step is guided. They never decide that something may be entered.
+2. **Bound is said of one action and of the one live field the runner found for it now.** It is the plan's own
+   fill of a requirement nobody flagged; the runner resolved its target in this look at the screen; and the entry
+   goes into that element and no other. A fill whose field the runner did not find ends there as "not found" and
+   enters nothing: the driver has no second, weaker matching for an entry, and the guard refuses any live field
+   other than the one the action was resolved to. A field is not bound because a later fill of the plan, a fill on
+   another screen, or a field with a like name is. The rest of U2 on what bound means stands (a field's own words
+   win; a choice is bound by its name and not by its options).
+3. **Nothing is ticked, switched or chosen because of its words.** The pattern that made a box "a first-person
+   statement" lets an agent tick nothing. A box the form requires, or the plan would have ticked, is the person's
+   like any other field that is not bound: on the commit screen it is in the approval as a box the person ticks
+   there, unticked, with its own words; on any other screen it is in the question. The agent ticks exactly the
+   boxes the person ticked. The pattern may still word the line ("a statement you make"). The same holds for a
+   choice made through a menu (INV4-8): a click the plan makes for a flagged requirement is an entry for that
+   requirement, and an item of a menu is a value when the menu holds one.
+4. **Whatever is entered after an approval was not approved** (R4-C6). An entry that the approval given did not
+   show, whatever its source and whoever makes it (the repair after a refusal included), means the gate asks again
+   with the new rows before the next consequential click.
+5. **No exclusion by words.** A field called "Search" or "Filter", a section whose heading reads like a task
+   ("Confirm the budget"), and a group outside the innermost one are read like everything else: reading a name
+   only ever adds care. One exclusion stays, and it is one of structure: the heading of the whole page is no group.
+6. **A person's answers stand until the run's own last commit of that form is accepted** (R4-C1, R4-C9, R4-C12,
+   records-R4-1). A control that saves and continues, adds a line or opens a confirmation ends nothing. Before
+   every consequential click, and again right before the commit, every answered field is read again where it can
+   be read (on its screen, behind a tab that opens without changing a value, on a review screen); when it holds
+   another value than the person gave, the run stops and says which. Every screen is read again before the run
+   leaves it, and every tab of it before the commit, with a decision model or without (R4-C5), so that a field an
+   answer brought up is met. The approval shows what the form holds at that moment, read then and not remembered:
+   the field as it is now, its value, its source. What cannot be read at that moment is listed as "entered earlier
+   on <screen>, not visible here", never as the current value.
+7. **A consequential click is held to the gate from the first action** (R4-C11): while a flagged requirement has
+   no answer, also before the plan's first fill, and with approvals off the run ends in front of it.
+8. **The approval names the requirement** for every value an agent entered (records-R4-2, INV4-12), as U7 said.
+9. **What a run says is read from what happened** (INV4-3, R4-C10, records-R4-4, records-R4-11): Get It Done and
+   "Do this step for me" name every field they left, also behind a closed tab and also one the form holds locked;
+   they never say that nothing was left while a flagged requirement has no answer or a required field holds
+   something nobody gave; an entry that was taken back is not reported as left with its value still in the form.
+10. **A person's answer belongs to one run** (records-R4-3, records-R4-10). An exported program carries no answer
+    to a judgment field, and nothing imported or stored counts as "decided by you". A written-down value counts
+    for a field only under that field's own name, unit included.
+11. **Nothing a person typed is kept, in any field** (records-R4-6, -7, -9, -12, -13, -14). Since any field can be
+    the person's now, the filter covers every entry a person makes in a run, guided runs included.
+12. **A text field that already holds a value when the run first sees it, and that no requirement covers, keeps
+    it and is not asked about**, unless its own words ask for a judgment or it may answer a flagged requirement.
+    The application put it there; the approval lists it as already in the form. This replaces the third repair's
+    question with one click to keep. A choice is different: a list, a radio group, a box or a switch always shows
+    something, so what it shows is nobody's choice. When the form requires it or the plan would have set it, it is
+    asked about, with what it shows now marked as its current state and nothing counted as chosen.
+13. **The cost, to be measured and not tuned.** Every default run now puts to the person what no requirement asks
+    for. The coordinator's estimate, to be corrected by the measurement: the CRM asks four fields (Amount, Expected
+    close date and its two judgment fields; Opportunity name comes from the lead and is kept); the assistant its
+    three; the data console its role list and the ERP its description; and each application with a box on its
+    commit screen has that box in the approval. Report the fields asked and the boxes in the approval per default
+    objective, on both interface versions, before and after. Let the person of the specs answer what is asked.
+
+What this section does not do is the subject of the stage after (`designs/source-or-ask.stage1.md`): a bound value
+is still what a rule derived from its requirement. There, a value has a source or is a draft the person takes.
+
 ## The question itself
 
 - Options the application has disabled are not offered and are refused as an answer; `driver.select` refuses a
