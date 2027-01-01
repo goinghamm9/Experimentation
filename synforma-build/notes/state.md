@@ -138,6 +138,11 @@ First written 31 December 2026, about 20:30 UTC, after the machine was replaced.
   before the repair starts: a workflow's agents take no messages, so the run is stopped and resumed with
   `resumeFromRunId` and the same arguments, and only the agent that had not finished runs again.
 
+## Check-ins
+The session wakes itself at 02:10 and 06:20 UTC on 1 January (the second is after the usage window resets). Each
+check-in looks at the machine, resumes a workflow the usage limit cut, starts a bounded snapshot run, and goes on
+with the queue above. At 01:15 both workflows were running and nothing had been cut.
+
 ## Ports and places
 Builders use one port per working copy (3100 upward); a reviewer panel uses `3200 + (port - 3100) * 10 + 1..3`.
 Unit specs: `node scripts/ci/run-unit-specs.mjs [filter]`. Browser specs:
