@@ -63,6 +63,14 @@ const sub = <T,>(a: T[], lo: number, hi: number) => { const c = [...a].sort(() =
     for (const s of M.steps) { const r = R.steps.find((x: any) => x.screenId === s.screenId && x.index === s.index && x.commit === s.commit); if (r && A[s.mode] > A[r.mode]) out.push("2:step mode raised"); }
     for (const s of M.steps) for (const id of s.requirementIds) { const r = R.steps.find((x: any) => x.requirementIds.includes(id)); if (r && A[s.mode] > A[r.mode]) out.push("2:filling moved to more automation" + (me.at(-1) === re.at(-1) ? " (same end)" : "")); if (r && judged.includes(id) && r.screenId !== s.screenId) out.push("3:judgment moved"); if (r && judged.includes(id) && s.mode !== r.mode && A[s.mode] > A[r.mode]) out.push("3b"); }
     for (const id of judged) if (R.steps.some((x: any) => x.requirementIds.includes(id)) && !M.steps.some((x: any) => x.requirementIds.includes(id))) out.push("3:judgment dropped");
+    // Added by the coordinator after the ensemble's second review round: every value a plan enters.
+    if (R.steps.length) {
+      const writes = (w: any) => w.steps.flatMap((s: any) => s.actions.filter((a: any) => a.value !== undefined && a.kind !== "click").map((a: any) => ({ field: `${s.screenId} ${a.target}`, value: String(a.value) })));
+      const twice = (w: any) => { const n: any = {}; for (const x of writes(w)) if (/^\{\{req:/.test(x.value) || !x.value.startsWith("{{")) (n[x.field] ??= new Set()).add(x.value); return new Set(Object.keys(n).filter((k) => n[k].size > 1)); };
+      const before = twice(R); for (const f of twice(M)) if (!before.has(f)) out.push("5:one field, two values");
+      const lit = (w: any) => new Set(writes(w).filter((x: any) => !x.value.startsWith("{{")).map((x: any) => `${x.field}=${x.value}`));
+      const now = lit(M); for (const l of lit(R)) if (!now.has(l)) out.push("6:a value the rules entered is gone"); const was = lit(R); for (const l of now) if (!was.has(l)) out.push("6:a value the rules did not enter");
+    }
     return [...new Set(out)]; }
   const rules = new HeuristicPlanner(); const tally: any = {}; const ex: any = {}; const T = (k: string, e?: any) => { tally[k] = (tally[k] ?? 0) + 1; const sz = e ? JSON.stringify(e).length : 0; if (e && (!ex[k] || sz < ex[k].sz)) ex[k] = { sz, e }; };
   let fallback = 0;

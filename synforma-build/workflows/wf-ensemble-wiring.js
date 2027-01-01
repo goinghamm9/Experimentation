@@ -75,16 +75,18 @@ const handoff = (r) => JSON.stringify(r ? { summary: r.summary, per_section: r.p
 
 const CORE = `${COMMON}
 
-YOUR TASK, the additions to the core (section 0 of the stage 2 brief). Three agents follow you: server and client; planning, claims and rulings; the interface. You own lib/synforma/ensemble/** and its two specs (verify/ensemble.spec.ts, verify/ensemble-exam.spec.ts), and nothing else: no file under app/, components/ or lib/synforma/store/.
+YOUR TASK, the additions to the core (section 0 of the stage 2 brief). Three agents follow you: server and client; planning, claims and rulings; the interface. You own lib/synforma/ensemble/** and its two specs (verify/ensemble.spec.ts, verify/ensemble-exam.spec.ts), and for 0.4 and 0.5 the two named places in lib/synforma/planner/ (the one comparison in heuristic.ts, the guard in remote.ts and the new shared module) with verify/remote-planner.spec.ts. Nothing else: no file under app/, components/ or lib/synforma/store/.
 
 Build, each with cases in verify/ensemble.spec.ts that fail without it:
 - 0.1 the delegate for diagnose and composeAssistance, with takeCalls and kindFor that include the delegate's for those two jobs.
 - 0.2 replan: the mapping job again from the answers this planner already has, with other rulings, asking nobody and spending nothing. Show by a check that it calls the injected call zero times, that the same answers and rulings give the same plan and report as the first time, and that another input makes it do the job in full.
 - 0.3 where the plan ends: the destination of a plan, the item "destination", the dispute of kind "destination" and its ruling. Show end to end, over both jobs, that without a ruling the plan ends where the rules alone end it whatever a model's hints say; that with a fitting ruling it ends on the ruled form and the report says who ruled; that a model's wording of the target behaviour never makes a destructive button an option; and that the members' positions still apply on the ruled form.
+- 0.4 a ruling and a hint name their field exactly (one comparison in the rule planner, with a check of its own): a ruling for one of two fields of the same name is then followed.
+- 0.5 one guard for what a hint may change, used by the core and by the single-model planner. Do this one first: list every difference between the two guards as they are, decide each for the stricter reading, and keep verify/remote-planner.spec.ts passing without changing what its cases expect.
 - Everything the core promised before still holds: run both specs, and change a case of the examination only where the correct answer changed, saying which and why.
 - Break each new rule in a copy outside the repository (under /tmp/ensemble-wiring/mutations/), and add a check for every rule nothing caught.
 
-WHEN DONE: typecheck, lint, test:unit and build pass. Your last commit has the subject "Planning ensemble core: a delegate, planning again without asking, and where a plan ends", a body of a few plain sentences, and the attribution trailer lines your session's own commit-attribution instruction specifies. Push it. Return the structured report (per_section: 0.1, 0.2, 0.3).
+WHEN DONE: typecheck, lint, test:unit and build pass. Your last commit has the subject "Planning ensemble core: a delegate, planning again without asking, and where a plan ends", a body of a few plain sentences, and the attribution trailer lines your session's own commit-attribution instruction specifies. Push it. Return the structured report (per_section: 0.1 to 0.5).
 `
 
 const SERVER = (core) => `${COMMON}

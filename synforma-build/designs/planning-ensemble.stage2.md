@@ -85,6 +85,25 @@ with that key on that route scores 1 and every other field scores as before. Rul
 name. This changes `lib/synforma/planner/heuristic.ts` by one comparison, with a check of its own in the planner's
 spec, and nothing else in the rules.
 
+**0.5 One guard for what a hint may change.** Two pieces of code now answer the same question, what a reader's
+placement may change in a plan: the core's procedure (`lib/synforma/ensemble/apply.ts`) and the guard of the
+single-model planner (`shapeOf` and `objection` in `lib/synforma/planner/remote.ts`). They were written apart on the
+same night, and the reviewers of one found two gaps that the other had as well (the date that goes with a requirement
+landing in another requirement's field, and an option the rules had entered being taken away). Two implementations
+of one rule drift; this repository has paid for that once already with the reader of control names.
+
+- The rule check moves to one module of the planner layer that both use: given the plan of reference, the plan with
+  one more placement, and the requirement concerned, it names the first rule broken, or none. It knows nothing of
+  members, items or rulings.
+- The core's procedure calls it for rulings and hints as it does now. `RemotePlanner.inferWorkflow` calls it for each
+  of its hints and drops a hint that breaks a rule (it has nobody to ask, so a hint that "needs a person" is simply
+  not used there).
+- `verify/remote-planner.spec.ts` (its sections 4d and 4e) and both ensemble specs pass unchanged. Where the two
+  guards differ today, the difference is listed and decided for the stricter reading; the one known difference is
+  that the single-model planner lets a hint move a requirement from one field of the commit step to another.
+- Where the rules have no plan, the single-model planner keeps letting the model's mappings make one; the ensemble
+  keeps its empty plan and offers the form to the person (0.3).
+
 ## 1. Server
 
 - **`PLANNER_ENSEMBLE`**: unset, empty or `off` means off. Otherwise a comma-separated list of models in the form the
