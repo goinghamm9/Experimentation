@@ -4,6 +4,20 @@ A run can be resumed only on the machine that holds its journal, with `resumeFro
 different `notes` text changes every prompt, and then nothing comes from the cache. The texts are kept here as they
 were sent.
 
+## wf-name-reader.js (the vocabulary pass), to launch with `stopAfterAttack` once `claude/enhanced` has the judgment rule's final state
+
+Arguments, as JSON:
+
+```json
+{
+ "dir": "/home/user/synforma-wt/names",
+ "branch": "claude/name-reader",
+ "port": 3110,
+ "stopAfterAttack": true,
+ "notes": "The base is claude/enhanced with the judgment rule's final state (sections U, V and X of /home/user/Experimentation/synforma-build/review/z-judgment-repair.md), the model mesh, agent connections, and the cores of the ensemble and the swarm. All unit spec files and the full browser run pass on it. What the judgment rule changed that this work stands on: on every form an agent enters only what the plan binds to a requirement nobody flagged, into the field the runner found for that action, and the driver enters only there (so the reader of control names must not bring in a second way to find a field); every default run has a person in it, and the browser specs play that person from verify/fixtures/judgment.js; a box on the commit screen is ticked by the person in the approval; the snapshot records what each field stands under (its group, its outer groups, and `under`), and a heading every field of a screen stands under is the screen's own. The approval dialog and the question dialog were rebuilt by that work: where this task adds a dialog's title and text to a request, add to them, do not replace them. One thing the judgment rule's rounds left for this pass: a link whose name is an accepted value of a flagged requirement is clicked as navigation, without a question. A control named like a value that a flagged requirement accepts is a choice whatever its role; the runner's guard for a click that answers a judgment (chosenBy in lib/synforma/engine/runner.ts) holds for a link as for a button, and the reader's word \"navigates\" does not lift it. The first builder repairs that with a check, and says where. Another branch is being repaired at the same time (the planning ensemble's wiring); it changes who calls the runner and nothing in the interaction layer. The unit runner is node scripts/ci/run-unit-specs.mjs [filter]. Screenshots, if any, go to /home/user/synforma-wt/shots/."
+}
+```
+
 ## wf-point-fix.js for section X of the judgment rule, launched 1 January 12:00 UTC
 
 Arguments, as JSON:
