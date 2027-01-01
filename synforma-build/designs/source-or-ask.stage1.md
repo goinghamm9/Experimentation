@@ -1,23 +1,30 @@
 # Source or ask, stage 1
 
-Written on 1 January 2027, after the third review round of the judgment rule. Follows `source-or-ask.md` (the
-direction) and section U of `review/z-judgment-repair.md`, which is this rule for one kind of form. Base: the
-integration line with the judgment rule and the vocabulary pass merged.
+Written on 1 January 2027, after the third review round of the judgment rule, and brought up to date the same day
+after its fourth. Follows `source-or-ask.md` (the direction) and sections U, V and X of
+`review/z-judgment-repair.md`. Base: the integration line with the judgment rule through section X merged.
 
 ## Where things stand
 
-Section U says: on a form that needs a judgment, an agent enters only what the plan binds to a requirement nobody
-flagged, and every other field is the person's. That closed the hole the reviews kept finding, for those forms. Two
-things are still open, and section U names both:
+The judgment rule's fourth round built the first half of this stage already, because nothing less closed it
+(section V): on **every** form an agent enters only what the plan binds to a requirement nobody flagged, into the
+field the runner found for that action; a field the form requires that is not bound is put to the person; a box is
+ticked by the person, in the approval when it is on the commit screen; a text field the application filled is
+kept; and the approval names the requirement each value was entered for. Do not build any of that again: read
+`lib/synforma/engine/runner.ts` and `verify/judgment-anyform.spec.ts` first.
 
-- On a form where nothing is flagged and no field's words ask for a judgment, the rules still make values up: a name
-  for a required field, the first option that is not "Unknown", a date that fits.
-- What the plan binds to a requirement is still mostly made up too. "A decision timeline (not Unknown)" gives a bound,
-  and a rule picks inside it. "A business justification of at least two sentences" gets two sentences a rule wrote.
+What is still open is the other half, and it is what this stage builds:
 
-The practice runs finish by themselves because of this. In a real system it is an agent writing invented business
-data into records. This stage ends it, and puts something better in its place than more questions: values the
-application already shows, drafts a person takes with one action, and answers a person chose to keep.
+- What the plan binds to a requirement is still a value a rule derived. "A decision timeline (not Unknown)" gives
+  a bound, and a rule picks inside it. "A business justification of at least two sentences" gets two sentences a
+  rule wrote. One shared word binds a choice ("A project name" binds the list "Project risk").
+- A value has no source a person can see beyond the requirement's number: not whether the objective named it, the
+  application showed it, or a rule picked it.
+- Nothing is learned: a person who is asked for their cost centre today is asked again tomorrow.
+
+In a real system the first point is an agent writing invented business data into records. This stage ends it, and
+puts something better in its place than more questions: values the record already shows, drafts a person takes
+with one action, and answers a person chose to keep.
 
 ## The rule
 
@@ -46,7 +53,8 @@ not a text Synforma or a model composed, not an answer from an earlier run that 
    requirement is not bound to only when exactly one field of the form offers that option and exactly one
    requirement names it ("allows authenticated users" and the list Role). Otherwise it is asked. This replaces the
    loop that copies an option into every list that offers it.
-3. **The application shows it.** A field the application filled itself keeps its value, as today. New: a value the
+3. **The application shows it.** A text field the application filled itself keeps its value, as the judgment rule
+   already has it (section V, point 12). New: a value the
    record shows. When a run opens a record before a form (the plan's first steps do), the names and values that
    page shows as a description list or a one-row table are kept for the run. A field of the form whose name is the
    same (the reader of control names, equality only) takes that value, source "the record", with the label it was
@@ -111,9 +119,9 @@ a name, and what the person typed is in no event, signal or export, as today.
 The engine reads generic semantics only, and the practice applications import nothing from it. Within that:
 
 - The CRM's "New opportunity" form, opened from a lead, already comes with Opportunity name filled from the lead.
-  That value has a source (the application): it is kept and not asked about, and the question the judgment rule
-  asks for it today (with one click to keep it) goes away. A lead carries no value, so Amount and Expected close
-  date have no source and are asked. (Checked in `app/sandbox/crm/_components/opportunity-wizard.tsx` on 1 January.)
+  That value has a source (the application) and is kept without a question since section V. A lead carries no
+  value, so Amount and Expected close date have no source and are asked. (Checked in
+  `app/sandbox/crm/_components/opportunity-wizard.tsx` on 1 January.)
 - The billing record shows the original charge under a label the refund form's amount field can be read against.
 - Nothing else in the applications changes for this stage. Where a default run asks more than before, that is the
   result to report, not a thing to tune.
