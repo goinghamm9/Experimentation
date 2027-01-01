@@ -4,6 +4,25 @@ A run can be resumed only on the machine that holds its journal, with `resumeFro
 different `notes` text changes every prompt, and then nothing comes from the cache. The texts are kept here as they
 were sent.
 
+## wf-merge-fix.js for the ensemble core on the staging branch, launched 1 January 09:05 UTC
+
+Arguments, as JSON:
+
+```json
+{
+ "dir": "/home/user/synforma-wt/staging",
+ "branch": "claude/enhanced-judgment",
+ "title": "the planning ensemble core",
+ "brief": "/home/user/Experimentation/synforma-build/designs/planning-ensemble.stage1.md",
+ "folder": "lib/synforma/ensemble/",
+ "specs": "verify/ensemble.spec.ts and verify/ensemble-exam.spec.ts",
+ "what": "the planning ensemble core (lib/synforma/ensemble, a pure module that nothing in the application imports yet, built as a competition and reviewed three times) and the judgment rule (an agent never chooses a judgment value; it changed the rules' planner in lib/synforma/planner/heuristic.ts and the runner). The merge conflicted in two documents only, but four checks of the ensemble's specs fail on the merged line: in verify/ensemble.spec.ts \"safety-6: a hint does not free a choice for a value the rules did not enter\", \"safety-6: nor does a ruling\" and \"18: in generated forms a plan differs from the rules' only in what the brief lists\"; in verify/ensemble-exam.spec.ts \"property-1-both\". Every other unit spec passes. The judgment rule's planner binds every required field that answers a flagged requirement, and every choice field that offers an option which a flagged requirement's text names, to that requirement. So a flagged requirement can have several entries in a plan, and such an option is no longer entered by the rules. The core assumed one entry a requirement.",
+ "subject": "Planning ensemble core: reads the plans of the judgment rule's planner",
+ "port": 3115,
+ "notes": "The judgment rule is described in /home/user/Experimentation/synforma-build/review/z-judgment-repair.md (section U is its newest part) and in docs/ENGINE.md of the working copy. You do not change it, nor any file of it: where the core and the judgment rule disagree, the core changes, and if you think the judgment rule's planner is wrong, say so under brief_problems and build on what it does. A fourth review round of the judgment rule is running on another branch at this moment and may change lib/synforma/planner/heuristic.ts again later: build on what that file does, not on its exact lines. Run the unit specs and the build; the browser specs are run by the coordinator afterwards. The recorded applications are in verify/fixtures/discovered."
+}
+```
+
 ## wf-core-round.js, run `wf_ce9a710d-8c6`, launched 1 January 04:42 UTC (task `w1fbopzht`)
 
 Stopped by the coordinator at 06:27 during the ensemble's repair, the brief amended (06:37, points 18 to 28), and
