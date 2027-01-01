@@ -56,6 +56,17 @@ These come first because the five features stand on them. Each gets a check that
 - **0.7 The contract applies.** The guide passes the program's autonomy contract to the runner, as Mission Control
   does, so that "never" and "ask" hold in the employee workspace too.
 
+- **0.8 The interface version is the application's own** (found in the source map of 1 January). The employee
+  workspace and the simulated users read the stored interface version of the first practice application whatever
+  application the program is for (`components/employee/use-guide-run.ts`, `components/demo/session/use-synthetic-runs.ts`),
+  so a run's recorded version is wrong for the other four. Read it through the target's own key
+  (`lib/synforma/targets.ts`), in one helper that both use, and show by a check that a run on each of the five
+  applications records that application's version.
+- **0.9 What a person's run finds is evidence too.** A control that was renamed and found again becomes a claim
+  after an agent run in Mission Control (`claimsFromRegrounding`) and after nothing else. A guided run in the
+  employee workspace that meets the same renamed control leaves no trace, so the next run asks again. Fold a guided
+  run's re-groundings into the program's claims the same way, with the person's run as the source.
+
 Faults 1 and 2 belong to the judgment rule. Check them on the base: if either is still open, fix it in the write
 guard and say so.
 

@@ -57,7 +57,7 @@ const REPORT = {
     commit: { type: 'string', description: 'Your last commit, pushed.' },
     pushed: { type: 'boolean', description: 'true only if git push of your last commit succeeded and nothing is ahead of the remote branch' },
     files: FILES,
-    per_part: { type: 'array', items: { type: 'object', properties: { part: { type: 'string', description: 'The part of the brief: 0.1 to 0.7, 1, 2, 3, 4, 5' }, status: { type: 'string', enum: ['done', 'partly done', 'left to a later agent', 'not done'] }, how: { type: 'string' }, checks: { type: 'string' } }, required: ['part', 'status', 'how', 'checks'] } },
+    per_part: { type: 'array', items: { type: 'object', properties: { part: { type: 'string', description: 'The part of the brief: 0.1 to 0.9, 1, 2, 3, 4, 5' }, status: { type: 'string', enum: ['done', 'partly done', 'left to a later agent', 'not done'] }, how: { type: 'string' }, checks: { type: 'string' } }, required: ['part', 'status', 'how', 'checks'] } },
     map_corrections: { type: 'array', items: { type: 'string' }, description: 'Statements of the map that are not true of this branch, and faults of the map that you could or could not reproduce by running.' },
     decisions: { type: 'array', items: { type: 'string' }, description: 'Where the brief was silent or you departed from it, and why.' },
     behaviour_changes: { type: 'array', items: { type: 'string' }, description: 'Every change a person can observe, in plain words.' },
