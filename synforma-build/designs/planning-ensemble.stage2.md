@@ -106,7 +106,8 @@ of one rule drift; this repository has paid for that once already with the reade
 - (1 January, after the core's third round.) The shared guard is the core's "What may change": one list of
   everything a plan does and a closed list of how the plan after may differ from the plan before. The single-model
   planner's own comparison grew towards it on the same morning (it compares every value and every other action, and
-  lets through only an opening that holds no value); where the two still differ, the core's list decides.
+  lets through only a tab or a control that itself says whether it is expanded); where the two still differ, the
+  stricter of the two decides, and the difference is listed.
 
 **0.6 A flag is never lost while it could belong to a requirement.** The core aligns a model's list with the rules'
 by text alone. A model's requirement that aligned with none is reported, but a judgment flag on it changes nothing,

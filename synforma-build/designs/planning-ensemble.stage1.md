@@ -356,10 +356,12 @@ after may differ from the list of the plan before in this and in nothing else:
   either: `"; its date goes into <label>"`, `"; its date is no longer entered"`.
 - A field the form requires that `r` has left takes the default the rules give a required field nobody asks for, and
   the default `F` had is gone. The note names the first: `"; <label> is required and now takes a default"`.
-- Openings that hold no value, to reach `F` or no longer needed: a click or an expand on a control that is not a
-  field and that the states show without a checked, selected or pressed state (a tab, a section that unfolds). A
+- Openings that hold no value, to reach `F` or no longer needed: an expand on a tab, or on a control that is not a
+  field and itself says whether it is expanded (the states carry `expanded` for it). That is positive evidence, and
+  nothing less counts: a button that says nothing of the kind may be a toggle, and pressing it is an entry. A
   switch, a box, a radio button or a toggle is never such an opening: turning one is an entry, under rule 7, or
-  under rule 4 when the plan before already enters something there.
+  under rule 4 when the plan before already enters something there. (Sharpened at 06:55, after the repair had
+  started: the coordinator checks this sentence against the repair when it reports.)
 - Step modes and judgment flags as "Step modes", rule 6 and rule 8 give them. Step ids, titles and rationales are
   not compared.
 
