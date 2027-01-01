@@ -145,3 +145,21 @@ Sentences of the brief the repair had to read one way or the other:
   (`workflows/wf-core-round.js`).
 - The coordinator's own check of `f32b22b`: typecheck, lint and all unit specs pass (swarm.spec 308 checks,
   swarm-exam.spec 291 cases). Merged into `claude/enhanced`.
+
+## Review round 3 (`wf-core-round.js`, run `wf_ce9a710d-8c6`)
+
+The brief's third amendment was built first (`a00361c`): a deeper agent has less grace than its parent and nobody
+gets an extra turn; every call looks at the clock, the swarm's own `record`, `observations` and `cancel` included; a
+failure that came first stays a failure.
+
+Three reviewers then checked 31 repairs of the second round and attacked the amendment. One small earlier repair did
+not hold (a charge that names something unknown still answered true in one form). They found 11 new things, **all
+minor**: timers that fire a little early, a task that settles exactly at the end of a 1 ms grace period, a thrown
+array stored as a reason, half a character left by a cut, a creation that hangs while another place is free.
+
+Repair (`e4fc376`): 9 fixed, 3 are what the brief asks for. 394 checks and 291 examination cases; the reviewers'
+own models and fuzzers, run again by the repair, show no difference. The coordinator's own typecheck and unit run on
+`e4fc376` pass. Merged into `claude/enhanced`.
+
+Findings per round: 29 (1 critical), 18 (3 critical), 11 (none above minor). The full reports are in
+`core-round-3-partial.json` until the ensemble's part of that run has ended.

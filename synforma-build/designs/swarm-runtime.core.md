@@ -62,6 +62,34 @@ plus the grace period. The repair bounded the turn. This amendment takes it away
     swarm does not know is refused whole, without an event; `join` knows its handles by identity; an agent whose
     task has returned while a child is still ending is refused with `"ended"`.
 
+## After the third review round, 1 January 05:30 UTC: what was settled
+
+The third round found eleven things, none of them more than minor, and every earlier repair but one small one held.
+The repair had to read a few sentences one way or the other. These readings are the text now; nothing in the code
+changes with this note.
+
+- **The share of the grace period** is what every sentence about "the grace period" of an agent means; only the root
+  has all of `graceMs`. With `graceMs` 0 every share is 0, so the bound stays strict. A parent keeps time of its own
+  above a task that hangs only when `graceMs` is at least `maxDepth + 1` and timers are no coarser than one share;
+  in a hidden browser tab, where timers fire once a second, that needs a grace period of `maxDepth + 1` seconds.
+- **A timer that fires early** waits for the clock, for up to 50 ms in all; when the clock lags further, the timer
+  decides, or a clock that stands still would hold a run for ever.
+- **Settling exactly at the end** is in time wherever a timer of 0 ms comes at once; where a host delays short
+  timers, the strict bound wins. A task that lets no timer run ends at the first look after the end.
+- **Order of causes.** In one late look the deadlines are noticed first, then what has to be abandoned. A failure
+  stands unless the agent was cancelled before its task threw, and `"no end in time"` replaces whatever cancelled
+  the agent.
+- **A record** never shows an agent running that the clock has ended at the last look before the answer, the
+  callbacks of that look included.
+- **A cost is a plain object.** Anything else, and a cost that names something the swarm does not know, is refused
+  whole, without an event. Of a thrown value that has no text message only a fixed text is kept. Cuts count code
+  units and never leave half a character.
+- **`run` with a `wallClockMs` of 0** is a lowered budget, not a bad one: the task starts with its signal aborted
+  and the root ends `stopped` with `"budget: time"`.
+- **A creation that hangs** holds the agent it was started for, and an agent whose own frame went to the one before
+  it counts on what is left in flight. What ends such a wait is the provider's own time limit, which the stage
+  after this one gives it.
+
 ## Goal
 
 Several agents work at the same time, each on a narrow job, each with a budget that came out of its parent's, and a
