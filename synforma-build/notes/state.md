@@ -1,7 +1,7 @@
 # State of the Synforma enhancement work
 
 First written 31 December 2026, about 20:30 UTC, after the machine was replaced. Brought up to date on 1 January at
-01:00 UTC.
+01:10 UTC.
 
 ## What exists (pushed to goinghamm9/synforma)
 
@@ -12,9 +12,10 @@ First written 31 December 2026, about 20:30 UTC, after the machine was replaced.
 | `claude/model-mesh` (draft pull request 30, based on 29) | `6d1ce90` | a model per planner job, named open-model endpoints, the model matrix in Settings, model activity | CI green; model-mesh.spec has 230 checks |
 | `claude/judgment-fix` (based on 29) | moving | the judgment rule in its second-pass form; three builders in turn, then three reviewers | workflow `wf-judgment-rule.js`, run `wf_002ccbf7-097`. At 00:45 the engine and Mission Control builders had finished (full browser run 20 of 20 files, 670 checks, on `d85c928`) and the records builder was working |
 | `claude/planner-model-reading` (based on 29) | `b15e4b3` | the single-model planner: what the rules plan with stays the rules' own, and a mapping moves its own requirement and nothing else (`review/z-model-reading.md`) | typecheck, lint and all unit specs pass; 67 checks in the planner spec; reviewed by one independent agent, whose six findings are fixed; its generator (36,000 cases) shows only the decided exemption. The full browser run has not been run on it |
+| `claude/enhanced` (the integration line) | `c05489f` and one commit | the model mesh, the planner fix and agent connections merged (one conflict in `RemotePlanner.inferWorkflow`, three in documents); a timing check of the MCP spec that failed under load now measures growth | typecheck, lint and all unit specs pass; build and full browser run to follow. Still to merge: the judgment rule when its review ends, then the ensemble core |
 | `claude/swarm-runtime` and `-a`, `-b`, `-c`, `-exam` (based on 30) | `6d1ce90` | nothing yet: working copies for the swarm runtime competition | to be launched with `wf-swarm-core.js` and `stopAfterAttack` when a workflow slot frees |
 | `claude/agent-connections` (based on 29) | `f91b525` | the action gate, an MCP endpoint with three rule-based tools behind a token, the Settings section | two review rounds, 51 demonstrated problems repaired (two partly); the second repair not attacked; see `review/agent-connections-rounds.md` |
-| `claude/planning-ensemble` and `-a`, `-b`, `-c`, `-exam` (based on 30) | moving | the ensemble core: candidate B won a three-way competition (all three passed all 255 hidden cases; the judge wrote 21 more where they differed and grafted 13 changes) | workflow `wf-ensemble-core.js`, run `wf_634ab693-700`. Review round 1 found 29 problems, 5 critical, most of them contradictions in the brief. The brief was amended at 00:20 and the fixer restarted on it at 00:25 (the run was stopped and resumed; finished agents came from the cache) |
+| `claude/planning-ensemble` and `-a`, `-b`, `-c`, `-exam` (based on 30) | moving | the ensemble core: candidate B won a three-way competition (all three passed all 255 hidden cases; the judge wrote 21 more where they differed and grafted 13 changes) | workflow `wf-ensemble-core.js`, run `wf_634ab693-700`. Review round 1 found 29 problems, 5 critical, most of them contradictions in the brief. The brief was amended at 00:20 and the fixer restarted on it at 00:25 (the run was stopped and resumed; finished agents came from the cache). The repair (`105475b`) fixed all of them at their cause: 258 checks and 281 examination cases, 54 of the new checks fail on the reviewed code. It showed that on a form of one page no reader's placement could ever be used; the brief was amended again at 01:00 (such a placement becomes a question for a person) for the second round, which was running at 01:10 |
 | `claude/snapshots/<working copy>` | moving | safety copies of uncommitted work, pushed every ten minutes; never merged, deleted when the work has landed | |
 
 ## Open findings and decisions
