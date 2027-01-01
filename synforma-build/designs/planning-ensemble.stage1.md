@@ -3,6 +3,26 @@
 Written again on 31 December after the first core and its brief were lost with the machine. Base: branch
 `claude/model-mesh` (a model per planner job, named open-model endpoints).
 
+## Amended on 1 January, after the first review round
+
+Three reviewers showed that the first text contradicted itself: the objective job let one model's hints and wording
+into the parse, and the rules then planned from that parse, so one model could change the form the plan ends on and
+the button that commits, with no item and no dispute. The text below is the amended one; where an implementation or a
+test follows the earlier text, this one decides. What changed:
+
+1. **What plans.** A model's object hints, entry hints, target behaviour and confidence never enter the parse (the
+   objective job, step 4). The property "nothing rises" is measured against the *plan of reference* (defined under
+   Properties).
+2. **Every difference has an item**, also in the parse: new item kinds `requirement`, `wording` and `reading`.
+3. **The commit step**: a member's hint never adds to or takes from what it fills, and never moves a requirement to a
+   step that automates more. A hint that makes the rules enter a value named in a requirement's text is given up.
+4. **Judgment flags reach the caller**: `report.judgment` lists every judgment requirement, whoever flagged it.
+5. **A ruling the plan cannot follow settles nothing**: the dispute stays, and the ruling is listed in `rulingsUnmet`.
+6. **Positions**: rows share a position only within one region; two options never have the same words.
+7. **A member is a guest, also in size and in what it claims**: list limits before the schema reads a reply, the
+   record names the member that was asked, replies are read after the wait is over, one job at a time.
+8. **No member's answer is in another member's request**, also between the two jobs.
+
 ## Goal
 
 Today one reader plans: the rules, or the rules with one model's answer laid over them. The ensemble puts several
@@ -19,7 +39,8 @@ later stage wires it to the server route, turns disputes into contested claims a
 - **No vote.** Two readers against one is a dispute, not a decision. A majority of at most five readers proves nothing.
 - **No debate.** One round: no reader sees another's answer, and no reader is asked twice about the same job.
 - **No more automation.** Nothing a reader says can raise a step's mode above what the rules give, move a judgment
-  requirement without a person, or touch the commit step.
+  requirement without a person, change the form the plan ends on, or change what the commit step fills and clicks.
+  Only a person's ruling can move a requirement onto or off the commit step.
 - **Not a network client.** The core never fetches. It is handed one function that asks one member one job.
 
 ## Members
@@ -44,11 +65,16 @@ In this order:
 A member names a field; the table compares positions. `positionOf(state, field)` is `<state.route>::<key>`.
 
 - Two states with the same route show the same form: the same key on both is one position.
-- Rows of one field are one position: on one route, fields whose names are equal after a trailing row marker is
-  removed (`(line 2)`, `(row 3)`, `(item 4)`, any case, any number) share the position of the field without a marker,
-  or of the lowest number when none is without. "Quantity" and "Quantity (line 2)" are one position.
+- Rows of one field are one position: on one route and in one region, fields whose names are equal after a trailing
+  row marker is removed (`(line 2)`, `(row 3)`, `(item 4)`, any case, any number), at least one of them carrying a
+  marker, share the position of the field without a marker, or of the lowest number when none is without. "Quantity"
+  and "Quantity (line 2)" are one position. Two fields of one name without a marker, or in different regions ("City"
+  under Billing and "City" under Shipping), are two positions.
 - `positionLabel(position, states)` gives the words for a person: the field's name without marker, then " on ", then
-  the state's label.
+  the state's label. When two positions of the given states would get the same words, each gets what tells them
+  apart: the field's region in round brackets after the name ("City (Shipping) on Goods"), or, when the regions are
+  equal or missing, the route in round brackets at the end ("Query on SQL editor (/sql?table=:v)"). Two options of
+  one dispute never have the same label.
 
 ## The injected call
 
@@ -66,10 +92,27 @@ export type MemberCall = (
 
 - `request` is the protocol's own request for the job. For `mapFields` it is built exactly as `RemotePlanner` builds
   it (states that have fields; the same projection of a field). Every model gets the same request: no member's answer
-  is in another member's request.
+  is in another member's request. This holds between the two jobs as well: when the planner did the objective job
+  itself, the parse in the mapping request is the requirement list in force with the rules' own flags
+  (`needsJudgment`, or the rules' own flag) and the rules' own wording, hints and constraints, not the parse with a
+  model's title, flags or constraints in it. (When the rules found no list, the list in force is the models'. That
+  is the question of the mapping job, so it is in the request.) A parse the planner did not make goes into the
+  request as it is.
 - `result` is validated by the core against the protocol schema of the job (`ParsedObjectiveSchema`,
   `FieldMappingSchema`). The core trusts nothing else about a reply: it may be any value, may throw, may never settle.
-- `meta` is read with `PlannerCallMetaSchema` (lenient), for the call record and the token count.
+- **Size, before the schema reads anything.** A reply in which a list (`requirements`, `policyConstraints`,
+  `objectHints`, `entryHints`, `mappings`, `stepModes`) has more than 2,000 entries is not read: the member is
+  `failed` with `"answer too large"`. The requirement list of an objective answer may in addition be no longer than
+  the larger of 60 and the rules' own list; beyond that it is `"answer too large"` too, never
+  `"answer did not match the schema"`. No reply, whatever its size, may make a job compute for long after the wait is
+  over: each text is tokenized once, and no two texts are compared more than once.
+- Replies are read and validated after the wait is over, not while other members are still being waited for. Whether
+  a member answered in time is decided by when its call settled, on `options.now`, and by nothing that happens
+  while another reply is read.
+- `meta` is read with `PlannerCallMetaSchema` (lenient), for the token count and the reported model name only. The
+  call record's provider and model are the member's own, as the status gave them. `modelReported` is kept only when
+  it is a plain model id (the check the model mesh already has). The latency in the record and in the report is the
+  time the core measured, never a number from the reply.
 - `error` is copied into a record only when it is one of the route's own error texts (`ROUTE_ERRORS` in
   `planner/remote.ts`; export that list from there, changing nothing else in the file).
 
@@ -104,6 +147,10 @@ export const DEFAULT_ENSEMBLE_BUDGET: EnsembleBudget = {
 - A failure in one job says nothing about the next: each job asks every member the budget allows. A member that
   answered the first job keeps those answers in the table whatever happens to it later.
 - `options.now` (default `Date.now`) is the only clock. No randomness.
+- **One job at a time.** A job started while another job of the same planner is running starts when that one has
+  returned, so that the budget is never spent twice.
+- An exception from `onWait` is swallowed: a display fault does not cost the plan. The clock and the call are the
+  caller's; a comment on `MemberCall` says that a listener the call puts on the signal must not throw.
 
 A job that `options.jobs` gives to the rules (`jobs[task].configured === false`) is asked of no model: `not_asked`,
 `"job left to the rules"`. The rule readers still answer.
@@ -118,25 +165,41 @@ A job that `options.jobs` gives to the rules (`jobs[task].configured === false`)
      needing `similarity(a.text, b.text) >= 0.6` (`interaction/text.ts`). Only aligned requirements count.
    - The rules found none: the list is the first answering model's, then each requirement of a later model that
      aligns with none already in the list (same 0.6). Ids are renumbered `r1…` in list order, keywords are computed
-     again with `keywordsOf`, wording and expectation are the first member's that has the requirement.
+     again with `keywordsOf`, wording and expectation are the first member's that has the requirement. Two
+     requirements of one member are never aligned with each other.
+   - One item `requirement:<id>` for every requirement the rules did not list: the answers are the members that
+     listed it, each with its own wording; `applied` is the wording in force; outcome `agreed` (two or more members)
+     or `single`. A plan built from such a list exists only because models wrote the list, and the report says so.
 2. **Judgment**, one item `judgment:<id>` per requirement. A member answers only by flagging: `rules` when the rules
    flag it (their own flag, or `needsJudgment` over the text and the field hint), a model when its aligned
    requirement says so. Nobody answers "no". The requirement is a judgment requirement when at least one member flags
    it. Outcome `agreed` (two or more), `single` (one) or `silent` (none); never `disputed`.
 3. **Constraints**, one item `constraint:<n>` per distinct constraint, numbered from 1 in order of first appearance:
-   the rules' first, then each model's in member order. Two constraints are the same when their similarity is at
-   least 0.6. A constraint is *stated* when the rules listed it, or at least 60% of its keywords (`keywordsOf`) are
+   the rules' first, then each model's in member order. Two constraints of different members are the same when
+   their similarity is at least 0.6; two constraints of one member are never the same constraint, and the rules' own
+   listed twice is one. A constraint is *stated* when the rules listed it, or at least 60% of its keywords (`keywordsOf`) are
    among the keywords of the objective text. A stated constraint is in the result (the rules' wording when they have
    it, else the first member's), outcome `agreed` or `single`. One that is not stated is left out, outcome `rejected`,
    note `"not stated in the objective"`, and stays in the table with who proposed it.
-4. **Wording.** Title, population, target behaviour and success definition: the first answering model's value that is
-   not empty, else the rules'. Object hints and entry hints: the rules' when they have any, else the first answering
-   model's. Confidence: the largest.
-5. With no answering model the result is the rules' own parse, value for value.
+4. **Wording a person reads.** Title, population and success definition: the first answering model's value that is
+   not empty, else the rules'. One item `wording:title`, `wording:population` or `wording:successDefinition` for each
+   of the three where a model gave a value that differs from the rules': the answers are the rules' value and each
+   model's; `applied` is the value in force; outcome `agreed` when every model that gave a value gave the same one,
+   `single` when one model gave one, else `first` (the first answering member's is used; wording decides nothing).
+5. **What the rules plan with.** Target behaviour, object hints, entry hints and confidence are the rules' own, always.
+   They decide which form the plan ends on and which button may commit, so no model's value enters the parse. One
+   item `reading:targetBehavior`, `reading:objectHints` or `reading:entryHints` for each of the three where a model's
+   value differs from the rules' (hints compared as sets, any case): the answers are the rules' value and each
+   model's (hints joined with ", "), outcome `rejected`, note
+   `"not used: a model's reading does not change where the plan ends"`. A model's confidence is in no item: what a
+   model says about itself is not evidence.
+6. With no answering model the result is the rules' own parse, value for value. With any reply whatever, the
+   result's target behaviour, object hints, entry hints and confidence are the rules' own, value for value.
 
 ## The mapping job
 
-`inferWorkflow(input)`. The parsed objective in the request is the one the objective job returned.
+`inferWorkflow(input)`. The plan is made from `input.parsed` as it is handed in. What goes into the members' request
+is said under "The injected call".
 
 **What each member says about requirement `r`** (field requirements only). An answer is *counted* when its member is
 confident; one that is not counted is listed in the table and decides nothing.
@@ -165,11 +228,25 @@ added.
   the rules plan again. If that plan does not put `r` at the position, the hint is dropped, note
   `"the plan could not place it there"`.
 - `disputed`: nothing is applied. The dispute is reported (below), and the rules' plan stands for `r`.
-- If the hints together make another form win, so that a judgment requirement leaves the screen the rules' plan had
-  it on, every hint is given up (the guard `RemotePlanner` has today), each such item with note
-  `"given up: it would move a judgment requirement"`.
+- If the hints together make another form win, so that the plan ends on another route or with another commit
+  control, or a judgment requirement leaves the screen the rules' plan had it on, every hint is given up (the guard
+  `RemotePlanner` has today, and wider), each such item with note `"given up: it would move a judgment requirement"`
+  or `"given up: it would change where the plan ends"`.
 - A judgment requirement never moves without a ruling: because the rules' answer always counts for it, any other
   counted position makes a dispute.
+- **Members' hints never touch the commit step.** A hint (not a ruling) is given up when it would put a requirement
+  into the commit step that the plan of reference fills elsewhere or nowhere, or take one out of it: note
+  `"given up: it would change what the commit step fills"`.
+- **Never with less care.** A hint (not a ruling) is given up when the step that would fill the requirement
+  automates more than the step the plan of reference fills it on: note `"given up: it would be filled with less care"`.
+  A requirement the plan of reference fills nowhere may be placed on any step that is not the commit step; that step
+  keeps the mode the rules give it.
+- **No new values.** When a hint frees a choice field and the rules, planning again, enter there an option named in
+  a requirement's text (a fill that is not `{{req:…}}` or `{{field:…}}`) which the plan of reference did not have,
+  the hint is given up: note `"given up: it would add a value the rules did not enter"`. This holds for rulings too:
+  such a ruling is unmet (below).
+- Hints are given up one cause at a time and the plan is made again, until the plan breaks none of these rules. The
+  plan of reference breaks none, so this ends.
 
 **Rulings.** `options.rulings` holds what a person decided earlier:
 
@@ -187,19 +264,38 @@ export interface Ruling {
 
 A ruling fits a disputed item when the ids are equal and `among` holds exactly the positions now on offer (any
 order). A ruling that fits settles the item: outcome `ruled`, the chosen position applied like an agreed one, also for
-a judgment requirement. With `answer: null` nothing is applied and the requirement becomes a judgment requirement.
-A ruling that does not fit is not applied and is listed in `rulingsIgnored`. The newest fitting ruling for an item
-counts.
+a judgment requirement and also onto the commit step. With `answer: null` nothing is applied and the requirement
+becomes a judgment requirement. A ruling that does not fit is not applied and is listed in `rulingsIgnored`. The
+newest fitting ruling for an item counts, and an item with a ruling in force is not in `rulingsIgnored` because of an
+older one.
+
+**A ruling the plan cannot follow settles nothing.** When the rules, planning with the ruled position, do not put the
+requirement there, the item stays `disputed` with note `"ruled, but the plan could not place it there"`, the dispute
+stays in `report.disputes`, the rules' plan stands for the requirement, and the item's id is listed in
+`rulingsUnmet` and not in `rulingsApplied`. A later stage treats it like any open dispute.
+
+**Judgment flags reach the caller.** `inferWorkflow` returns only a workflow, and a commit step carries no judgment
+flag. So the report lists, in `judgment`, the id of every requirement that is a judgment requirement in the end, in
+list order, whoever flagged it: the rules, a model, the decision model, or a ruling with `answer: null`. The stage
+after this one writes these flags into the program's requirements before anything runs; the engine's guard for
+judgment fields reads them there. In the plan itself:
+
+- the step that fills such a requirement, when it is not the commit step, has `judgment: true` and mode `guide`;
+- the commit step is not changed. When it fills such a requirement, the item's note ends with
+  `"; the commit step fills it, the flag is in the report"`, and nothing in the report says the flag is in the plan;
+- the requirement's node in `input.graph` shows the flag (`annotateNode`, `data.judgment`).
 
 **Step modes**, after the final plan is built by the rules:
 
 1. The ceiling, as today: a step that is not the commit step never automates more than the rules' own plan gives the
    step with the same screen and index, and keeps that step's judgment flag.
 2. A model's `stepModes` entry for a state applies to the first step on that state's screen that is not a commit
-   step, as today. One item `mode:<step id>` per step that received at least one proposal. The answers are the
-   ceiling (member `rules`) and each proposal. The mode with the least automation is in force: outcome `agreed` when
-   all are equal, else `cautious`. The rationale of a lowered step is the first proposing member's, followed by
-   `" (language model)"`.
+   step, as today. One item `mode:<step id>` per step that received at least one proposal. The answers are the mode of the
+   matching step of the plan of reference (member `rules`; the planned step's own mode when the plan of reference has
+   no such step) and each proposal. The mode with the least automation among those and the planned step's mode is in
+   force: outcome `agreed` when all are equal, else `cautious`. When a judgment flag and no member lowered the step,
+   the note is `"lowered by a judgment flag"`. The rationale of a step a member lowered is the first proposing
+   member's, followed by `" (language model)"`. The same mode proposed twice by one member is one answer.
 3. The commit step is never changed and has no item.
 4. The step nodes of `input.graph` show the modes and judgment flags that hold in the end (`annotateNode`), as
    `RemotePlanner` does.
@@ -210,7 +306,8 @@ counts.
 export type EnsembleJob = "parseObjective" | "mapFields";
 export type MemberStatus = "answered" | "failed" | "dropped" | "not_asked";
 export type MemberReason =
-  | "no answer in time" | "call failed" | "answer did not match the schema"
+  | "no answer in time" | "call failed" | "answer did not match the schema" | "answer too large"
+  | "some questions got no answer" // the decision model, `answered`, when it left a question it was asked open
   | "budget: members" | "budget: calls" | "budget: tokens" | "budget: time"
   | "job left to the rules"
   | string; // one of the route's own error texts
@@ -223,15 +320,15 @@ export interface MemberReport {
   jobs: Partial<Record<EnsembleJob, { status: MemberStatus; reason?: MemberReason; latencyMs?: number; tokens?: number }>>;
 }
 
-export type ItemOutcome = "agreed" | "single" | "disputed" | "ruled" | "silent" | "rejected" | "cautious";
+export type ItemOutcome = "agreed" | "single" | "disputed" | "ruled" | "silent" | "rejected" | "cautious" | "first";
 
 export interface ItemAnswer { member: string; answer: string; confidence?: number; counted: boolean }
 
 export interface EnsembleItem {
   id: string;
-  kind: "judgment" | "constraint" | "mapping" | "mode";
+  kind: "judgment" | "constraint" | "mapping" | "mode" | "requirement" | "wording" | "reading";
   job: EnsembleJob;
-  /** The requirement id, the step id, or the constraint's text. */
+  /** The requirement id, the step id, the constraint's text, or the name of the parse's field. */
   subject: string;
   answers: ItemAnswer[];
   outcome: ItemOutcome;
@@ -255,6 +352,10 @@ export interface EnsembleReport {
   disputes: Dispute[];
   rulingsApplied: string[];
   rulingsIgnored: string[];
+  /** Rulings that fit but that the plan could not follow. Their disputes are still open. */
+  rulingsUnmet: string[];
+  /** Every requirement that is a judgment requirement in the end, whoever flagged it. Set by the mapping job. */
+  judgment: string[];
   budget: { limit: EnsembleBudget; calls: number; tokens: number; waitedMs: number };
 }
 
@@ -280,15 +381,18 @@ export class EnsemblePlanner implements Planner {
 
 - Everything above is exported from `lib/synforma/ensemble/index.ts`, with `positionOf` and `positionLabel`.
 - Answers of a `judgment` item are `"judgment"`; of a `mapping` item, positions; of a `mode` item, `"guide"`,
-  `"assist"` or `"act"`; of a `constraint` item, the member's own wording.
+  `"assist"` or `"act"`; of a `constraint`, `requirement`, `wording` or `reading` item, the member's own words, cut
+  to 300 characters.
+- The decision model is `answered` with reason `"some questions got no answer"` when it answered some of what it was
+  asked and left the rest open, and `failed` when it answered nothing it was asked.
 - `takeCalls()` gives one `PlannerCallRecord` per model call that was made, as `RemotePlanner` does, with
   `fallbackReason` set to the member's reason when its answer could not be used. Nothing is recorded for the rule
   readers or the decision model.
 - `onWait` is called with `{ kind: "ensemble", task, since, deadlineMs }` when a job's model calls go out, and with
   null when the job has them back or gives up on them. It is not called for a job that asks no model.
 - `kindFor(task)`: `"ensemble"` for the objective job when the result differs from the rules' own parse; for the
-  mapping job when the steps differ from the rules' own plan, or an item of that job is `disputed` or `ruled`;
-  otherwise `"heuristic"`. Before a job has run: `"ensemble"` when at least one model would be asked for it. The
+  mapping job when the steps differ from the plan of reference, when an item of that job is `disputed` or `ruled`,
+  or when `report.judgment` holds a requirement the rules did not flag; otherwise `"heuristic"`. Before a job has run: `"ensemble"` when at least one model would be asked for it. The
   other two jobs are the rules' in this stage, and `kindFor` says so.
 - `"ensemble"` joins `PlannerKind` in `lib/synforma/types.ts`. Make the smallest change elsewhere that this type
   needs to compile (a label where every kind has one). `createPlanner` does not build an ensemble yet.
@@ -297,12 +401,25 @@ export class EnsemblePlanner implements Planner {
 
 ## Properties that must hold
 
-1. **Nothing rises.** For every input and every reply: no step automates more than in the rules' own plan; the
-   commit step is the rules'; a judgment flag the rules set is still set.
-2. **Nothing is chosen in a dispute.** A requirement whose item is `disputed` is where the rules' plan has it.
-3. **Every difference has an item.** Wherever the ensemble's plan or parse differs from the rules' own, an item says
-   what is in force and who said it. Without models, decider and rulings, the parse is the rules' own, and the plan
-   differs only where a rule reader's `single` or `agreed` answer was applied.
+**The plan of reference** is the plan the rules make alone from the parse the mapping job is handed, on a graph of
+their own. Because the objective job never lets a model's hints, target behaviour or confidence into the parse, and
+keeps the rules' requirement list whenever they found one, that parse differs from the rules' own reading of the
+objective only in judgment flags that were added, in constraints, in words a person reads, and, when the rules found
+no requirement at all, in a list the models wrote. None of these can make the plan end somewhere else than the rules
+would have it with the same list.
+
+1. **Nothing rises.** For every input and every reply, and end to end over both jobs: no step automates more than the
+   step with the same screen and index in the plan of reference; the plan ends on the same route with the same commit
+   control, and the commit step fills and clicks the same things, except where a person's ruling moved a requirement;
+   no requirement is filled on a step that automates more than the one the plan of reference fills it on; a judgment
+   flag the rules set is still set. When the rules found a requirement list, the route the plan ends on and its
+   commit control are the same as with no model at all.
+2. **Nothing is chosen in a dispute.** A requirement whose item is `disputed` is where the plan of reference has it.
+3. **Every difference has an item.** Wherever the ensemble's plan differs from the plan of reference, or its parse
+   from the rules' own parse, an item says what is in force and who said it. Without models, decider and rulings, the
+   parse is the rules' own, and the plan differs only where a rule reader's `single` or `agreed` answer was applied.
+   Nothing in the report says that something is in force which the plan, the parse or `report.judgment` does not
+   hold.
 4. **A member is a guest.** A reply of any shape, size or timing, a throw, or a call that never settles ends as that
    member's failure and nothing else. The budget is never exceeded.
 5. **Independence and order.** The same input and the same replies give the same report and the same plan, whatever
@@ -319,7 +436,14 @@ closing line the unit runner looks for). A case for every rule above and every p
 - replies that throw, never settle, arrive after the deadline, do not match the schema, carry a huge text, carry
   `__proto__`, and report no tokens;
 - each budget limit reached exactly and exceeded by one;
-- rulings that fit, that no longer fit, with `answer: null`, two for one item, and one for a judgment requirement;
+- rulings that fit, that no longer fit, with `answer: null`, two for one item, one for a judgment requirement, one
+  the plan cannot follow, and one for a requirement on the commit step;
+- end to end over both jobs, with models that change object hints, entry hints, target behaviour (a destructive
+  verb among them), title and confidence: the route the plan ends on, its commit control and what the commit step
+  fills are those of the rules alone;
+- a hint that would move a requirement onto the commit step, off it, onto a step that automates more, and one that
+  would make the rules enter an option named in a judgment requirement's text;
+- a reply with a list of a million empty entries: refused in well under a second, with no schema run over it;
 - the five practice applications as discovery recorded them, under `verify/fixtures/discovered/<target id>.json`
   (written by the agent before you; `verify/fixtures/discovered.ts` loads them): for each default objective, the plan
   without models, the disputes the three rule readers have among themselves, and every difference to the rules' own
@@ -339,3 +463,13 @@ Decided already, so that the core does not paint over them: the server names the
 rate limit concerns one member, the route's own limits concern all; disputes become contested claims and a contested
 claim stops autonomy for that step; a ruling is stored with the program and passed back in `options.rulings`; the
 waiting line in Mission Control is fed by `onWait`; the activity table counts one mapping call per model.
+
+Added on 1 January:
+
+- **Where the plan ends becomes a question for a person.** A model's object hints, entry hints and target behaviour
+  are not used in this stage; they are in the `reading` items. The stage after this one turns a reading that would
+  lead the rules to another form into a dispute of its own (which form is this objective about), with the rules'
+  form standing until a person rules. That is how a model's reading of a sentence objective gets its effect: through
+  a person, never silently.
+- The program's requirements take their judgment flags from `report.judgment`.
+- A ruling in `rulingsUnmet` is shown as still open, with the reason.
