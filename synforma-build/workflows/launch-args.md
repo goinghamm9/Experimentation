@@ -4,7 +4,15 @@ A run can be resumed only on the machine that holds its journal, with `resumeFro
 different `notes` text changes every prompt, and then nothing comes from the cache. The texts are kept here as they
 were sent.
 
-## wf-swarm-core.js, run `wf_599e0681-860`, launched 1 January 01:55 UTC
+## wf-core-round.js, run `wf_ce9a710d-8c6`, launched 1 January 04:42 UTC (task `w1fbopzht`)
+
+Arguments: `cores: ["swarm", "ensemble"]` and these notes:
+
+```
+Both cores are merged into an integration branch as they are; what you push here is merged again afterwards, so keep every commit's unit specs passing. The unit runner is node scripts/ci/run-unit-specs.mjs [filter]. On this machine two other agents lost throwaway files to each other in a shared scratch directory: keep to a directory of your own.
+```
+
+## wf-swarm-core.js, run `wf_599e0681-860`, launched 1 January 01:55 UTC, finished 04:36 UTC
 
 Launched with `stopAfterAttack: true`; cut by the usage limit during the judge and resumed at 03:36 with the same
 arguments; after its first attack (03:52) the brief was amended and the run resumed at 03:58 without
