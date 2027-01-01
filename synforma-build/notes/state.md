@@ -218,6 +218,29 @@ agent-connections check by hand, launch the merge fix for the ensemble core on s
 vocabulary pass (told which ensemble checks fail there and are not its own); then the full check on staging,
 fast-forward `claude/enhanced`, and the wiring.
 
+**08:50 to 09:00, the judgment rule's third repair landed and was merged on the staging branch.**
+
+- The third repair (`55a191c` on `claude/judgment-fix`) built section U. 37 of 38 findings fixed, one partly (a
+  later field with the same name, section and key but another value still ends the run, which is the safe side).
+  Its last full browser run passed 21 of 21 spec files (754 checks). Fields asked in the default runs, first and
+  second interface version: CRM 5 and 5 (before: 2 and 2), assistant 3 and 3 (before: 0 and 0, now that the word
+  list matches "approved" and "reviewer"), billing, data and ERP 0. Two readings it took, both accepted for now: a
+  field a person left still stops an agent run (point G), and a field the application filled that no requirement
+  covers is asked about with one click to keep it (source or ask will keep it without asking).
+- Not done there, by its own report: the 80 flagged runs over the five applications were not repeated after the
+  last fixes; `docs/review/judgment-round-2.md` and `-3.md` must be removed before a pull request into main; a link
+  named like an accepted value is clicked as navigation (for the vocabulary pass).
+- **Fourth attack round**: the script was extended and resumed with `stopAfterAttack` (task `wv276wbzv`, run
+  `wf_002ccbf7-097`). Three reviewers attack section U and its repair; the run stops before any repair.
+- **Staging**: `claude/enhanced-judgment` at `f8eed50` is `claude/enhanced` plus the judgment branch. The two
+  document conflicts keep both sides; one agent-endpoint check changed its example; `docs/ENGINE.md` says how a
+  model's flags and mappings are read now. Typecheck and lint pass; every unit spec passes except four checks of the
+  ensemble's two specs. The merge fix for those runs on that branch (task `waoz85kyb`, run `wf_5f8a93a2-e91`,
+  working copy `staging`). The coordinator's full check of the merge runs in a second working copy, `stagecheck`
+  (port 3112).
+- Then: fast-forward `claude/enhanced` to the staging branch when the ensemble fix is in and the browser run has
+  passed; launch the vocabulary pass and the wiring from there.
+
 The swarm's second stage is briefed and scripted (`designs/swarm-fleet.stage2.md`, `workflows/wf-swarm-fleet.js`):
 to launch on a working copy `fleet`, branch `claude/swarm-fleet`, from `claude/enhanced` once the judgment rule is
 merged (it changes the driver, the store and the session code the fleet touches).
