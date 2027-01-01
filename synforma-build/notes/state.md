@@ -34,10 +34,16 @@ First written 31 December 2026, about 20:30 UTC, after the machine was replaced.
   requirement. The engine's write guard (the judgment rule) is what keeps an agent from entering such a value. The
   plan view should say it; to be checked when the judgment rule has landed.
 - **Agent connections has no pull request.** None was asked for. The branch is complete as stage 1.
-- **The queue behind the judgment rule**, in the order to launch on `claude/enhanced` (at most two at once): the
-  vocabulary pass (`wf-name-reader.js`), the ensemble's wiring (`wf-ensemble-wiring.js`), the fleet
-  (`wf-swarm-fleet.js`), the two-way guide (`wf-adaptive-guide.js`), self-improvement (`wf-self-improvement.js`);
-  source or ask is not briefed yet.
+- **The queue behind the judgment rule**, to launch on `claude/enhanced`, two at a time, in pairs chosen so that
+  the two touch different code: (1) the vocabulary pass (`wf-name-reader.js`) with the ensemble's wiring
+  (`wf-ensemble-wiring.js`); (2) the fleet (`wf-swarm-fleet.js`) with source or ask (`wf-source-or-ask.js`, briefed
+  in `designs/source-or-ask.stage1.md`); (3) the two-way guide (`wf-adaptive-guide.js`) with self-improvement
+  (`wf-self-improvement.js`). Source or ask comes before the guide because the guide shares its question and its
+  list of what a person keeps.
+- **Every queued script can stop after its first attack** (`stopAfterAttack: true` in the arguments, in no prompt):
+  the coordinator reads the findings and the sentences the reviewers found unclear, amends the brief, and resumes
+  without the flag. Launch every stage that way. On the night of 1 January the two running repairs had to be stopped
+  mid-work for this; `tools/dry-stop.mjs` and `tools/dry-replay.mjs` check a script before a launch and a resume.
 - **The swarm was reworked** (`designs/swarm.md`): it verifies stored plans against the applications as they are,
   by discovering again and grounding every planned action. The runner cannot rehearse a plan without effect, and
   with the judgment rule an agent cannot pass a required judgment field, so a plan is not verified by performing it.

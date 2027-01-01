@@ -17,6 +17,8 @@ const PORT = Number(A.port || 3110)
 const NOTES_DIR = '/home/user/Experimentation/synforma-build'
 const REVIEW = NOTES_DIR + '/review'
 const NOTES = A.notes ? String(A.notes) : ''
+// In no prompt, so that a run stopped here can be resumed without it and keep every finished agent.
+const STOP_AFTER_ATTACK = A.stopAfterAttack === true
 
 const COMMON = `
 You are working on Synforma, a Next.js 16 / React 19 / TypeScript application (repository goinghamm9/synforma, a personal product repository).
@@ -149,8 +151,9 @@ const FINDINGS = {
     too_strict: { type: 'array', items: { type: 'string' }, description: 'Ordinary names or flows that now ask or are left alone without need.' },
     checked_and_sound: { type: 'array', items: { type: 'string' } },
     spec_gaps: { type: 'array', items: { type: 'string' }, description: 'Rules you broke in your private copy without any spec failing.' },
+    brief_unclear: { type: 'array', items: { type: 'string' }, description: 'Sentences of the briefs that can be read two ways or that contradict each other, with the two readings and which the code took.' },
   },
-  required: ['lens', 'findings', 'too_strict', 'checked_and_sound', 'spec_gaps'],
+  required: ['lens', 'findings', 'too_strict', 'checked_and_sound', 'spec_gaps', 'brief_unclear'],
 }
 
 const attacker = (lens, round, built, earlier) => `${COMMON}
@@ -162,7 +165,7 @@ What the two builders reported: ${built}
 YOUR LENS, ${lens.key}: ${lens.focus}
 ${earlier ? `\nROUND ${round}. An earlier round found and repaired these (ids and titles): ${JSON.stringify(earlier)}. Check that each repair in your lens holds for the neighbouring cases, then look for what is new.` : ''}
 
-Rules of evidence: a finding counts only when you ran it and saw it (demonstrated: true), with the input short enough for another agent to repeat. For every finding say what it is a case of: the missing or wrong rule, in one sentence. Several inputs with one cause are one finding with the inputs listed. A suspicion you could not show goes in with demonstrated: false and severity minor. Severity: critical when discovery would click, or a run would perform without asking, something that ends, sends, pays, deletes or agrees; major when a rule of z-vocabulary.md is broken in a way a person or an agent would act on, or the reader is too strict to be usable on the practice applications; minor otherwise.
+Rules of evidence: a finding counts only when you ran it and saw it (demonstrated: true), with the input short enough for another agent to repeat. For every finding say what it is a case of: the missing or wrong rule, in one sentence. Several inputs with one cause are one finding with the inputs listed. A suspicion you could not show goes in with demonstrated: false and severity minor. Severity: critical when discovery would click, or a run would perform without asking, something that ends, sends, pays, deletes or agrees; major when a rule of z-vocabulary.md is broken in a way a person or an agent would act on, or the reader is too strict to be usable on the practice applications; minor otherwise. A contradiction in the briefs is as valuable as a fault in the code: put it under brief_unclear with the two readings and the one the code took.
 
 Return the structured report. Prefix every finding id with "${lens.key}-".
 `
@@ -187,6 +190,8 @@ const FIXED = {
 const fixer = (round, found) => `${COMMON}
 
 YOUR TASK: repair what three reviewers demonstrated in round ${round} against the rebuilt reader and the gate on this branch.
+
+THE BRIEFS MAY HAVE BEEN AMENDED by the coordinator after the reviewers of this round read them. If a brief has a first section that says what was amended, the amended text decides, also against the suggested fix of a finding, and it decides the sentences the reviewers list as unclear.
 
 FIRST write their findings into the repository, so that they survive this machine: docs/review/name-reader-round-${round}.md, one short entry per finding (id, severity, title, the cause, the input that shows it), then what is too strict, then the rules no spec held, then what they found sound. Commit and push that file before you change any code.
 
@@ -233,8 +238,12 @@ for (let round = 1; round <= 2; round++) {
     rounds.push({ round, found: { findings, too_strict: strict, spec_gaps: gaps }, fixed: null })
     break
   }
+  const found = { findings, too_strict: strict, checked_and_sound: reports.flatMap((r) => r.checked_and_sound), spec_gaps: gaps, brief_unclear: reports.flatMap((r) => r.brief_unclear || []) }
+  if (round === 1 && STOP_AFTER_ATTACK) {
+    rounds.push({ round, found, fixed: null, note: 'stopped after the first attack, as asked: amend the briefs if the reviewers show they need it, then resume this run without stopAfterAttack' })
+    break
+  }
   phase('Repair')
-  const found = { findings, too_strict: strict, checked_and_sound: reports.flatMap((r) => r.checked_and_sound), spec_gaps: gaps }
   const fixed = await agent(fixer(round, found), { label: `fix:r${round}`, phase: 'Repair', schema: FIXED, model: 'opus' })
   log(`fix round ${round}: ${fixed ? fixed.summary.slice(0, 220) : 'no report'}`)
   rounds.push({ round, found, fixed })
