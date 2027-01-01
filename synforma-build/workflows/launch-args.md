@@ -4,6 +4,20 @@ A run can be resumed only on the machine that holds its journal, with `resumeFro
 different `notes` text changes every prompt, and then nothing comes from the cache. The texts are kept here as they
 were sent.
 
+## wf-ensemble-wiring.js, launched 1 January 10:25 UTC with `stopAfterAttack`
+
+Arguments, as JSON (resume without `stopAfterAttack` after the first attack has been read and the briefs amended):
+
+```json
+{
+ "dir": "/home/user/synforma-wt/wiring",
+ "branch": "claude/ensemble-wiring",
+ "port": 3107,
+ "stopAfterAttack": true,
+ "notes": "The base is claude/enhanced at d1ba39a: the model mesh, the single-model planner's own guard and flag alignment, agent connections, the swarm runtime core, the judgment rule as of its third repair, and the ensemble core after three review rounds and its repair for the merged line (lib/synforma/ensemble: 520 checks and 281 examination cases; docs/review/ensemble-core-round-1.md to -3.md; the stage 1 brief's sections \"After the merge with the judgment rule\" and \"Amended for the merged line\" say how the core reads the judgment rule's plans). All 23 unit spec files and the full browser run of 23 spec files pass on it. Section 0 of the wiring brief has nine additions to the core now (0.1 to 0.9), not three: all nine are the first builder's. The judgment rule's fourth repair is running on another branch at this moment and is merged into the integration line after this stage; its rules are section V of /home/user/Experimentation/synforma-build/review/z-judgment-repair.md. It changes lib/synforma/engine/runner.ts, the question dialog and the approval dialog under components/ (a box on the commit screen becomes a box the person ticks in the approval), Get It Done, and how the snapshot reads the groups a field stands in. So build the dispute and the ruling interface as components of their own, and leave the question dialog, the approval dialog and the runner as they are; where this stage needs a run to stop at a step, use the trust engine's existing stop for contested claims, as the brief says. On this line an agent already enters, on a form that needs a judgment, only what the plan binds to a requirement nobody flagged, and after that repair it does so on every form: a plan of the ensemble never makes an agent enter something, and nothing in the interface may suggest that it does. The unit runner is node scripts/ci/run-unit-specs.mjs [filter]. Models are always stand-ins on this machine: verify/fixtures has one for an OpenAI-compatible endpoint, and jev-mock.js for the planner route."
+}
+```
+
 ## wf-merge-fix.js for the ensemble core on the staging branch, launched 1 January 09:05 UTC
 
 Arguments, as JSON:

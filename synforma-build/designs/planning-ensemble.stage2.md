@@ -274,7 +274,7 @@ Browser, with a mock planner server that plays two models:
 
 ## Must not change
 
-- The core's rules (stage 1), except the three additions of section 0.
+- The core's rules (stage 1), except the additions of section 0 (0.1 to 0.9).
 - What a plan is without the ensemble.
 - The judgment rule: a judgment requirement moves only by a ruling.
 - Keys stay on the server. The browser learns `{ configured, provider, model }` and nothing else about a model.
