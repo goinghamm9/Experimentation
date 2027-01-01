@@ -39,6 +39,11 @@ coordinator at 06:27 during the third round's repair, section U added to `review
 at 06:38 with the same arguments (task `wnootfn06`). The script gained `AMENDED_U`, used in the third round's repair
 only; `tools/dry-replay.mjs` shows that no other prompt changed.
 
+The third repair ended at 08:50 (`55a191c`). At 08:55 the script gained a fourth attack round that can stop before
+its repair (`ROUND4`, `AFTER_U`, `stopAfterAttack`), and the run was resumed with the same notes and
+`stopAfterAttack: true`: the thirteen finished agents come from the journal, and the fourth round's build and
+three reviewers run.
+
 ```
 The base (commit d06e8a8, the open pull request's head) passes typecheck and all unit specs (946 checks in 10 files) on this machine, and its full browser run passed in CI. The unit runner is node scripts/ci/run-unit-specs.mjs [filter]. verify/fixtures/fake-app.ts is a browser-free application that resolves controls with the real grounding, made for runner tests: use it. A live measurement showed that a language model flags more requirements as judgment than the rules do (on the CRM all five) and that its flags differ between runs, so a question must handle any number of fields, and a run with every requirement flagged must still be usable. Four of the five sandbox applications have a first-person confirmation box on the commit screen (CONSENT_RE in lib/synforma/planner/heuristic.ts matches them); only the CRM's default objective has requirements the rules flag as judgment (r1 and r2). On the updated interface the CRM and billing runs ask for approval twice (a renamed menu item, then the commit). Get It Done approves the live control and passes it as policy.approved. Screenshots go to /home/user/synforma-wt/shots/ (the directory exists).
 ```
