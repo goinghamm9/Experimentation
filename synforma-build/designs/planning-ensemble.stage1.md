@@ -53,7 +53,7 @@ attacked. For the round that attacks it:
     they are kept when the plan with all of them breaks no rule, and stay unmet otherwise.
 17. The readings the second repair listed under `brief_changes_needed` stand as it built them.
 
-Amended at 07:30, after the third round's attack and before its repair (`docs/review/ensemble-core-round-3.md` has
+Amended at 06:37, after the third round's attack and before its repair (`docs/review/ensemble-core-round-3.md` has
 the findings). Three rounds each found another way in which following one hint changed more of the plan than the
 hint said: a date beside another requirement's field, an option pushed out, a second requirement in one field, and
 now a switch turned on to reach a field. Rules 4 and 7 listed harms, and a list of harms is never complete. From

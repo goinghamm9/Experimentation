@@ -152,7 +152,10 @@ Not in this pass, and not to be reached by heuristics: the general rule that eve
 a person can see (the person, the objective's own words, the record, the work context), and that a value without one
 is put to the person. It becomes a stage of its own (`designs/source-or-ask.md`).
 
-### U. Added on 1 January at 07:10 UTC, before the third round's repair: bound, or the person's
+### U. Added on 1 January at 06:32 UTC, before the third round's repair: bound, or the person's
+
+(The repair's instructions call this "section U, added at 07:10": the coordinator misread the clock when writing
+them. The section is this one.)
 
 Point 3 of S said a flagged requirement is answered "when a field that clearly answers it holds a person's value".
 That word was the coordinator's mistake. "Clearly" became a second word machine (the parts of a requirement, person
