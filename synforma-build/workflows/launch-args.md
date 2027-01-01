@@ -6,8 +6,9 @@ were sent.
 
 ## wf-swarm-core.js, run `wf_599e0681-860`, launched 1 January 01:55 UTC
 
-Launched with `stopAfterAttack: true`. To resume after the first attack, pass the same `notes` and leave
-`stopAfterAttack` out (it is in no prompt).
+Launched with `stopAfterAttack: true`; cut by the usage limit during the judge and resumed at 03:36 with the same
+arguments; after its first attack (03:52) the brief was amended and the run resumed at 03:58 without
+`stopAfterAttack` (task `wnesjnyc8`). From here on every resume passes the `notes` alone.
 
 ```
 The base of every working copy is the model-mesh branch at commit 6d1ce90: typecheck and all unit specs pass there on this machine. The unit runner is node scripts/ci/run-unit-specs.mjs [filter]; a new spec file under verify/ named *.spec.ts is picked up by it (read the script to be sure). In the competition for the planning ensemble's core, run the same way on this repository a few hours ago, all three candidates passed the hidden examination, and what separated them were hostile inputs, calls that never settle, and properties checked end to end over generated inputs: expect the same here. That competition's reviewers then found that the brief contradicted itself in places; if you find that a rule of this brief cannot hold together with another, say so under brief_problems with the two sentences, and build the reading that the section 'What it is not' and the eight properties support.
