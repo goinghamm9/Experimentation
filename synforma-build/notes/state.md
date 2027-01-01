@@ -189,8 +189,15 @@ repairs that answered a miss with more of the same.
 - Both were stopped with TaskStop about twenty minutes into their repairs, their prompts for that one call changed,
   and resumed with the same arguments: judgment task `wnootfn06`, core round task `w8mwzz6yq`. The agents' commits
   and uncommitted changes stayed in the working copies.
-- Still to do by the coordinator: the single-model planner (`lib/synforma/planner/remote.ts`) has the same two
-  weaknesses (judgment flags by id or position; a mapping onto a field behind a switch). Check and repair there.
+- The single-model planner (`lib/synforma/planner/remote.ts`, the coordinator's own code) had the first weakness
+  and half of the second, and is repaired (`claude/planner-model-reading` at `072f969`, merged into
+  `claude/enhanced`): a model's judgment flags were read by id, then by position, and all of them were dropped when
+  its list had a line more or less than the rules'. They are now read by text alone, and a flag on a line that
+  matches none flags every requirement the model's list matched no line to. The guard already refused a switch
+  turned on (it compares every value); it now compares every other action too, so a mapping cannot press a button
+  to reach a field. 11 new checks, 5 of which fail on the code before; the generator shows only the decided
+  exemption. To carry into the ensemble with its wiring (brief, point 0.6): a flag is never lost while it could
+  belong to a requirement.
 
 The swarm's second stage is briefed and scripted (`designs/swarm-fleet.stage2.md`, `workflows/wf-swarm-fleet.js`):
 to launch on a working copy `fleet`, branch `claude/swarm-fleet`, from `claude/enhanced` once the judgment rule is

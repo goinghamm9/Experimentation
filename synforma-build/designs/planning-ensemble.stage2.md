@@ -103,6 +103,19 @@ of one rule drift; this repository has paid for that once already with the reade
   that the single-model planner lets a hint move a requirement from one field of the commit step to another.
 - Where the rules have no plan, the single-model planner keeps letting the model's mappings make one; the ensemble
   keeps its empty plan and offers the form to the person (0.3).
+- (1 January, after the core's third round.) The shared guard is the core's "What may change": one list of
+  everything a plan does and a closed list of how the plan after may differ from the plan before. The single-model
+  planner's own comparison grew towards it on the same morning (it compares every value and every other action, and
+  lets through only an opening that holds no value); where the two still differ, the core's list decides.
+
+**0.6 A flag is never lost while it could belong to a requirement.** The core aligns a model's list with the rules'
+by text alone. A model's requirement that aligned with none is reported, but a judgment flag on it changes nothing,
+so a model that rewords one line beyond recognition loses the flag it put there. The single-model planner's rule is
+the safer one and becomes the core's: when a member's list has a flagged requirement that aligned with none, every
+requirement of the rules' list that this member's list aligned no line to is a judgment requirement. Its item
+`judgment:<id>` names the member with the note `"one of <n> lines this member called a judgment matched no
+requirement; it may be this one"`, and the outcome is counted as that member flagging it. No id and no position is
+read for this. Asking a person once too often is the cheap mistake.
 
 ## 1. Server
 
