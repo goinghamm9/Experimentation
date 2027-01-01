@@ -169,6 +169,29 @@ found 11 things, none above minor, and every earlier repair but one small one he
 examination cases, merged into `claude/enhanced` at `84efe65`). The ensemble's part was running at 05:25. The
 judgment rule's second repair had built cause S by 03:45 and was on its fourth full browser run at 05:20.
 
+**06:20 to 06:40, both repairs stopped and redirected.** The third rounds of the judgment rule (38 findings, 4
+critical) and of the ensemble core (19 findings, 3 distinct critical, 9 earlier repairs that did not hold for a
+neighbouring case) showed the same thing for the third time in each: a rule written as a list of known harms, and
+repairs that answered a miss with more of the same.
+
+- Judgment rule: section S said a requirement is answered "when a field that clearly answers it holds a person's
+  value". The second and third repairs built a second word machine from "clearly" (`clearParts`, person words,
+  neutral words), and the reviewers went around it: once one field was clear, the rules filled the field that was
+  meant. Section U (06:32) takes the test out: on a form that needs a judgment an agent enters only what the plan
+  binds to a requirement nobody flagged; every other field is the person's. Cost, stated: the CRM's default run asks
+  for three more fields (Opportunity name, Amount, Expected close date). `review/probes/default-plans-and-sources.ts`
+  prints, per default objective, what the rules enter and where each value comes from.
+- Ensemble core: rules 4 and 7 listed what a hint must not do. The brief now lists what following a ruling or a
+  hint may change and refuses everything else (one list of everything a plan does; the field itself, not the
+  position; a switch turned on is an entry), reads a model's list by text alone (ids and positions say nothing: the
+  model numbers its own list), keeps a hint off a field that asks for a judgment (rule 8), and lets rulings free
+  each other in closed groups.
+- Both were stopped with TaskStop about twenty minutes into their repairs, their prompts for that one call changed,
+  and resumed with the same arguments: judgment task `wnootfn06`, core round task `w8mwzz6yq`. The agents' commits
+  and uncommitted changes stayed in the working copies.
+- Still to do by the coordinator: the single-model planner (`lib/synforma/planner/remote.ts`) has the same two
+  weaknesses (judgment flags by id or position; a mapping onto a field behind a switch). Check and repair there.
+
 The swarm's second stage is briefed and scripted (`designs/swarm-fleet.stage2.md`, `workflows/wf-swarm-fleet.js`):
 to launch on a working copy `fleet`, branch `claude/swarm-fleet`, from `claude/enhanced` once the judgment rule is
 merged (it changes the driver, the store and the session code the fleet touches).

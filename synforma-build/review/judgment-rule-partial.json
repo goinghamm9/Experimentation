@@ -1696,5 +1696,835 @@
     "Not checked by me: the 390 px layout, a live language model, and the browser specs against broken copies."
    ]
   }
+ },
+ {
+  "label": "repair:round-2",
+  "result": {
+   "summary": "All findings of review round 2 and both reopened round-1 items have a fix at their cause and a check. I continued from the earlier agent's commits, which already held most of the fixes, and then implemented section S of z-judgment-repair.md (added while this work was running), which decides INV2-1 and INV2-2.\n\nWhat section S added:\n- A field is a judgment field by its own words: name, group or help text.\n- While no field clearly answers a flagged requirement, no rule-made or suggested value goes into the form. Those fields go into the question (marked \"not sure which field\"), or are left.\n- Plan-bound choices and toggle buttons are covered by this too. A planned tab that brings up no field is taken back and asked about.\n- Tabs and sections opened only to look are put back.\n- The approval names what a rule chose, instead of saying that no field was found.\n\nWhile writing checks I found and fixed one more hole. A field counted as bound to a requirement because a field of the same name in another section was, so it got the value \"Synforma\".\n\nI read section S in one place more loosely than its wording. Point 3 calls a requirement open until its clear field holds a person's answer. I treat it as settled once the clear field is known, on the screen or in the plan. Read literally, the CRM's default run would also be asked about \"Expected close date\", which contradicts the document's own statement that default runs cost nothing. It would also leave Get It Done filling almost nothing. Consequence: an \"Approved by\" beside a clear \"Decision-maker\" still gets the rules' first option, marked with its source at approval. docs/ENGINE.md says so.\n\nQuestions per default objective, before and after section S, on both interface versions: CRM one question with two fields; the other four applications none. targets.spec.js now checks this.",
+   "commit": "fa920fee152778da4825f72ab4e82fde5a4d56ff",
+   "pushed": true,
+   "per_finding": [
+    {
+     "id": "commit-3",
+     "status": "fixed",
+     "what_changed": "Cause W. A group name can no longer lower a field's score, and the live field decides even when the plan has no action for it.",
+     "test": "judgment-rules.spec: 'a box the plan does not know is asked about in spite of its group's name [commit-3, R2-C2]'"
+    },
+    {
+     "id": "question-3",
+     "status": "fixed",
+     "what_changed": "Cause W. A met field stays the same field when only its surroundings change: '(required)', a count in its section, or the address after an autosave. Reviewer script a1.ts T8 now asks once in all three variants and completes when answered.",
+     "test": "judgment-rules.spec: 'a field is the same field when …: asked once, and the run completes [question-3, R2-Q1]'; 'a field that was left is not asked about again, and is listed once [question-3]'"
+    },
+    {
+     "id": "invention-INV2-1",
+     "status": "fixed",
+     "what_changed": "Cause S. While no field clearly answers a flagged requirement, nothing the rules made up or Synforma suggested is entered, in the fill loop and in the repair, in every scope. No kind of field is excepted. Text the plan binds to another unflagged requirement, and statements, are the two exceptions. The earlier word-based exception (couldAnswer) is removed.",
+     "test": "judgment-rules.spec: '\"Signatory\" / \"Approved by\" / …, which no rule connects with the requirement, is asked about instead of filled [INV2-1]', '[INV2-1, case G]', 'repair in … [INV2-1, case F]', the [S3] checks and 'a field is not bound because one of its name in another section is'; demo-judgment section C"
+    },
+    {
+     "id": "invention-INV2-2",
+     "status": "fixed",
+     "what_changed": "Cause S. The judgment flag no longer depends on the requirement's kind. A flagged 'outcome' is never dropped and is asked about or stated.",
+     "test": "judgment-rules.spec: three [INV2-2] checks, including '80% adoption verified by the sponsor'"
+    },
+    {
+     "id": "invention-INV2-3",
+     "status": "fixed",
+     "what_changed": "Causes W and S. Tabs and toggle buttons that hold a value are read as one field with choices and are never opened to look for something. Buttons and menu items named like an accepted value are not clicked. Looking is undone. An approval is no longer requested for a click the guard refuses.",
+     "test": "judgment-rules.spec: [INV2-3], [S3] toggle and tab checks, [S4] checks; judgment-forms.spec.js (tabs and buttons in a real document)"
+    },
+    {
+     "id": "invention-INV2-4",
+     "status": "fixed",
+     "what_changed": "Cause W. Beside the clear field, another field counts only when it is about the requirement's subject. An answer the review screen does not repeat is read behind the tabs or one step back, so it no longer ends the run.",
+     "test": "judgment-rules.spec: table of the fields of the five applications with each requirement flagged [INV2-4]; 'an answer the review screen does not repeat is read one step back …'; judgment-forms.spec 'a silent review'"
+    },
+    {
+     "id": "invention-INV2-5",
+     "status": "fixed",
+     "what_changed": "Cause W. The weak fallback binding of a demonstration leaves flagged requirements out.",
+     "test": "judgment-rules.spec: 'demonstration: \"Opportunity name\" is not bound to the decision-maker [INV2-5]'"
+    },
+    {
+     "id": "invention-INV2-6",
+     "status": "fixed",
+     "what_changed": "Cause P. An entry by name counts only when one field on the screen, met earlier or planned, has that name. Otherwise all of them are asked about.",
+     "test": "judgment.spec and judgment-rules.spec: [INV2-6, records-R2-5]; 'an entry under a name that a second field has, on the screen or in the plan, answers none of them'"
+    },
+    {
+     "id": "invention-INV2-7",
+     "status": "fixed",
+     "what_changed": "Cause P. An entry whose words answer a judgment, or that names another field of the form, is not used for a routine field.",
+     "test": "judgment-rules.spec: 'an entry that answers a judgment goes into no routine field, whatever the judgment field is called now [INV2-7]'"
+    },
+    {
+     "id": "commit-R2-C1",
+     "status": "fixed",
+     "what_changed": "Cause G. A radio group is disabled only when every choice is. A judgment field nobody can change but that holds something is noted and stops the run.",
+     "test": "judgment-rules.spec: [R2-C1]; judgment-forms.spec: 'a radio group is not disabled because its first choice is …', 'its default is asked about and not submitted'"
+    },
+    {
+     "id": "commit-R2-C2",
+     "status": "fixed",
+     "what_changed": "Cause W. The name is scored alone and with its help text, and the higher score counts.",
+     "test": "judgment-rules.spec: 'help text or a group name takes nothing away … [commit-3, R2-C2]' (18 cases)"
+    },
+    {
+     "id": "commit-R2-C3",
+     "status": "fixed",
+     "what_changed": "Cause G. Every tab or section the run opens is looked at for judgment fields, and the gate repeats until nothing new turns up.",
+     "test": "judgment-rules.spec: two [R2-C3] checks; judgment-forms.spec: a default behind a tab"
+    },
+    {
+     "id": "commit-R2-C4",
+     "status": "fixed",
+     "what_changed": "Cause G. In a whole agent run a consequential click passes only for the control the gate has just let through, also with approvals turned off.",
+     "test": "judgment-rules.spec: 'a routine button that turns into the commit during the click is not clicked … [R2-C4]' (commits ask and auto)"
+    },
+    {
+     "id": "commit-R2-C5",
+     "status": "fixed",
+     "what_changed": "Cause G. The full check (new judgment fields, every answer, every value the approval showed) runs again in the driver's last look before the click.",
+     "test": "judgment-rules.spec: three [R2-C5] checks"
+    },
+    {
+     "id": "commit-R2-C6",
+     "status": "fixed",
+     "what_changed": "Cause G. Values are compared with their signs kept. A group line says that a box is not ticked only when it names known boxes or an explicit none.",
+     "test": "judgment-rules.spec: [R2-C6] comparison cases and the group case"
+    },
+    {
+     "id": "commit-R2-C7",
+     "status": "fixed",
+     "what_changed": "Cause G. Screens the run only passes through are looked at before each click. Search and list fields are not asked about but are named in the statement.",
+     "test": "judgment-rules.spec: three [R2-C7] checks"
+    },
+    {
+     "id": "commit-R2-C8",
+     "status": "fixed",
+     "what_changed": "Cause T. After an accepted commit the next form is another record and is asked about again. A new message that does not say it was done is not taken as acceptance.",
+     "test": "judgment-rules.spec: [R2-C8, records-R2-7] and [R2-C8] checks, and a draft shown with another decision"
+    },
+    {
+     "id": "commit-R2-Q1",
+     "status": "fixed",
+     "what_changed": "Same fix as question-3.",
+     "test": "judgment-rules.spec: [question-3, R2-Q1]"
+    },
+    {
+     "id": "commit-R2-Q2",
+     "status": "fixed",
+     "what_changed": "An answer entered because the application refused the click counts as a repair, so the click goes through the gate once more.",
+     "test": "judgment-rules.spec: 'a judgment field that … brings up is asked about, and the click is made once more [R2-Q2]' (both branches)"
+    },
+    {
+     "id": "commit-R2-Q3",
+     "status": "fixed",
+     "what_changed": "An option is a placeholder only when it is the first one and is an instruction as a whole phrase, or only a line.",
+     "test": "judgment-rules.spec: [R2-Q3] checks"
+    },
+    {
+     "id": "commit-R2-Q4",
+     "status": "fixed",
+     "what_changed": "A field with two choices of the same text is left to the person, with that reason.",
+     "test": "judgment-rules.spec: [R2-Q4]; judgment-forms.spec: two choices of one name"
+    },
+    {
+     "id": "commit-R2-G1",
+     "status": "fixed",
+     "what_changed": "Statements look at the fields left to the person and at the live fields first.",
+     "test": "judgment-rules.spec: 'the commit step of Get It Done does not say that no field was found for what it left [R2-G1]'"
+    },
+    {
+     "id": "records-R2-1",
+     "status": "fixed",
+     "what_changed": "Cause E. One filter per program, applied by the store to events, signals, audit entries and approvals, whoever writes them. The guide adds what the judgment fields hold before it records a complaint of the application.",
+     "test": "judgment-rules.spec: three [records-R2-1] checks, one with the guide's own observer, approvals and audit"
+    },
+    {
+     "id": "records-R2-2",
+     "status": "fixed",
+     "what_changed": "Causes E and G. The listed fields are read again when the request is built. A person's answer that no longer holds stops the run in every scope; a routine value is shown as it is now, marked 'Changed by the application'.",
+     "test": "judgment-rules.spec: [records-R2-2] checks"
+    },
+    {
+     "id": "records-R2-3",
+     "status": "fixed",
+     "what_changed": "Cause P. New source 'Suggested by Synforma in the work context'. 'From your work context' is said only for a recorded person's entry.",
+     "test": "judgment-rules.spec: [records-R2-3]; demo-judgment approval rows"
+    },
+    {
+     "id": "records-R2-4",
+     "status": "fixed",
+     "what_changed": "Cause E. Property names, codes, sources and fixed reasons are never filtered. Values are matched as whole words.",
+     "test": "judgment-rules.spec: [records-R2-4] checks"
+    },
+    {
+     "id": "records-R2-5",
+     "status": "fixed",
+     "what_changed": "Same fix as INV2-6. The old check that held the first-field-wins behaviour was changed on purpose.",
+     "test": "judgment.spec and judgment-rules.spec: [INV2-6, records-R2-5]"
+    },
+    {
+     "id": "records-R2-6",
+     "status": "fixed",
+     "what_changed": "A second fill of the same field with the same value keeps the first source.",
+     "test": "judgment-rules.spec: 'a made-up value that is filled twice does not become one the form held [records-R2-6]'"
+    },
+    {
+     "id": "records-R2-7",
+     "status": "fixed",
+     "what_changed": "Same fix as R2-C8. The sentence is now 'it no longer holds your answer', which is always true.",
+     "test": "judgment-rules.spec: [R2-C8, records-R2-7]"
+    },
+    {
+     "id": "records-R2-8",
+     "status": "fixed",
+     "what_changed": "The filter recognises values cut at the slug length, grouped digits with decimals, and values that lose their accents.",
+     "test": "judgment-rules.spec: filter table [records-R2-4, R2-8]"
+    },
+    {
+     "id": "records-R2-9",
+     "status": "fixed",
+     "what_changed": "One expected source per branch of resolveValue, repair and boxes, plus filter, export and guide checks.",
+     "test": "judgment-rules.spec: 'source of …' table and the filter checks; confirmed by breaking each rule in a copy"
+    }
+   ],
+   "gaps_closed": [
+    "I broke the rules one at a time in private copies and ran the unit specs: about 225 places from the earlier agent's list plus 33 for the new section S. Every applicable break is caught except one: removing the first look of the gate, which changes nothing because the same look runs right before the click.",
+    "The earlier claim that every rule was held had gaps. Several breaks had only been 'caught' by unrelated budget checks in guard.spec that fail under load. Real checks now exist for these, with fields whose names contain no judgment word.",
+    "Closed from the reviewers' list: the guard conditions, option rule, plannedFor (route, step, key, name, section), identity of a met field, per-step cache, disabled and search fields, policy.leave, work-context keys, threshold (the real fields of the five applications), renewed statements, and the 'over', 'submitted' and 'just answered' rules.",
+    "The driver's last look before an entry and disabled options are checked in a real document (judgment-forms.spec.js).",
+    "A planned field that stands for two requirements keeps the one no other field answers (T16). 'Press Enter' is held to the gate (T13). A saved draft shown with another decision stops the run (T12c). Flagged outcomes are stated (T10).",
+    "Text of the product: 'Synforma submitted nothing'; the 'run again' advice is hidden once something was performed; switching the application starts its own work context.",
+    "The documents now say who applies the filter, what happens when one entry's name fits several fields, and what the snapshot cannot see."
+   ],
+   "specs_changed_by_design": [
+    "judgment.spec 'resolveValue: the senior title …' and '… disabled option …': use a field called 'Account lead', because 'Decision-maker' is now a judgment field by its own words.",
+    "judgment.spec 'context: nor into a routine field of a similar name' and judgment-rules.spec 'nor is one under the live name of a judgment field': 'Contact email' is now asked about or left instead of filled, because the requirement has no clear field.",
+    "judgment-rules.spec: the check that a number, date, address or box is not asked about for a person is replaced by its opposite (section S: no kind of field is excepted). A choice bound to an unflagged requirement is now in doubt as well.",
+    "judgment.spec: an entry under a name two fields share answers neither; 'Nothing was submitted' became 'Synforma submitted nothing'; 'changed by the application after you decided it' became 'it no longer holds your answer'; Amount from Synforma's own context is 'suggested', not 'context'.",
+    "demo-judgment section C: with a requirement no field asks for, the run now asks about Amount, Expected close date, Decision timeline and None identified; the person of the spec answers them.",
+    "demo-judgment and employee-guide: expect the new end sentence and the source 'Suggested by Synforma in the work context'.",
+    "targets.spec: also counts the questions per application."
+   ],
+   "checks_run": [
+    {
+     "command": "npm run typecheck",
+     "result": "passed"
+    },
+    {
+     "command": "npm run lint",
+     "result": "passed"
+    },
+    {
+     "command": "npm run test:unit (node scripts/ci/run-unit-specs.mjs)",
+     "result": "all 12 files passed: judgment-rules 318 checks, judgment 224, trust 470, the others unchanged"
+    },
+    {
+     "command": "npm run build",
+     "result": "passed"
+    },
+    {
+     "command": "CHROMIUM_PATH=/opt/pw-browsers/chromium PORT=3102 node scripts/ci/run-e2e.mjs",
+     "result": "21 of 21 spec files passed, 714 checks, 27 min. Only docs/OPERATIONS.md and docs/ENGINE.md changed afterwards. Two earlier full runs failed only in demo-judgment section C, because the person of that spec left a field unanswered that is now asked about; I corrected the spec."
+    },
+    {
+     "command": "The reviewers' scripts invention/a2, a3, a4 (output read up to part of a3) and commit/r1 (output not reached), and commit/a1, a2, a3, run against this branch (before the last spec and document edits)",
+     "result": "none of the demonstrated cases I read submits or enters an invented judgment value any more"
+    },
+    {
+     "command": "targets.spec on a build of c04757c (before section S)",
+     "result": "same question counts as now: CRM one question with two fields, the others none, on both versions"
+    }
+   ],
+   "not_done": [
+    "The next round must decide the reading of section S point 3. A requirement counts as settled once its clear field is known, not only once it is answered. So routine fields, and choices bound to other requirements, are still filled when the person leaves the clear field to themselves; an 'Approved by' beside it gets the rules' first option, marked with its source.",
+    "Without a clear field Synforma also asks about values it suggested itself, such as Amount on the CRM. Section S asks this only for values a rule made up.",
+    "Single-step runs with approvals turned off still submit with a judgment field left (the reviewers' case A1). The stop applies to whole agent runs, as the repair document says.",
+    "Judgment words are still English, and the list has gaps: 'approved' and 'confirmed' do not match. That list belongs to the separate vocabulary work.",
+    "Not checked: a live language model, and the browser specs against broken copies. I did not run the reviewers' records scripts again; the unit specs cover their cases.",
+    "The budget checks in guard.spec can fail when several copies run at once. I did not touch them.",
+    "docs/review/judgment-round-2.md must be removed before the pull request is merged, as its first line says."
+   ]
+  }
+ },
+ {
+  "label": "prepare:build-r3",
+  "result": {
+   "clean": true,
+   "build_exit": 0,
+   "note": "Working tree clean before and after the build. HEAD fa920fee152778da4825f72ab4e82fde5a4d56ff equals origin refs/heads/claude/judgment-fix (checked with git ls-remote). git status prints \"ahead 26\" only because the branch's configured upstream is origin/claude/planner-routes-trust-fixes; nothing is unpushed. npm run build exited 0; the production build is in /home/user/synforma-wt/judgment/.next, BUILD_ID kaF8PcG4QNqk5ypFXam0n. Last lines of output: the route table ending \"/science, /settings, /thesis\" (all static), then the legend \"(Static) prerendered as static content / (SSG) prerendered as static HTML (uses generateStaticParams) / (Dynamic) server-rendered on demand\". No file edited, nothing committed."
+  }
+ },
+ {
+  "label": "attack:commit:r3",
+  "result": {
+   "round1_rechecked": [
+    {
+     "id": "commit-1",
+     "closed": true,
+     "how_checked": "r1.ts: form with defaults Decision-maker=Helen and Funding stage=Approved, person answers nothing, and the same with no hook: abandoned, both fields named, no approval request, no click."
+    },
+    {
+     "id": "commit-2",
+     "closed": true,
+     "how_checked": "r1.ts: Funding stage default 'Requested', only the decision-maker answered: 'Left for you: Funding stage', no approval."
+    },
+    {
+     "id": "commit-3",
+     "closed": true,
+     "how_checked": "r1.ts: boxes Approved and Allocated (ticked) in one group, only Allocated answered: the run stops and names Approved."
+    },
+    {
+     "id": "commit-4",
+     "closed": true,
+     "how_checked": "r1.ts: a dependent field clears the decision-maker after the answer; second case, it is changed while the approval is open. Both end with 'it no longer holds your answer', nothing clicked. NEW routes around the same rule: R3-C3 (real switch input, multi-select) and R3-C4 (the review screen says something else)."
+    },
+    {
+     "id": "commit-5",
+     "closed": true,
+     "how_checked": "r1.ts: the plan fills Funding stage again with {{field:key}} and Decision-maker with the literal Helen after the person answered Tom/Allocated. Saved record holds Tom/Allocated."
+    },
+    {
+     "id": "commit-6",
+     "closed": true,
+     "how_checked": "r1.ts: reveal action 'check' on the switch 'Budget status confirmed': asked about, left off, run stops."
+    },
+    {
+     "id": "commit-7",
+     "closed": true,
+     "how_checked": "r1.ts and a1.ts: planned judgment field not on any screen, commit in step 2 or a later step on the same route: 'not found on the form' / 'not yet reached', no approval."
+    },
+    {
+     "id": "commit-8",
+     "closed": true,
+     "how_checked": "r1.ts: dl of the source record shows 'Funding stage: Approved', no live field: 'not found on the form', no approval."
+    },
+    {
+     "id": "question-1",
+     "closed": true,
+     "how_checked": "r1.ts: context holds values for both fields with no personKeys: both asked about, nothing entered. The repository's own demo-judgment.spec.js (run against my server, ALL PASS, 80 checks) has the three-days-later date case."
+    },
+    {
+     "id": "question-2",
+     "closed": true,
+     "how_checked": "r1.ts: Helen in disabledOptions: not offered; given as the answer anyway she is refused and the run stops. NEW example of the cause: a field inside a disabled fieldset or a read-only field is offered and written (R3-C6)."
+    },
+    {
+     "id": "question-3",
+     "closed": true,
+     "how_checked": "a1.ts: same field planned twice around a mid-step click, person leaves it: one question only."
+    },
+    {
+     "id": "question-4",
+     "closed": true,
+     "how_checked": "r1.ts: 'Economic buyer' beside 'Decision-maker': both in one question; unanswered, it stops the run. Holds only while the second field is on a screen the run looks at: see R3-C1 and R3-C2."
+    }
+   ],
+   "findings": [
+    {
+     "id": "R3-C1",
+     "title": "A tab or screen the run leaves by an expand, by opening a tab to look, or by a fill is never looked at: a judgment field on it is submitted with the application's default, unasked and unnamed",
+     "severity": "critical",
+     "demonstrated": true,
+     "where": "lib/synforma/engine/runner.ts main loop: askJudgment/lookAround runs only for action.kind click, navigate, press (line ~1466), not before 'expand', not before lookUp()/open() switches the current tab, not before a fill that moves the screen on",
+     "evidence": "(a) With the planner's OWN plan (plan.ts): tab Main = [Amount (required), 'Budget approver' select, default Helen, not required], tab Delivery = [Decision-maker, required, revealed by Delivery]. HeuristicPlanner.inferWorkflow gives: navigate | type Amount {{req:r1}} | expand Delivery | select Decision-maker {{req:r2}} | click Create opportunity. run(..., {ask: answers({'Decision-maker': TOM})}) -> outcome completed, asked [[\"Decision-maker\"]], approval rows Amount=Confirmed [rule], Decision-maker=Tom [person]; saved {\"Budget approver\":\"Helen Marsh — VP Operations\",\"Decision-maker\":\"Tom ...\"}. 'Budget approver' answers the flagged requirement too (elsewhere the same field is asked about with requirementIds [r1]). It appears neither in the question nor in the approval.\n(b) Same in a real document with the real driver (forms.js, view 'tab left', fills [Amount, EXPAND Delivery, Decision-maker]): outcome completed, asked [[Decision-maker]], sent {\"amt\":\"100\",\"ba\":\"Helen Marsh — VP Operations\",\"dm\":\"Tom ...\"}.\n(c) a2.ts E4: 'Funding stage'=Approved default on Main, 'Budget status' on Delivery, default requirements r1+r2: completed, Funding stage=Approved saved unasked.\n(d) Updated interface, no expand in the plan (a3.ts E5): routine field 'Delivery note' has moved behind tab Delivery; lookUp opens it, fills it and stays there. completed, asked [], saved Budget approver=Helen.\n(e) a2.ts F1: selecting radio 'Customer type' moves the wizard on; 'Budget approver' on the screen left behind: completed, saved with Helen, unasked.\nWhen an answered field happens to be on the hidden tab the run opens it to read back and then notices the other fields (a1.ts E1), so the outcome depends on luck.",
+     "suggested_fix": "Note the fields of a screen whenever it is first seen, not only before a click: call lookAround right after every action that changes the page (r.page in perform) and before any expand/tab switch, including those of lookUp, reach and planned expands. Ask (or keep as open) before the screen is left. Add the five cases above to judgment-rules.spec.ts."
+    },
+    {
+     "id": "R3-C2",
+     "title": "On a wizard screen that holds a table, or whose forward button is not called Next/Continue/Proceed, a judgment field outside a <form> is not asked about; it is submitted with its default and the approval does not mention it",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/engine/runner.ts lookAround: isForm = step.commit || fills in the step || (!page.tables.length && a WIZARD_NAV_RE button); otherwise only passedBy.set(name). passedBy is read only by maybeAbout(), for a requirement nothing else answers",
+     "evidence": "a2.ts P1: screen 1 = [Budget approver select default Helen, Next] + tables:[{Lines}], screen 2 = [Decision-maker, Create opportunity]; plan s1 [click Next], s2 [fill DM {{req:r1}}, commit]. -> completed, asked [[Decision-maker]], saved Budget approver=Helen, approval shows only Decision-maker. P2: the same without a table and with the button 'Review order': the same result. Real document, no <form> element (forms-noform.html, view 'table screen'): outcome completed, asked [[Decision-maker]], sent {\"ba\":\"Helen Marsh — VP Operations\",\"dm\":\"Tom ...\"}; with a <form> around it, it is asked about. P3: when the field on the table screen is the only 'Decision-maker', the run asks nobody and requests approval with 'Synforma cannot tell which field it is about; \"Decision-maker\" may be'; the record is saved with Helen.",
+     "suggested_fix": "Turn the default round: a field that asks for a judgment counts as part of the form unless there is positive evidence that it belongs to a list (isSearch, a filter region, or a field inside the table toolbar). At the least, a screen of a planned step on the commit's route is a form. At the gate every passedBy entry must be named, also when another field answers its requirement or it has no requirement."
+    },
+    {
+     "id": "R3-C3",
+     "title": "The gate reads a real switch and a multiple select wrongly: the approval says 'Budget approved = no, decided by you' while the form holds and submits yes",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/interaction/snapshot.ts buildModel: <input type=checkbox role=switch> is a form control but falls into the last else (model.value = input.value = 'on'; checked stays undefined); <select multiple> is read as selectedOptions[0]. lib/synforma/engine/judgment.ts holds(): Boolean(undefined) === false",
+     "evidence": "forms2.js, real driver, view `<label><input type=\"checkbox\" role=\"switch\" checked onchange=\"setTimeout(()=>{this.checked=true},20)\"> Budget approved</label>` (the application turns it back on), answers {Decision-maker: TOM, 'Budget approved':'false'}: outcome completed, approvals [\"Decision-maker=Tom (person)\",\"Budget approved=false (person)\"], sent {\"sw\":true}. With such a switch answered 'true' the run can never finish: 'the field did not take the value given' although it is on. The question's `current` is always \"on\", on or off. Multiple select 'Budget approvers', answer Tom, the application adds Helen: approval 'Budget approvers=Tom (person)', sent {\"ap\":[\"Tom ...\",\"Helen ...\"]}. The sandboxes use <button role=switch>, which is read correctly, so no existing spec notices.",
+     "suggested_fix": "Read checked for role switch on an input, as for checkbox. For a multiple select hold all selected options (or mark the field as one Synforma cannot read, so that it is left). holds() must return false for a box whose checked is undefined. Add both to verify/fixtures/judgment-forms.html."
+    },
+    {
+     "id": "R3-C4",
+     "title": "A review screen that shows another value than the person's answer is overruled by the field one step back, and the run submits",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/engine/runner.ts stands() and brokenAnswers(): a contradiction counts only through showsAnotherChoice(), which knows only the options of a list; anything else is 'unread' and is then confirmed by readBack",
+     "evidence": "a2.ts, screen 1 [field, Next], review [Back, Create opportunity] with a definition under the field's own name. V1: text field Decision-maker answered 'Tom Reyes', review shows 'Helen Marsh' -> clicked Next, Back, Next, Create opportunity; completed. V2: Approved budget answered 50000, review shows '€10,000' -> completed, approval says Approved budget=50000 [person]. V3: select answered Tom, review shows 'Not assigned' (not one of the options) -> completed. V4: box 'Budget approved' answered true, review shows 'No' -> completed. In each the last thing the application says before the commit contradicts the answer. ENGINE.md says a review screen counts only when it repeats the value 'without contradiction'.",
+     "suggested_fix": "Three outcomes instead of two: repeated, silent (nothing under that name), contradicted (something under the field's name, not there before the answer, that is not the answer). Only silent may be looked up elsewhere; contradicted stops with CHANGED. A merely different writing of the same value then costs a stop, which is the cheap mistake."
+    },
+    {
+     "id": "R3-C5",
+     "title": "Two different fields are taken for one: the answer for 'Budget approver (1 of 2)' stands for '(2 of 2)', and for a field of the same name on the next screen; the second is never asked about",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/engine/runner.ts metField / plainName: '(n of m)', '%' and '(required)' are stripped, the section may be missing on one side, and 'the only one on this screen' is taken as proof. Exact key+name+section on the same route is the same field on any screen",
+     "evidence": "a2.ts N1: screen 1 people('Budget approver (1 of 2)') answered Tom; screen 2 people('Budget approver (2 of 2)', default Tom) -> completed, asked [[\"Budget approver (1 of 2)\"]], approval has one row, saved record has both fields. N5: box 'Budget reviewed (1 of 2)' answered false; the unticked 'Budget reviewed (2 of 2)' is submitted as answered. N2 (a1.ts): 'Budget approver' without a region, then 'Budget approver' in region Delivery on the next screen, default equal: one question, submitted. N4 and N3: when the second field is empty or holds another value the run ends with 'Budget approver (2 of 2) (it no longer holds your answer)', which is false: nobody was ever asked about it, so the run can never finish.",
+     "suggested_fix": "Do not strip '(n of m)' from a field's name (from a section, where it counts what is complete, it is fine). Treat a field on another screen of the wizard (another heading, or seen after a forward click with the first one gone) as a new field unless its key, name and section are exactly the same and the screen is the one it was met on. In doubt ask again. A field that was never in a question must not be reported as 'no longer holds your answer'."
+    },
+    {
+     "id": "R3-C6",
+     "title": "Fields the form does not let anyone change are offered in the question and then written: a select in a disabled fieldset, a read-only input",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/interaction/snapshot.ts buildModel (only el.disabled and aria-disabled of the element itself; not :disabled through a fieldset, not readOnly / aria-readonly); driver.ts select/type write through the native setter",
+     "evidence": "forms.js, real driver. View `<fieldset disabled>` with select 'Funding stage' = Requested: snapshot disabled:false, question offers all four options, answer Approved -> written, approval 'Funding stage=Approved (person)', sent {\"fs\":\"Approved\"}. View `<input readonly value=\"10000\">` labelled 'Approved budget', answer 50000 -> sent {\"ro\":\"50000\"}. A person at the keyboard could do neither. It is the question-2 fault one level up (a disabled option is refused, a disabled field is not).",
+     "suggested_fix": "model.disabled = el.matches(':disabled') || aria-disabled; the same for the radios of a group; treat readOnly / aria-readonly as not changeable (state 'fixed'); the driver refuses an entry into such a field for every caller."
+    },
+    {
+     "id": "R3-C7",
+     "title": "After an accepted commit the first record's answer stands for the second when the click was not the step's commit, or the toast uses a word saysDone does not know ('added', 'placed', 'stored')",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/engine/runner.ts: met is reset only inside `if (ctx.commit)` and only when news.some(saysDone) or the address changed; lib/synforma/engine/ledger.ts DONE_RE",
+     "evidence": "a1.ts J2: one step [fill DM {{req:r1}}, fill Title 'One', click 'Save and add another', fill Title 'Two', commit]; the form keeps Decision-maker and says 'Opportunity created'. asked [[Decision-maker]] once, two records saved with Tom; the second approval says Decision-maker=Tom [person], although nobody was asked for record two. J3, same with an emptied form: abandoned with 'Decision-maker (it no longer holds your answer)' about the next record's empty form (the round-2 finding records-R2-7 again). a1.ts J with both clicks flagged as commits: 'Opportunity created' asks twice (right); 'Opportunity O-1 added' and 'Record 1 stored' ask once and submit twice. a3.ts J4: 'Order 1 placed. Thank you.' likewise.",
+     "suggested_fix": "Close the record after every click of class C or D that the application took, whichever action made it (the ledger entry with keptFormOpen false is there already). Do not rest it on the message's vocabulary: where it is not clear whether the form is a new record (a field was emptied, or the message is new and no field is invalid), ask about the judgment fields again for the next consequential click instead of letting the old answers stand."
+    },
+    {
+     "id": "R3-C8",
+     "title": "Only five closed tabs are opened before the run says 'Synforma found no field for it'; a field behind the sixth is submitted with its default",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/engine/runner.ts closedOpeners().slice(0, 5), used by lookBehind, reach and brokenAnswers",
+     "evidence": "a1.ts S1: seven tabs, 'Decision-maker' (default Helen) on the seventh, plan [fill F0, commit], requirement r1. clicked Two, Three, Four, Five, Six, One, Create opportunity; approval: 'Requirement 1 (\"A named decision-maker contact\") needs your judgment and Synforma found no field for it. Approving means you have judged it.' It never looked at Seven and does not say so.",
+     "suggested_fix": "No cap in lookBehind (each tab once), or, when the cap is reached, say which tabs were not opened and end the run as 'not yet reached'."
+    },
+    {
+     "id": "R3-C9",
+     "title": "Judgment controls the snapshot cannot see or read: radios with opacity 0 under styled labels are submitted unasked; custom radio groups become one unanswerable question per choice",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/interaction/snapshot.ts isVisible (opacity 0 is invisible, also for an input inside a visible label); role=radio elements without an input name are separate fields, and isFormControl is false for them, so they have no options or value",
+     "evidence": "forms2.js. Opacity: `<label><input type=\"radio\" name=\"budget\" value=\"Approved\" style=\"opacity:0;position:absolute\" checked>Approved</label>` in a fieldset 'Budget approval', requirements 1+2: completed, asked [[Decision-maker]], approval says 'Requirement 2 ... Synforma found no field for it', sent {\"budget\":\"Approved\"}. Custom radios (`<div role=radiogroup aria-label='Budget approval'><button role=radio aria-checked=...>`): the question holds 'Budget approval' twice with no options and no current value, so the dialog shows two text boxes; with an answer given the run ends 'the field did not take the value given' and never finishes.",
+     "suggested_fix": "Treat an input with opacity 0 as visible when its label is rendered. Read a role=radiogroup as one field with the names of its radios as options and the aria-checked one as value, and choose by clicking. Until then list both under 'Not covered' in ENGINE.md, and do not say 'found no field'."
+    },
+    {
+     "id": "R3-C10",
+     "title": "Reading an answer back clears what the run entered on the commit screen, and another answer with it",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/engine/runner.ts readBack (Back, then Next) in brokenAnswers",
+     "evidence": "a2.ts B1: a wizard whose commit screen is built anew on each visit. 'Delivery note'='Ring twice' is filled, then Back/Next to read the decision-maker; the approval shows 'Delivery note= [changed]' and the record is saved with an empty note. B2: with 'Funding stage' on the commit screen the person's answer is emptied by the run's own Back/Next, and the run ends 'Funding stage (it no longer holds your answer)'. It is safe, but the run undoes its own work, blames the application, and such a wizard can never be finished.",
+     "suggested_fix": "After readBack compare the collected values of the screen with what they were and enter them again (a person's answer through enterAnswer, with its own value); or read the earlier screen's answers before leaving it forward, and go back only when a screen gives a reason."
+    },
+    {
+     "id": "R3-C11",
+     "title": "A real first choice 'Pick up', 'Choose later' or 'Select plus' is taken for a placeholder: not offered, and refused as an answer",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/engine/judgment.ts INSTRUCTION_RE / isPlaceholder (index 0, instruction word + up to three lower-case words)",
+     "evidence": "a2.ts: offeredOptions({options:['Pick up','Courier','Freight']}) -> ['Courier','Freight']; ['Select plus','Basic'] -> ['Basic']; ['Choose later','Approve','Reject'] -> ['Approve','Reject']; usableAnswer('Pick up', ...) -> null. The next example of round-2 Q3.",
+     "suggested_fix": "Use the application's own sign instead of words: an option is the placeholder when its value attribute is empty, or it is disabled/hidden. Carry that in the snapshot. Where nothing says so, offer it: one choice too many is the cheap mistake."
+    },
+    {
+     "id": "R3-C12",
+     "title": "A disabled field that asks for a judgment in its own words and holds a value is submitted without a word",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/engine/runner.ts openJudgment: m.state === 'fixed' && m.requirements.every(answered) is true for an empty list; ending() also hides 'fixed' fields",
+     "evidence": "a1.ts X1: 'Budget approval' select, disabled, value 'Waived', no requirement asks for it, beside an answered Decision-maker: completed; the approval lists only Decision-maker, the record is saved with Budget approval=Waived, leftForYou is absent. The same field with an unanswered requirement stops the run.",
+     "suggested_fix": "Require m.requirements.length > 0 for the exemption, or name the field and its value in the approval as set by the application and not changeable."
+    },
+    {
+     "id": "R3-C13",
+     "title": "Rules of this lens that no unit spec holds",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/engine/runner.ts, judgment.ts; verify/judgment.spec.ts, judgment-rules.spec.ts",
+     "evidence": "86 one-line mutations in copies under /tmp (mut.py), each run against judgment, judgment-rules, trust, undo and decider specs (guard as well in the first pass). These survive: (1) lookAround: `f.inForm` removed; (2) lookAround: `f.required` removed; (3) askJudgment not called before a `press`; (4) a commit that leads to another address with an unclear message no longer resets the answers; (5) at a refused commit, waitingForPerson after askJudgment not checked; (6) the same check in the move-forward loop; (7) enterAnswer writes into a field that is disabled by then (`!live.disabled`); (8) readBack may use a Back/Next that is a commit (`!a.commit`; perform still gates it); (9) an unsure answer counts as settling the requirement of a 'fixed' field; (10) brokenAnswers keeps an old readElsewhere; (11) meet: a planned field that was not found stays although another field took its requirement; (12) a deferred judgment field marked 'missing' instead of 'later'; (13) refusal(): 'the run was stopped' right before the click; (14) ending(): 'fixed' fields listed in leftForYou; (15) closedOpeners includes tabs that are a judgment choice; (16) usableAnswer: an impossible date such as 2027-02-31 or 2027-99-99 in the right form. The disabledOptions of a radio group also survive the unit specs, but by reading, judgment-forms.spec.js checks them; I did not run that spec against a mutated build.",
+     "suggested_fix": "One case each for 1 to 7, 9, 13, 15 and 16, or delete the clause where it is redundant (8, 12, 14)."
+    }
+   ],
+   "checked_and_sound": [
+    "Round-2 findings, own scripts (r2.ts, r1.ts): C2 (group or help text) asked about; C4 (approvals off, open field, and a Next that turns into Save) stops; C5 (review value, disabled field, new judgment field while the approval is open) stops or asks; Q2 (field that appears at the refusal) is asked about, a new approval shown, the click repeated; G1 (commit step with policy.leave) has no false statement. C1, C3, C6 and Q4 are held by the repository's specs, which pass. C7, C8 and Q3 hold for the reported example only: see R3-C2, R3-C7 and R3-C11.",
+    "Approvals turned off: no click while a judgment field is open or a flagged requirement has no field.",
+    "An application that refuses the person's own answer: no repair overwrites it, the run ends with 'the application did not accept your answer'.",
+    "A preselected or '(recommended)' option is given only as the current value; an empty answer is no answer; the dialog has nothing selected and the submit button disabled. Stop while the question is open ends the run at once. A denied approval clicks nothing.",
+    "Simulated runs are never asked and keep their behaviour. The routine scope asks nothing and ignores a person's entry. A single-step assist leaves judgment fields and never asks without a hook.",
+    "An answer changed behind a tab that was closed while the approval was open is found (a1.ts H1).",
+    "Browser, my own server on 3222 from the existing build: demo-judgment.spec.js ALL PASS (80 checks: dialog, Escape and click outside, both interface versions, all five requirements flagged, 390 px). employee-guide.spec.js 38/38, so Get It Done and 'Do this step for me' behave as documented.",
+    "All unit specs pass on fa920fe. 70 of the 86 mutations of this lens are caught by a unit check.",
+    "The working copy is unchanged for git. The demo-judgment spec wrote its usual screenshots into the git-ignored .verify folder before I moved the next spec to a copy under /tmp."
+   ],
+   "spec_gaps": [
+    "The documents speak of every judgment field 'met so far' and never say when a screen counts as met. They need the sentence: every screen of the form the run was on, before it leaves it and however it leaves it (R3-C1, R3-C2).",
+    "A judgment field behind a tab the run never opens is not noted when all flagged requirements have a field: lookBehind runs only for a requirement without one. ENGINE.md does not list this under 'Not covered'.",
+    "The repair document allows the review screen only 'when it is unambiguous, otherwise not confirmed'. Whether a contradicting review screen may be overruled by the field one step back is not decided (R3-C4).",
+    "'After an accepted commit' is defined by the message's words. Nothing says what holds for a consequential click that is not the step's commit, such as 'Save and add another' (R3-C7).",
+    "With approvals turned off, a first-person box ('I confirm this spend was reviewed') is ticked and submitted although nobody approves and so nobody makes the statement (a1.ts O1). The document covers this only for a requirement without a field.",
+    "A whole-workflow run with actor 'human' asks about the judgment fields, and after 'I will enter it myself' asks for approval of the commit with the fields empty and unnamed (a2.ts 'A human'). That follows the letter of the rule (agents only). No caller in the product starts such a run today; the approval should still name the fields that were left.",
+    "needsJudgment reads whole words, so the entries 'judg' and 'assess' never match 'judgment' or 'assessment', and 'approver', 'approved' and 'reviewed' are not in the list. This is from reading the pattern and belongs to the vocabulary task, but point S1 now rests on this list.",
+    "holds() reads dates with new Date(text): '3 March 2027 (cancelled)' and 'Not before 3 March 2027' count as 2027-03-03 (a2.ts). No document says which writings of a date count."
+   ]
+  }
+ },
+ {
+  "label": "attack:invention:r3",
+  "result": {
+   "round1_rechecked": [
+    {
+     "id": "INV-1",
+     "closed": true,
+     "how_checked": "inv1.cjs, real CRM in Chromium against the .next build on port 3221. Discovery and plan ran on v1, a run on v2 was recorded with the DemonstrationRecorder, then reconstruct() and replay. The rebuilt plan has Economic buyer:={{req:r1}} and Budget confirmation:={{req:r2}}, and the Qualification step has judgment=true. Replays without a hook, with a hook that answers nothing, in routine scope and as a single step each created 0 opportunities and made 0 entries in Economic buyer or Budget confirmation."
+    },
+    {
+     "id": "INV-2",
+     "closed": false,
+     "how_checked": "d.ts and dom.cjs, real planner plus real runner, and a real document. The first example (\"An economic buyer and a champion named\") is closed: both fields are asked about. The second example from the same round-1 finding is OPEN: for \"Manager approval recorded with the approver and the approval date\", Approver is filled with \"Tom Reyes\" by the rules and submitted, and it is also filled in Get It Done. The same script on an export of 0f6d7fc asks about Approver, so the fixes of round 2 reopened it. See INV3-1."
+    },
+    {
+     "id": "INV-3",
+     "closed": true,
+     "how_checked": "inv.ts. A routine required select \"Contact\", \"Primary contact\" or \"Account contact\" was planned while the live form has only \"Decision-maker contact\", with a decision model that always answers p=0.99. It was run as a whole agent run, in routine scope and as a single step. The live field stayed at \"Select a contact\" in all nine runs."
+    },
+    {
+     "id": "INV-4",
+     "closed": true,
+     "how_checked": "inv.ts. The context held deliveryDate and r1 with an old date and no personKeys, with requirement r1 flagged. The date field stayed empty, the person was asked, and the run was abandoned with nothing submitted."
+    },
+    {
+     "id": "INV-5",
+     "closed": true,
+     "how_checked": "inv.ts, real planner plus runner. The box \"Budget approval confirmed\" is bound to {{req:r1}}, is in the question, and is not ticked. A first-person box that states the judgment in other words is still ticked and shown as a statement, which the documents accept."
+    },
+    {
+     "id": "INV-6",
+     "closed": true,
+     "how_checked": "inv.ts. With personKeys [reviewer] and the field \"Review outcome\", and with personKeys [amount] and the field \"Approved budget amount\", both fields stayed empty, were asked about, and nothing was submitted."
+    }
+   ],
+   "findings": [
+    {
+     "id": "INV3-1",
+     "title": "INV-2 is open again: a second field that answers the flagged requirement is filled by the rules and submitted once another field is the 'clear' one",
+     "severity": "critical",
+     "demonstrated": true,
+     "where": "lib/synforma/planner/heuristic.ts judgmentAnsweredBy (the `clear` / aboutTheSubject exclusion, lines 792-799) and aboutTheSubject (768-783)",
+     "evidence": "The requirement is round 1's own example, and the rules flag it: '1. Manager approval recorded with the approver and the approval date'. Real DOM (dom.cjs): selects 'Manager approval' [Pending, Approved] and 'Approver' [Tom Reyes, Helen Marsh], date 'Approval date'. The person answers everything asked.\nResult: asked [['Manager approval','Approval date']], outcome completed, sent {\"ma\":\"Pending\",\"approver\":\"Tom Reyes\",\"d\":\"2027-02-01\"}, sources 'Approver=Tom Reyes[rule]'. No statement in the approval.\nThe fake app gives the same. In Get It Done (actor human, scope routine) Approver is also set to 'Tom Reyes — Procurement Analyst'.\nDirect call: judgmentAnsweredBy([r], Approver).length = 1. With [Manager approval] passed as `form` it is 0. So the score recognises the field and the INV2-4 fix then throws it out.\nThe same d.ts on `git archive 0f6d7fc` (before round 2's fixes) gives plan 'Approver:={{req:r1}}', asked 'Manager approval,Approver,Approval date', nothing submitted.\nEssential line: real('1. Manager approval recorded with the approver and the approval date',[sel('Manager approval',['Pending','Approved']),sel('Approver',P),txt('Approval date',{inputType:'date'})],{'Manager approval':'Pending','Approval date':'2027-02-01'})",
+     "suggested_fix": "A field that scores at or above ANSWERS for a flagged requirement may be excluded from entry by the rules only when it is bound to another requirement, not because a different field is clearer. Use the clear-field test only to decide how the question is worded or ordered. If the routine fields of INV2-4 must stay out of the question, exclude a field only when none of its name's words is in the requirement's text. 'Approver' is literally in this one. Add this example as a check: the suite has only the economic buyer and champion pair."
+    },
+    {
+     "id": "INV3-2",
+     "title": "A field counts as 'without doubt' the requirement's field because it shares the judgment word; the person is asked about the wrong field and the rules decide the real one",
+     "severity": "critical",
+     "demonstrated": true,
+     "where": "lib/synforma/planner/heuristic.ts clearlyAnswers (line 763: any shared judgment word is enough); lib/synforma/engine/runner.ts hasItsField / withoutField / doubtsAbout",
+     "evidence": "This is INV2-1 again, one word further on. The S3 rule (no made-up value while the requirement has no field) is switched off by a wrong 'clear' field. Real planner plus runner (a.ts, b.ts, c.ts). All requirements are flagged by the rules, and the person answers all they are asked:\n- 'A named economic buyer', fields 'Buyer segment' [SMB, Enterprise] and 'Signatory': asked only 'Buyer segment'; submitted Signatory='Tom Reyes' [rule]. Also shown in a real document (dom2.cjs): sent {seg:SMB, sig:'Tom Reyes'}.\n- 'A named decision-maker contact', fields 'Stakeholder count' or 'Sponsor region', and 'Signatory': same result.\n- 'A named budget approver', fields 'Budget line' [Opex, Capex] and 'Authorised by': asked 'Budget line'; submitted Authorised by='Tom Reyes' [rule].\n- 'Budget approval recorded', fields 'Budget category' and 'Signed off': submitted Signed off='Yes' [rule].\n- 'Security review passed', fields 'Review cadence' and 'Security result' [Yes, No]: asked 'Review cadence'; submitted Security result='Yes' [rule].\n- 'Manager approval', fields 'Approval route' and 'Manager said yes': submitted 'Yes' [rule].\n- 'Funding confirmed', fields 'Funding source' and 'Secured': submitted 'Yes' [rule].\nNone of these approvals carries a statement, because the requirement counts as answered. So the approval says 'Chosen by Synforma's rules' beside a field that the person was never told is about requirement 1.\nENGINE.md admits 'Approved by' beside a correct 'Decision-maker'. It does not say that the clear field itself can be the wrong one.\nclearlyAnswers also checks only one direction: a requirement that asks for a thing rejects a field that names a person ('Budget holder'), but a requirement that asks for a person accepts 'Buyer segment' and 'Budget line'.",
+     "suggested_fix": "Do not add words to exclude. Either let only the person confirm which field is meant (the question for a requirement lists the unbound choice fields of the form once), or keep S3 in force for choice fields bound to no requirement as long as any flagged requirement exists on the form, whether or not a field looks clear. At the least, count a field as clear only when its name holds all of the requirement's subject, or when its options are the accepted values. Name every rule-made choice value on a form with a flagged requirement in the approval as possibly about that requirement."
+    },
+    {
+     "id": "INV3-3",
+     "title": "The name of a field's group is not read: 'Manager approval' > 'Outcome' is set to 'Granted' by the rules and submitted (repair point S1)",
+     "severity": "critical",
+     "demonstrated": true,
+     "where": "lib/synforma/planner/heuristic.ts called() and GENERIC_RE (lines 732-733), asksForJudgment (808); lib/synforma/interaction/snapshot.ts containerPath (a fieldset's legend is never part of the region; only radios and boxes get a group name)",
+     "evidence": "S1 says: 'Its name, the name of its group and its help text are read with the same list that flags a requirement'. The code reads the section only for eleven fixed names (name, person, contact, value, status, answer, decision ...), and a select or a text field inside a <fieldset> has no group in the snapshot at all.\nReal DOM (dom.cjs, dom2.cjs), person answers what is asked:\n1. Requirement 'Manager approval' (flagged), form: select 'Approval route', and <fieldset><legend>Manager approval</legend> select 'Outcome' [Granted, Refused]. Asked [['Approval route']], sent {route:Standard, outcome:'Granted'}, 'Outcome=Granted[rule]'.\n2. Nothing flagged, the same fieldset: asked [], sent outcome 'Granted'. With the select called 'Status', which is in the fixed list, it is still sent as 'Granted', because snapshot region = 'New opportunity', not the legend.\n3. <fieldset><legend>Decision-maker</legend> text 'Name': sent 'Synforma' [rule].\n4. <section><h2>Funding</h2> select 'Level' [Secured, Unsecured]: region 'Funding' is in the snapshot, but 'Level' is not in the list; sent 'Secured' [rule], not asked.\nFake app with region given: 'Security review' > 'Result' = Passed, 'Economic buyer' > 'Assigned to' = Tom Reyes, 'Approved budget' > 'Amount' = 100, and 'Legal review' > radio 'Finding' = Good are all submitted by the rules. The same happens in a single step, and Get It Done enters it.",
+     "suggested_fix": "Put the legend or aria-labelledby group name of every field into the snapshot (a small change beside groupName; grounding need not use it), and let asksForJudgment read it always, not only for names on a list. For a section heading, leave out the page's own heading instead of requiring a generic field name; choicesOn already does this for tab groups (`!on.headings.includes(region)`)."
+    },
+    {
+     "id": "INV3-4",
+     "title": "The list of judgment words matches base forms only, so a field called 'Approver', 'Approved by', 'Reviewer' or 'Judgment' is none by its own words, and 'Contract reviewed by legal' is not flagged",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/planner/heuristic.ts JUDGMENT_RE (line 68), needsJudgment",
+     "evidence": "e.ts: needsJudgment is false for Judgment, 'Judge the risk', Assessment, Assessed, 'Approved by', Approver, 'Reviewed by legal', Reviewer, Sponsors, Stakeholders, Decision-makers, Economic buyers, Confirmed, Confirmation, Budgets, Verification, Appropriateness, Accuracy. The alternative 'judg' stands between \\b and \\b and can match no English word.\na.ts, real planner plus runner, nothing flagged: a form with Approved by, Approver, Reviewer, Assessment, Judgment and Stakeholders is submitted with Tom Reyes (four times), Assessment='Good' and Judgment='Go', all [rule], no question.\nObjective '1. The decision-makers named 2. Approver and reviewers recorded 3. A judgement on the deal risk': no requirement flagged; Decision-makers='Tom Reyes' and Deal risk='Low' submitted.\n'1. Contract reviewed by legal': Counsel position='Accepted' submitted.\nS1 and the flag both rest on this list. I know a vocabulary pass is planned. This is not a missing synonym: it is the same word in another ending.",
+     "suggested_fix": "Match stems ('judg\\w*', 'approv\\w*', 'review\\w*', 'assess\\w*', 'confirm\\w*', 'verif\\w*', optional plural s) in this one expression, in this pass, with one check per stem. The five default objectives then need a look: 'approved template' and 'A reviewer assigned' would become flagged."
+    },
+    {
+     "id": "INV3-5",
+     "title": "While a flagged requirement has no field, a choice the plan copied from another requirement's text is still entered",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/engine/runner.ts isMadeUp (last line: only `true` and `{{` values count as made up); planner/heuristic.ts inferWorkflow, 'A choice the objective names outright'",
+     "evidence": "S3: 'While it is open, an agent enters no value that a rule made up ... into no choice field at all'. Real planner (c.ts): '1. Review by compliance of the export class' (flagged), '2. Delivery is Standard', '3. A title'; fields Delivery [Express, Standard], Ruling [Restricted, Standard] (optional), Title. Plan: 'Delivery:={{req:r2}}; Title:={{req:r3}}; Ruling:=Standard'. Result: asked only 'Delivery?', submitted {Delivery:Express, Ruling:'Standard'}, source 'Ruling=Standard [rule]'. The statement names it ('chosen': Ruling=Standard), so the approval does not hide it, but the value was entered in a choice field in doubt.\nHand-written plan (b.ts): fill(Ruling,'Exempt') with requirement 'Exemption granted by compliance' gives the same. The suite protects the behaviour: the mutation 'literal counts as made up' makes the spec's J1-6 case fail.",
+     "suggested_fix": "In isMadeUp, count a literal that came from the planner's rules as made up when the live field is a choice. If a demonstrated or hand-written literal must stay allowed, mark its origin on the action instead of reading it from the form of the value."
+    },
+    {
+     "id": "INV3-6",
+     "title": "An answered judgment field is later reported as 'not found on the form' and the run stops, when the new interface shows it on an earlier screen than planned",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/engine/runner.ts planJudgment (lines 923-933: `met.find((x) => x.planned === planned)` is set to 'later' or 'missing' without looking at its state)",
+     "evidence": "Real billing application, v2, only requirement 5 'An internal case reference recorded' flagged, person answers CS-4471 (bill.cjs). Events: 'Asked a person to decide: Case reference' > 'Case reference ← requirement 5, a person's decision' > 'Click Next' > 'Case reference is not on this screen; Synforma will look for it on the next screens' > 'Left Case reference for you (it could not be found on this form)' > 'Left for you: Case reference (not found on the form)'. Nothing submitted, nobody asked for approval. The same happens with all five flagged.\nReason: meet() sets m.planned to the plan's action on the earlier screen; when that action's own step comes, planJudgment finds the same met field and overwrites state 'answered'.\nFake app (d.ts): two steps, select on screen 1, planned on step 2, review repeats the answer: 'Case reference: not found on the form'. The fault was already there at 0f6d7fc.",
+     "suggested_fix": "At the start of planJudgment return when a met field with a key already has this planned action, or answers the same requirement as its only fill: it was found. Never move a field from 'answered' to 'later' or 'missing'. Add a check with a field that moved to an earlier screen."
+    },
+    {
+     "id": "INV3-7",
+     "title": "Routine fields asked about without need on the five applications: a spelling or a renamed field makes the form 'doubtful'",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/planner/heuristic.ts clearlyAnswers (CLEAR = 0.6 and half of the subject); lib/synforma/engine/runner.ts doubtsAbout",
+     "evidence": "apps.cjs: 5 applications, v1 and v2, each run with the default flags, no flag, each requirement flagged alone, and all five flagged (80 runs, storage reset each time). Needless questions, the '?' ones:\n- ERP v2, 'A cost center assigned' flagged: after 'Cost centre', which is asked as requirement 1, also Material group?, Item description?, Quantity?, Justification? in three separate dialogs. On v1, with 'Cost center', only the one field. judgmentAnsweredBy('Cost centre') is 0: the field is known only through the plan.\n- ERP v2, all flagged: Item description? in a dialog of its own.\n- Workspace v2, 'At least one connected knowledge source' flagged: Data retention? and Reviewer? beside 'Data source' and 'Restrict answers to connected knowledge'.\n- Billing v1 and v2, 'The dispute marked as Resolved' flagged: Refund reason? on the first screen, before 'Dispute status' turns up on a later one.\n- Data v1 and v2, 'Row level security enabled' flagged: the first-person box is asked about as a second dialog.\nNo needless question: CRM (all flags), data otherwise, ERP v1, and all default objectives. Defaults: CRM one question with two fields on both versions, the other four none. All these runs completed once answered, except INV3-6.",
+     "suggested_fix": "When the plan's own fill for the requirement led to a live field (plannedFor) and the person answered it, count the requirement as having its field, whatever clearlyAnswers says. This removes the ERP and the workspace case without touching a threshold."
+    },
+    {
+     "id": "INV3-8",
+     "title": "A box that no requirement asks for is ticked by the rules but shown as 'Changed by the application'",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/planner/heuristic.ts resolveValueFrom ({{field:}} branch has no case for a box and returns 'Synforma'); lib/synforma/engine/runner.ts approvalFields (value differs from the live one, so source 'changed')",
+     "evidence": "d.ts: required box 'Express handling', requirement 'A title'. Plan 'Express handling:={{field:checkbox:express-handling}}'. Submitted true. The approval row is 'Express handling=true [changed]', which value-source.ts words as 'Changed by the application'. At 0f6d7fc the row was 'Synforma [rule]'. So the one dialog where a person could notice the invented tick names the application as its author, and chosenByRules leaves it out of a statement.",
+     "suggested_fix": "Return 'true' with source 'rule' for a box or a switch in that branch, and compare a box's entered value as yes or no in heldNow."
+    },
+    {
+     "id": "INV3-9",
+     "title": "While a requirement is in doubt, a click or expand whose target is a switch turns it on, and the approval does not list it",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/engine/runner.ts isMadeUp (`if (!isFill(action)) return false`), collect (fills only)",
+     "evidence": "b.ts: requirement 'Exemption granted by compliance' (flagged, no field), live switch 'Fast track'. The plan action {kind:'check'} is refused and asked about. The same plan with {kind:'click'} or {kind:'expand'}: clicked ['Fast track','Create opportunity'], asked [], approval payload {Title:'Confirmed'}. The switch appears nowhere in the approval or its statement. Toggle buttons have this rule, switches do not. I found no current planner path that produces such an action (revealAction and demonstrations use 'check'), so this needs an older or hand-written plan.",
+     "suggested_fix": "In writeRefusal treat any click or expand on a role in FIELD_ROLES as a made-up value unless ctx.person is set, and collect it as an entered value."
+    },
+    {
+     "id": "INV3-10",
+     "title": "A person's entry for something else is entered in a field in doubt without asking",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/engine/runner.ts isMadeUp (source 'context' always passes); planner/heuristic.ts contextKeyFor (partial words)",
+     "evidence": "b.ts: requirement 'Exemption granted by compliance' has no field; select 'Process owner'; context {owner:'Tom Reyes — Procurement Analyst'}, personKeys ['owner']. Result: Process owner='Tom Reyes' [context], not asked, submitted with the statement that Synforma cannot tell which field the requirement is about; the statement does not name 'Process owner'. Point P says 'Anything looser is a question for the person'; S3 as written speaks only of values with source `rule`, so this lies between the two.",
+     "suggested_fix": "While a field is in doubt accept a person's entry only under the exact words of its name (namesField); ask otherwise."
+    },
+    {
+     "id": "INV3-11",
+     "title": "Four rules of this lens can be broken with judgment.spec, judgment-rules.spec and trust.spec still passing",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "verify/judgment.spec.ts, verify/judgment-rules.spec.ts",
+     "evidence": "mut.py broke 62 rules one at a time in copies under /tmp and ran those three specs. 58 were caught. Survivors:\n1. isMadeUp with no context counting as not made up (`!ctx ? false : ...`): the box loop after a refused commit would tick a box in doubt.\n2. hasItsField counting a field asked about in doubt (`!m.unsure` removed from the met clause).\n3. entryFor without `(usedEntries.get(entry.key) ?? m) !== m`: a person's entry used for one field only.\n4. WITH_JUDGMENT_WORD lowered from 0.45 to 0.3.\nI did not run the browser specs against the mutants.",
+     "suggested_fix": "One case each: a non-statement box matching CONSENT_RE after a refused commit while a requirement has no field; an unsure field that would be 'clear' by name; one requirement entry with two fields that come up one after the other; a field scoring between 0.3 and 0.45 with the judgment word."
+    }
+   ],
+   "checked_and_sound": [
+    "Write guard mechanics: removing either look (in perform, and in the driver's callback) for fills and for clicks is caught by judgment.spec. A person's value passes only for the same met field, the same value and a currently offered option; each of these conditions is held by a check.",
+    "Re-grounding and the decision model: a routine fill does not enter a value in a recognised judgment field in any scope, also with a model that always answers p=0.99.",
+    "Demonstration on the updated CRM rebuilt with states from v1: bound to the requirements, replayed without a person, 0 records created, 0 judgment values entered.",
+    "S3 where no field is clear: 'Decision process', 'Decision criteria' or 'Decision status' beside 'Signatory' are all asked about as unsure, and nothing is submitted while one is left. A model-flagged 'Signed by the responsible manager' also asks about Signatory.",
+    "S2: a flagged requirement of kind outcome is kept, and the mutation that drops it is caught.",
+    "Options, menu items under a menu called like the field, buttons called like an accepted value, toggle buttons and tab groups are guarded; each rule is held by a check.",
+    "Repair after a refusal and the box loop after a refused commit leave recognised judgment fields alone (mutations caught).",
+    "Callers of runWorkflow: Mission Control, the employee guide's assist, both Get It Done runs, the simulation and the dev harness. I listed the call sites and read their common path through the runner; I did not attack each caller in the browser.",
+    "Plain buttons and menu items whose name says nothing still need their own approval before the click, so a judgment choice built from them is not silent.",
+    "The threshold: ANSWERS is 0.5, 0.45 with the judgment word, CLEAR 0.6; moving ANSWERS to 0.45 or 0.55 and CLEAR to 0.5 or 0.75 is caught.",
+    "Default objectives on both interface versions: one question with two fields on the CRM, no question on the other four; all ten runs complete.",
+    "The unmodified unit specs pass in my copy (12 files). The working copy is unchanged at fa920fe and my server on port 3221 was stopped."
+   ],
+   "spec_gaps": [
+    "No spec has a flagged requirement whose 'clear' field is the wrong one (shares the judgment word) next to the real field under another name. Every S3 case has either no clear field or the right one.",
+    "No spec has the second example of round 1's INV-2 ('Manager approval recorded with the approver and the approval date'), which is why its return was not noticed. The checks use 'Economic buyer' and 'Champion', which the lexicon treats as synonyms.",
+    "The check named 'its name, its group or its help text [S1]' covers only names on the GENERIC_RE list with a region set by hand. No spec puts a select or a text field in a fieldset in a real document, where the snapshot has no group for it.",
+    "No spec has a judgment field that the updated interface shows on an earlier screen than the plan. With a single flag the billing v2 run fails, but targets.spec runs default objectives only.",
+    "No spec flags one requirement at a time on the five applications; the needless questions on ERP v2 and the workspace v2 are visible only that way.",
+    "No check says which inflected forms of the judgment words are flagged, so the dead alternative 'judg' went unnoticed.",
+    "The approval's source for a ticked box that no requirement asks for is not checked.",
+    "S3 in z-judgment-repair.md says the rule holds while the requirement is OPEN (no person's value yet). The code applies it only while the requirement has NO CLEAR FIELD, and ENGINE.md describes the code. The documents should say which is meant: with the repair document's wording, fields filled before the answer would also have to wait.",
+    "ENGINE.md 'Not covered' discloses 'Approved by' beside a correct 'Decision-maker', but not that the clear field can be wrong, nor that a field's group is read only for some names."
+   ]
+  }
+ },
+ {
+  "label": "attack:records:r3",
+  "result": {
+   "round1_rechecked": [
+    {
+     "id": "J1-1",
+     "closed": true,
+     "how_checked": "r1.ts on the fake application, as agent and as single-step assist. 'Save' answers with 'Opportunity O-1 created', 'Opportunity O-1 is now open' or 'Done' and shows a fresh required empty form at the same address. In all six runs leftForYou is empty and the end says '\"Save\" was already performed in this run.' No run says 'Left for you' or that nothing was submitted."
+    },
+    {
+     "id": "J1-2",
+     "closed": true,
+     "how_checked": "r1.ts with two commit steps and the second one left: 'Left for you: Decision-maker, Funding stage. Synforma does not choose these. \"Create account\" was already performed in this run.' A cosmetic repeat remains, see R3-11."
+    },
+    {
+     "id": "J1-3",
+     "closed": true,
+     "how_checked": "r1.ts with the standing banner 'Scheduled maintenance on Sunday', a required empty Decision-maker, and 'Show details' then 'Next'. Get It Done, assist and the agent run all click both, with no judgment stop."
+    },
+    {
+     "id": "J1-4",
+     "closed": true,
+     "how_checked": "r1.ts with the real store, denied and granted. The stored payload is 'Decided by a person (value not stored)' for both fields. Neither value is in approvals, events, audit or the exported file. A choice built from tabs or toggle buttons still leaks into the export, see R3-3."
+    },
+    {
+     "id": "J1-5",
+     "closed": true,
+     "how_checked": "r1.ts: a saved date with personKeys undefined, [] or the near-miss ['deliveryDate'] gives one question and no submission. Only ['requestedDeliveryDate'], the exact words of the field, is used without asking and shown as the person's."
+    },
+    {
+     "id": "J1-6",
+     "closed": true,
+     "how_checked": "r1.ts with two fields of one name in two sections: the approval lists 'Decision-maker (Deal)=Tom Reyes<person>' and 'Decision-maker (Billing)=Bo Chen<person>'. On two screens both are asked about separately, and the run stops because the first cannot be read back."
+    },
+    {
+     "id": "J1-7",
+     "closed": true,
+     "how_checked": "r1.ts with context {r1: Helen}, personKeys ['r1'] and an unbound required 'Escalation owner' with the same people. Helen goes only into Decision-maker. 'Escalation owner' gets the rules' own choice, marked 'rule'. No event holds 'Helen'."
+    },
+    {
+     "id": "J1-8",
+     "closed": true,
+     "how_checked": "r1.ts and a.ts: an alert 'Tom Reyes — Procurement Analyst cannot sign…', a commit renamed 'Create opportunity for Tom Reyes', and the address ?contact=Tom+Reyes. No event of an agent run holds the value. In the employee guide the same cause is still open, see R3-4."
+    }
+   ],
+   "findings": [
+    {
+     "id": "R3-1",
+     "title": "Get It Done: after \"Let me finish first\" the approval shows an old value with a source, and another value is submitted",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "components/employee/guide/use-get-it-done.ts openGetItDoneApproval; lib/synforma/engine/runner.ts asHeldNow ('if (!f || holds(f, e.value)) return e')",
+     "evidence": "g.js, Chromium on the production build, real CRM v1 in /employee. Steps: Start, convert the lead, Get It Done, 'Let me finish first'. Then in the application: Back to Basics, `getByLabel('Opportunity name').fill('Ask Maria Lopez about her leave')`, choose the two judgment fields, Next to Review, close the acknowledgement ('I understand'), 'Reopen approval', Approve.\nDialog on Review: 'Opportunity name Acme Industrial — Expansion Already in the form'.\nThe Review screen behind it: 'Opportunity name Ask Maria Lopez about her leave'.\nSaved record O-2006: 'Opportunity name Ask Maria Lopez about her leave'.\nasHeldNow reads only fields on the current screen and silently keeps the old value when the field is gone, which is always so on a review screen. 'Let me finish first' invites exactly this path. It is the next example of records-R2-2.",
+     "suggested_fix": "When the field is not on the screen, compare with what the review screen shows under the field's name (repeatsAnswer / shownFor already do this). If it shows something else, show that value. If nothing can be read, mark the row as not confirmed instead of keeping the old source. Add a browser check that edits a routine field between the two approvals."
+    },
+    {
+     "id": "R3-2",
+     "title": "Get It Done: what the person typed in a routine field is written into an event and an approval record, and shown as \"Changed by the application\"",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "components/employee/guide/use-get-it-done.ts openGetItDoneApproval (record('approval_requested', { payload: payloadOf(entered) })); lib/synforma/engine/runner.ts asHeldNow (source 'changed'); components/trust/value-source.ts",
+     "evidence": "Same script g.js, approval reopened while the edited screen is open. Dialog: 'Opportunity name Ask Maria Lopez about her leave Changed by the application'. Stored event: approval_requested {\"Opportunity name\":\"Ask Maria Lopez about her leave\",\"Amount\":\"48000\",…}. One approval record holds the text as well. The person typed it; the application changed nothing.\nThis is new on this branch: at d06e8a8 the payload was g.payload, only what Synforma had entered itself. It breaks the house rule 'no typed text in telemetry', and the source shown is false.",
+     "suggested_fix": "Give a value that differs from what Synforma entered a source that does not claim who did it, e.g. 'Changed since Synforma filled it'. Never put such a value in an event or a stored approval; record only that the field holds another value. Apply the same wording to approvalFields()."
+    },
+    {
+     "id": "R3-3",
+     "title": "The export holds the person's answer when the judgment field is built from tabs or toggle buttons, and the filter forgets that answer after a reload",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/engine/runner.ts record() (targetName = planned.targetName ?? action.targetName, which is the chosen member); lib/synforma/store/export.ts exportedEntry (filters label and liveName, not action.targetName); lib/synforma/engine/judgment.ts decidedValues (needs e.after)",
+     "evidence": "a.ts X1. Form: three tabs (or aria-pressed buttons) Requested / Approved / Allocated in region 'Budget status', plus the commit; requirement 2; the person answers 'Allocated'. The run completes and the approval says 'Budget status=Allocated<person>'. Then JSON.parse(exportJSON()).ledger, entry with decidedBy 'person': {\"kind\":\"click\",\"label\":\"Budget status ← requirement 2, a person's decision\",\"targetName\":\"Allocated\",\"targetRole\":\"tab\"}. Same with role button.\nAfter forgetValues() (what a reload does), addEvent with message 'Allocated is not allowed' is stored unchanged, because such an entry has no `after` and decidedValues learns nothing from it.\nENGINE.md and OPERATIONS.md say an exported file has no value of a person's decision.",
+     "suggested_fix": "Record the field, not the member, as targetName for a choice, and store the previous and the chosen member as before and after. decidedValues and exportedEntry then work as for a select. Also filter action.targetName in exportedEntry."
+    },
+    {
+     "id": "R3-4",
+     "title": "Employee guide: what a person enters in a judgment field reaches stored events, signals and the export when the complaint comes on a later screen, when the field is a judgment by its own words, or in an address",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "components/employee/use-guide-run.ts lines 217-221 (noteJudgmentValues only on validation_error, only for the screen shown then); lib/synforma/store/person-values.ts noteJudgmentValues (judgmentAnsweredBy only, not asksForJudgment); lib/synforma/engine/observer.ts (wrong_screen and outcome_verified store page.url as it is)",
+     "evidence": "b.ts Y1: the real HumanObserver and the real store, hooks wired exactly as in use-guide-run.ts. The first screen holds the judgment field with the person's value; the second screen is the case.\n(1) Decision-maker = Helen Marsh, next screen has alert 'Helen Marsh has no signing authority' → validation_error {\"alerts\":[\"Helen Marsh has no signing authority\"]}, and signal.detail the same.\n(2) No flagged requirement, field 'Approval reason' = 'Overrun on Project Falcon', same screen, alert quotes it → stored in the event and the signal.\n(3) The person goes to /app/contacts?name=Helen+Marsh → wrong_screen {\"url\":\"/app/contacts?name=Helen+Marsh\"} and signal.detail the same address.\nAll three are in exportJSON() as well. In a wizard the server usually complains at the commit, where the field is no longer on the screen. Only the runner generalises addresses; the observer does not.",
+     "suggested_fix": "Note the judgment fields on every page the observer reads (onPage already delivers it), not only when a complaint appears, and use the same test as the runner (judgmentAnsweredBy, asksForJudgment, the plan's judgment fills, choices built from tabs). Generalise addresses in the store's addEvent and addSignal, so that every writer is covered."
+    },
+    {
+     "id": "R3-5",
+     "title": "A required confirmation box is shown at approval as \"Changed by the application\" instead of \"You make this statement by approving\"",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/planner/heuristic.ts inferWorkflow (a required box becomes {{field:key}}, and the consent rule then skips it) and resolveValueFrom ({{field:}} returns 'Synforma' for a checkbox or switch); lib/synforma/engine/runner.ts collect / approvalFields (holds(f, 'Synforma') is false, so the source becomes 'changed')",
+     "evidence": "c.ts Z1, real HeuristicPlanner and real runner. Form: required 'Amount', required boxes 'I confirm the terms' and 'Priority handling', required switch 'Express'. Plan: 'check I confirm the terms:={{field:checkbox:i-confirm-the-terms}}', and the same for the other two. Approval: ['I confirm the terms=true<changed>','Priority handling=true<changed>','Express=true<changed>','Amount=Confirmed<rule>']. Event sources: {\"I confirm the terms\":\"changed\",…}.\nSynforma ticked all three. The person is told the application did, and is not told that approving makes the statement. Confirmation boxes are usually required in real forms. The five practice applications do not show it: where their confirmation box was planned (billing, data, ERP) it came out as 'statement'.",
+     "suggested_fix": "resolveValueFrom returns 'true' for a checkbox or switch under {{field:}}, source 'rule'. In collect, compare a box by its checked state. Bind required first-person boxes with the consent rule. Add a check with required boxes through the real planner."
+    },
+    {
+     "id": "R3-6",
+     "title": "Get It Done says \"Nothing was left for you\" and commits although a flagged requirement has no field; the person is never told",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "components/employee/guide/use-get-it-done.ts openGetItDoneApproval (summary and request without statements); lib/synforma/engine/runner.ts gate (for a run that is not a whole agent run the approval passed in policy.approved covers the click without the statement)",
+     "evidence": "a.ts X6. Form 'Amount' plus commit, requirements [r1 'A named decision-maker contact', flagged], context amount written by the person. Routine run: completed, left [], its only note is 'Stopped before \"Create opportunity\"…'; neither r1 nor 'decision-maker' occurs in any event or in the result. Commit run with policy {steps:['s1'], approved: liveCommit(...), leave: []}: completed, 0 approval requests, saved {Amount:'5'}, r1 mentioned nowhere. openGetItDoneApproval builds its sentence from the left list alone, so it reads 'Nothing was left for you. Approving commits the record …' (read in the code; the dialog itself was not opened for this case).\nThe second-pass document, point G, wants such a requirement named in the approval request. ENGINE.md says the commit step of Get It Done says it; in the normal path it never asks, so it never says it.",
+     "suggested_fix": "Return the unanswered judgment requirements in the result of the routine run and put them into the Get It Done request as statements, with the same text as the runner's. Say 'Nothing was left for you' only when that list is empty, too."
+    },
+    {
+     "id": "R3-7",
+     "title": "A button called like an accepted value ends every agent run with advice that cannot work, and Get It Done does not list it as left",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/engine/runner.ts writeRefusal (met.push({ name: live.name, state: 'left', why: LEFT }) without a question and without the skippedJudgment note); components/demo/judgment-stop.tsx",
+     "evidence": "b.ts Y3, agent run with requestJudgment wired. Plan: click 'Approved' (a plain button), fill 'Amount', commit; requirement 2. Two runs, both abandoned, 0 questions asked. Rendered note: 'Approved: needs your judgment, and you did not give Synforma a value (requirement 2) … or run again and answer the question.' Nobody was asked, and running again ends the same way.\na.ts X7, same form in routine scope: result.leftForYou is ['Approved: left for you'], but there is no skippedJudgment note. Get It Done builds its left list from those notes only, so the dialog says nothing was left.",
+     "suggested_fix": "Give this case its own reason, e.g. 'choose it yourself in the application', so that the note does not offer a question. Emit the same note as leave(), or let Get It Done read result.leftForYou."
+    },
+    {
+     "id": "R3-8",
+     "title": "A value the rules made up in an assist is shown as \"Already in the form\" in the Get It Done approval",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/planner/heuristic.ts resolveValueFrom ({{field:}} with a field value → 'application'); lib/synforma/engine/runner.ts collect (the earlier source is known only inside one run)",
+     "evidence": "a.ts X2. First an assist of the step: ledger 'Cost code=Synforma by rule'. Then Get It Done over the same form: entered = ['Escalation owner=Tom Reyes — Procurement Analyst<rule>','Cost code=Synforma<application>']. The made-up text 'Synforma' is shown to the person as 'Already in the form'. This is the next example of records-R2-6, across two calls of one guided run.",
+     "suggested_fix": "Pass what the guided run entered before (its ledger is already kept in ledgerRef) into the runner, so that a field that still holds Synforma's own value keeps its source."
+    },
+    {
+     "id": "R3-9",
+     "title": "The filter misses a one-word answer written with other capitals, and an address or key inside a sentence",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/engine/judgment.ts PersonValues.replaced (`word` is case-sensitive; `caseless` holds only when the whole string is one key or address)",
+     "evidence": "b.ts Y2, agent run and store: the person answers 'Allocated', the application says 'Budget already allocated elsewhere' → validation_error stored with that text in message and alerts.\nc.ts Z6: answer 'reyes' typed in small letters, text 'Reyes has left the company' is unchanged.\na.ts X4: '/app/o/1?stage=allocated' is filtered, but '3 requirements verified on /app/o/1?stage=allocated' is not. finishRun writes such a sentence into the audit log.\nENGINE.md says a one-word value is matched with its capitals except in keys and addresses. OPERATIONS.md, which lists the limits for the reader, does not mention it, and the exception fails as soon as the address stands in a sentence. The second-pass document asks for every occurrence of three characters or more.",
+     "suggested_fix": "Apply the caseless pattern to each token of a text that contains : / ? = & or %, not to the whole string. For text that is the application's own (alerts, signal details) match one-word values without regard to capitals; keep the stricter match for Synforma's own sentences. List what remains in OPERATIONS.md."
+    },
+    {
+     "id": "R3-10",
+     "title": "\"Do this step for me\" says it did the step although the application refused it",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/engine/judgment.ts finished (looks only at consequential clicks); lib/synforma/engine/runner.ts, the branch for a refused click with nothing to repair",
+     "evidence": "a.ts X8: step fills 'Zip' and clicks Next; the application stays on the form with the alert 'This customer is blocked'. Result: outcome 'completed', finished(result) true, the alert still on the screen. use-assist.ts then records 'Synforma did \"…\"' with outcome completed and the audit entry 'assist completed'. Get It Done records 'Synforma handled …' in the same way. The branch fixed this for a commit, not for a routine step.",
+     "suggested_fix": "Let the runner report that the last click of a step was refused and nothing was repaired, and let finished() return false for it."
+    },
+    {
+     "id": "R3-11",
+     "title": "The end of a guided run repeats what was performed when the control's name holds the person's choice",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/engine/judgment.ts endText (replace(submittedText(result.consequential), '') compares the filtered error with unfiltered names)",
+     "evidence": "b.ts Y4: first commit 'Save deal for Tom Reyes' performed, run stops before the second. endText gives: '… \"Save deal for [Decision-maker]\" was already performed in this run. \"Save deal for Tom Reyes\" was already performed in this run.' One action reads like two.",
+     "suggested_fix": "Return the reason and the sentence about what was performed as two fields of the result instead of cutting one out of the other."
+    },
+    {
+     "id": "R3-12",
+     "title": "The filter rewrites step titles and labels that only share a word with an answer, for every later run of the program",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/engine/judgment.ts PersonValues.in (SENTENCES includes 'title' and 'message'; labels are treated as the application's text); lib/synforma/store/person-values.ts (one filter per program, kept across runs)",
+     "evidence": "b.ts Y6: after the answer 'Qualification' for 'Stage', a step_entered event is stored as {\"title\":\"[Stage]\"} with message '[Stage]', and 'Requirement 2 (\"Qualification notes recorded\")' becomes 'Requirement 2 (\"[Stage] notes recorded\")'. 'Qualification' is a real step title of the CRM plan.\nc.ts Z5: after 'Approved', a later simulated run stores the title '[Funding stage] vendors' and the label '[Funding stage] by'.\na.ts X4b: 'Budget status confirmed (Approved or Allocated)' is stored as '([Status] or Allocated)'. Because the requirement's text is stored elsewhere in full, the gap shows what the person answered.",
+     "suggested_fix": "Do not filter text the program already stored before the answer: step titles, requirement texts, outcome labels. Put the known texts of the program into the filter as exceptions."
+    },
+    {
+     "id": "R3-13",
+     "title": "A Get It Done approval is not bound to the values it showed",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/engine/runner.ts gate / changedSince (ctx.shown is set only by the runner's own request); components/employee/guide/use-get-it-done.ts commitNow passes the control alone",
+     "evidence": "a.ts X10: liveCommit taken while Amount is '5', then the form holds '5000', then the commit run with policy.approved and leave []: completed, 0 further requests, saved {Amount:'5000'}. ENGINE.md says 'An approval counts for the values it showed: where the form holds something else by the time of the click … the request is shown again'. That holds for the runner's own request (c.ts Z11: asked a second time), not for this one.",
+     "suggested_fix": "Pass the values that were shown together with the approved control, and let the gate compare them as it does for its own request."
+    },
+    {
+     "id": "R3-14",
+     "title": "Thirteen rules of this lens can be broken with the unit specs I ran still passing, and two of the guide's rules have no check I could find anywhere",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "verify/judgment.spec.ts, verify/judgment-rules.spec.ts, verify/trust.spec.ts, verify/undo.spec.ts, verify/demo-judgment.spec.js, verify/employee-guide.spec.js",
+     "evidence": "mut.py broke one rule at a time in a private copy and ran the judgment, judgment-rules, undo and text specs; the survivors that have no caller in a component ran again with trust added. These survive both times:\n1 BY_FIELD in PersonValues.in: a field named with one small word, e.g. 'state', in a payload.\n2 Curly quotes in sentence().\n3 storedApproval filters key, name and label of other fields.\n4 storedApproval filters the payload keys of other fields.\n5 addSignal filters evidence.\n6 addAudit filters action.\n7 importJSON forgets the old filter.\n8 resetAll forgets the old filter.\n9 decidedKeys uses the live name of a decided entry.\n10 noteJudgmentValues skips a placeholder.\n11 see(): text a person types in a field that was left is kept out of events.\n12 approvalCovers compares the address.\n13 approvalCovers compares the class.\nRules in the callers that no unit spec catches, and for which I found no browser check by reading the specs: use-guide-run.ts calls noteJudgmentValues; use-get-it-done.ts shows asHeldNow (no spec edits a routine field and reopens the approval, which is why R3-1 and R3-2 passed); the values passed by use-assist.ts and use-get-it-done.ts; `leave` in the commit step. I did not run the browser specs against broken copies, because that needs a build. 46 of the other rules I broke were caught by a unit check.",
+     "suggested_fix": "Add a case for each of the thirteen, and one browser case in employee-guide.spec.js: Get It Done, 'Let me finish first', edit a routine field, reopen on that screen and again on Review, then read the dialog, the stored events and the saved record."
+    }
+   ],
+   "checked_and_sound": [
+    "The five applications on the production build through /dev/engine (apps.js): crm, billing, data and erp complete on both interface versions with 5 requirements met. The CRM asks one question with its two fields on each version; billing, data and erp ask none. The assistant's two result lines fell outside the output I read, so I make no claim about it.",
+    "Sources in those approvals agree with what happened: person for the two CRM answers, suggested for untouched context, rule for made-up values, statement for the planned confirmation box of billing, data and ERP, application for the opportunity name the CRM fills.",
+    "Who wrote the context: undefined, empty and near-miss personKeys (deliveryDate, decision_makers, decisionMakerName, DecisionMaker2) all lead to a question. Only the exact words of the field name are used without asking ('decisionMaker', 'Decision maker?').",
+    "By reading: a program stored before this change, the older prefs.context fallback, switching the application and a page opened again never add person keys. use-mission-session, use-discovery, use-act-run, use-guide-run and use-synthetic-runs all take them from personKeysOf or from the form's own edits.",
+    "A suggestion that differs from today's suggestion is not taken for a person's entry.",
+    "Stored approvals, events and audit of a Mission Control style run, denied and granted, without the person's values for select fields; the same for the exported file.",
+    "Approval bound to the live control: a commit that turns into 'Delete opportunity' under the same key while the approval is open is not clicked; the run ends with 'Autonomy Contract: never'.",
+    "Values that change while the runner's own approval is open lead to a second request with the new value before anything is clicked.",
+    "Undo after a denied approval restores both values the person had given (2 restored, 0 skipped).",
+    "A simulated person still fills judgment fields, is asked nothing and completes. A form without a judgment requirement completes with one approval and no question.",
+    "Diagnosis of a struggle in the guide reads the signal after the store has filtered it, and the rule-based hypothesis texts quote no alert.",
+    "All 12 unit spec files pass in an unchanged copy. The working copy is unchanged at fa920fe."
+   ],
+   "spec_gaps": [
+    "The second-pass document does not say what a routine value the person typed over counts as: whose it is, how the approval shows it, and that it may not enter an event. R3-2 comes from that gap.",
+    "It does not say whether an approval given outside the runner (Get It Done) is bound to the values it showed, or only to the control.",
+    "It asks for every occurrence of a value of three characters or more to be replaced; ENGINE.md narrows that to the same capitals for one-word values. One of the two has to give way, and the list of limits in OPERATIONS.md should say which.",
+    "It does not say whether what a person enters by hand in a guided run is 'what a person decided' from the moment it is typed, or only once a run or a complaint touches it. The code does the second.",
+    "A disabled field that is a judgment only by its own words, e.g. 'Funding stage' = Approved without a flagged requirement, is neither asked about nor named in the approval (c.ts Z9). ENGINE.md covers a disabled field only for a flagged requirement.",
+    "An answer the application shows in another form ('48.000,00 €' for 48000, '05/03/2027' for 2027-03-05) ends the run as 'the field did not take the value given' (c.ts Z3). It is the safe side, but the sentence is not true, and the documents mention only review screens that do not repeat an answer.",
+    "After 'Let me finish first' on the CRM, going back and forward brings the acknowledgement dialog up again, and the prepared commit then ends with 'Could not find an element for \"Create opportunity\"'. By reading, the prepared actions start at the commit, as on the base. No document says what the person should do there.",
+    "No document says that a person's choice made through a tab or a toggle button cannot be put back by Undo."
+   ]
+  }
  }
 ]

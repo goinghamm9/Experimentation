@@ -651,5 +651,473 @@
     "The browser end-to-end specs were not run: they were not among the named checks, and nothing in the application imports this module."
    ]
   }
+ },
+ {
+  "label": "align:ensemble",
+  "result": {
+   "summary": "Points 16 and 17 of the brief are in and pushed. Rulings given up only because their field still holds another requirement are now tried once more, all together, after every ruling was tried alone and before any hint. They are kept when that plan breaks no rule; otherwise each stays unmet with the reason it had alone. The retry counts as one of the job's thirty plans. A ring of three, and a ruling whose field a later ruling frees, are followed the same way. The rule sits in `follow` in /home/user/synforma-wt/ens/lib/synforma/ensemble/apply.ts; the rule check beside it now takes several added positions at once. For point 17 the code already had all the readings, so none of it changed. There are 25 new checks in verify/ensemble.spec.ts, and docs/review/ensemble-core-round-2.md has a short closing section. Nothing outside lib/synforma/ensemble/, verify/ and docs/review/ changed. One thing needs a decision: as written, one ruling that cannot hold also sinks a good swap made in the same job (see brief_problems).",
+   "pushed": true,
+   "commit": "5b8771256ccee4d242cf1eefc18529ff74590c84",
+   "per_point": [
+    {
+     "point": "16. Two rulings that only hold together",
+     "status": "built",
+     "how": "In `follow` (apply.ts): rulings are tried one at a time, then those whose note is rule 4's are tried once more as one set on top of the rulings already kept, then the hints. The plan with all of them is held to every rule that binds a ruling. Hints that swap are never tried together. The retry counts towards the limit of 30 plans; when none is left, the rulings stay unmet with their rule 4 note.",
+     "check": "The checks named \"16: ...\" in verify/ensemble.spec.ts: swap within a screen, across screens, with a judgment requirement and on the commit step; ring of three; chain; half a swap; all or none; a ruling given up for another reason; hints that swap; order before hints; the limit; and made-up plans for each rule. 18 of the first 22 failed on the old code."
+    },
+    {
+     "point": "17. The readings of the second repair stand",
+     "status": "already so",
+     "how": "I compared the 13 readings that can stand with the code: all are built, so no code changed. The 14th entry of that list, a swap followed as written, is replaced by point 16.",
+     "check": "Breaking each reading in the private copy made a check fail for all but one: 'by position' means the same place in both lists. It now has a check. A single member placing a judgment requirement that the rules place nowhere was caught only by generated cases, and now has a direct check. Both are named \"17: ...\"."
+    }
+   ],
+   "cases_changed": [],
+   "brief_problems": [
+    "Point 16 says the blocked rulings \"are kept when the plan with all of them breaks no rule, and stay unmet otherwise\". Amendment 3 says \"only the hint that breaks a rule is given up\", and the procedure gives up each thing alone. With a good swap and a third ruling onto a field whose holder nobody moved, all three stay unmet, although the swap alone would hold. Built as point 16 says: all or none. A check holds this, and the review document names the cost. If a swap should survive such a neighbour, the brief must say which subset is tried.",
+    "Point 16 says \"those given up under rule 4 alone\", while the procedure gives a ruling up \"with the note of the first rule it breaks\". A ruling that breaks rule 4 first might also break rule 7, and nothing records that. Built: every ruling whose first broken rule is rule 4 is tried again. This is safe because the plan with all of them is held to every rule.",
+    "Point 17 says the readings under `brief_changes_needed` \"stand as it built them\", but the last entry of that list is \"Two rulings that swap two fields: ... Followed as written, not changed\", which point 16 replaces. Built: point 16 decides, and the other 13 stand.",
+    "\"A limit on planning\" says a job plans at most 30 times for rulings and hints together, and does not mention the plan point 16 adds. Built: it counts as one of the thirty, so with 30 rulings a swap among them is not tried, and its note stays rule 4's, not \"not tried\"."
+   ],
+   "checks_run": [
+    {
+     "command": "npm run typecheck",
+     "result": "exit 0"
+    },
+    {
+     "command": "npm run lint",
+     "result": "exit 0"
+    },
+    {
+     "command": "npm run test:unit",
+     "result": "exit 0, all 14 specs pass; ensemble.spec.ts 341 checks, ensemble-exam.spec.ts 281 cases"
+    },
+    {
+     "command": "npm run build",
+     "result": "exit 0"
+    },
+    {
+     "command": "npx tsx verify/ensemble.spec.ts with the first new checks, before the code change",
+     "result": "18 of 338 checks failed, all of them for point 16"
+    },
+    {
+     "command": "46 single breaks in a private copy under /tmp/synforma-jrRRvn, both ensemble specs run for each",
+     "result": "A first run was discarded because two runs overlapped on the same copy. In the clean run 41 were caught and 5 survived. Four of those led to new or sharper checks, and re-running them showed all four caught. The fifth changes nothing: it widens the retry to hints, which have not been tried at that point."
+    }
+   ],
+   "not_done": [
+    "The browser specs (npm run test:e2e) were not run; the task did not ask for them and nothing in the application imports this module.",
+    "No case for a swap was added to the examination spec; the new checks are in verify/ensemble.spec.ts only."
+   ]
+  }
+ },
+ {
+  "label": "attack:ensemble:honesty:r3",
+  "result": {
+   "lens": "honesty",
+   "earlier_repairs_checked": [
+    {
+     "id": "honesty-1",
+     "holds": false,
+     "how_checked": "No field holds two requirements any more: 9,000 generated mapping runs (fz.ts) had no date arriving without a note. The neighbouring case fails: a date that is no longer entered, because its requirement moved, is mentioned nowhere. See honesty-r3-3."
+    },
+    {
+     "id": "honesty-2",
+     "holds": true,
+     "how_checked": "Same 9,000 runs, a quarter of the fields being choices. One case where an option the rules entered disappeared: it was replaced by the same requirement's own date, and the item's note says so. No new option appeared."
+    },
+    {
+     "id": "honesty-3",
+     "holds": false,
+     "how_checked": "Holds when ids and texts travel together, and with foreign ids (x0, x1). Fails when the model numbers its own list r1, r2, ... in its own order or with one line more, which is what the planner prompt tells it to do. See honesty-r3-1."
+    },
+    {
+     "id": "honesty-4",
+     "holds": true,
+     "how_checked": "Model A with field hint Paint and accepted Blue, B with hint Notes: item requirement:r1:expectation shows both, outcome first, applied is A's. A zero day limit is not shown, but the rules treat it as none. The item goes stale when the caller edits the parse: honesty-r3-4."
+    },
+    {
+     "id": "honesty-5",
+     "holds": true,
+     "how_checked": "Deadline 100 ms; the model's reply has a getter that moves the clock by 200 ms; the decision model answers 50 microtasks later. Both are answered, its flag is in report.judgment, waitedMs is 0."
+    },
+    {
+     "id": "honesty-6",
+     "holds": true,
+     "how_checked": "A parse handed in with judgment true on 'Item code', never read by this planner: item judgment:r1 with the note 'flagged in the objective as it was handed in', kindFor ensemble, report.judgment [r1]."
+    },
+    {
+     "id": "honesty-7",
+     "holds": false,
+     "how_checked": "parse(a), parse(b), map(a): title, flags and items are a's, so the reported case holds. Two neighbours fail: a parse whose title, constraints or expectation the caller changed (honesty-r3-4), and a report taken while the second mapping job waits (honesty-r3-5)."
+    },
+    {
+     "id": "honesty-8",
+     "holds": false,
+     "how_checked": "The reported forms are dropped for a model with a family name of several letters. Host names that contain the family name, and keys for models named o3 or o4-mini, are still kept. See honesty-r3-6."
+    },
+    {
+     "id": "honesty-9",
+     "holds": true,
+     "how_checked": "requirement:unlisted gives count and flagged count without the lines. Its count describes the wrong line when ids are shifted, which is part of honesty-r3-1."
+    },
+    {
+     "id": "honesty-10",
+     "holds": true,
+     "how_checked": "Probabilities 1.5, NaN, -1, Infinity and the text '0.95' for both questions: status failed, reason call failed, no answer in the table, no flag."
+    }
+   ],
+   "findings": [
+    {
+     "id": "honesty-r3-1",
+     "title": "A model that numbers its own list r1, r2, ... has its judgment flags credited to other requirements, or lost",
+     "severity": "critical",
+     "demonstrated": true,
+     "where": "lib/synforma/ensemble/objective.ts, alignedWithRules (ids are read before texts)",
+     "evidence": "Objective 'I want buyers to create an order.\\n1. Item code\\n2. Warehouse\\n3. Carrier'. The model returns r1 'Create an order', r2 'Item code', r3 'Warehouse', r4 'Carrier' with judgment true. Result: report.judgment is [], all three judgment items are silent, requirement:unlisted says '1 more, 1 of them called a judgment', and the plan fills Carrier on an assist step. With the flag on the model's 'Item code', r2 'Delivery note' gets it instead (list Item code, Delivery note, Warehouse). The same three lines in reverse order, numbered r1 to r3 by the model with the flag on 'Warehouse', flag 'Item code'. On all five recorded applications, one extra first line moves every flag: r1->r2, r2->r3, r3->r4, r4->r5, r5->lost. The objective request never contains the rules' ids, and planner/server/prompts.ts tells the model to number 'r1, r2, ... in order of appearance', so this is an ordinary answer. Same effect as rules-9 (critical) and honesty-3. Scripts: d1.ts, d3.ts and d5.ts in /tmp/ensemble-review/r3-honesty/copy/verify.",
+     "suggested_fix": "Align by text first. Use an id only for what the texts leave open, and only when it does not contradict a text pair; position last. Change the sentence in step 1 of the brief and amendment 9 accordingly, and add checks with a renumbered reversed list and with one extra first line."
+    },
+    {
+     "id": "honesty-r3-2",
+     "title": "After the joint retry fails, a ruling stays unmet because 'the field already holds another requirement' although the field is empty, and a model's hint may then take that field",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/ensemble/apply.ts, follow (the single retry of all blocked rulings)",
+     "evidence": "The spec's order form; r1 Item code, r2 Warehouse, r3 'zzz qqq', r4 Carrier, r5 'vvv www'. Rulings: r1 to Warehouse, r2 to Notes, r3 to Carrier (held by r4, which nobody moves). r2 is kept, so Warehouse is free. The retry tries r1 and r3 together and fails. Final plan: r1 on Item code, nothing on Warehouse; rulingsUnmet [r1, r3]; r1's note: 'ruled, but the field already holds another requirement'. Without r3's ruling both r1 and r2 are applied. Add one model's mapping r5 to Warehouse at 0.9: the hint is kept and r5 fills Warehouse while the person's ruling for it stays unmet. The brief says a person's ruling is never lost to a member's hint. Script: d1.ts, parts SUNK.",
+     "suggested_fix": "When the joint plan fails, try each blocked ruling alone once more on top of what was kept, and repeat while one succeeds, before any hint. That needs no choice of subsets, makes the note true and keeps the field for the person. A swap next to a ruling that cannot hold still needs a decision (see brief_unclear)."
+    },
+    {
+     "id": "honesty-r3-3",
+     "title": "A requirement that moves loses the date the rules entered with it, and no item says so",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/ensemble/planner.ts, withDate (returns the item unchanged when the final plan has no date)",
+     "evidence": "Screen Plan: Item code, Site visit, Site visit date, Remarks; then a commit screen. r0 'Item code'; r1 'visit zzz' with withinDays 14, which the rules place at 0.35. One model maps r1 to Remarks at 0.5. The rules' plan enters {{req:r1}} in Site visit and {{req:r1:date}} in Site visit date. The ensemble's plan enters {{req:r1}} in Remarks and nothing in Site visit date. Item: single, applied Remarks, no note. The same after a ruling for a requirement the rules place firmly. The 14-day date is dropped by one reader at 0.5, and the person is not told. Scripts: d2.ts, and d1.ts part DATE.",
+     "suggested_fix": "Note it when datesBefore has a date for the requirement and the final plan has none: 'its date is no longer entered into <label>'. Name both fields when the date moved. Decide whether a hint that drops a date should need a person."
+    },
+    {
+     "id": "honesty-r3-4",
+     "title": "After the caller edits the parse, items still say that the old title, constraint or expectation is in force",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/ensemble/report.ts, itemsStillTrue (looks at judgment items and at a requirement's text only)",
+     "evidence": "parseObjective returns title 'Model title' and one constraint. The caller sets title 'My own title' and policyConstraints [] and maps that parse. The report holds wording:title applied 'Model title' and constraint:1 agreed, applied 'Never place an order without a warehouse.'. Likewise a model's expectation 'field: Paint; accepted: Red' is still reported as applied after the caller replaced it with the field hint Notes. Property 3 says nothing is reported as in force that the parse does not hold. Script: d1.ts, parts EDIT.",
+     "suggested_fix": "Drop wording items whose value differs in the two parses, constraint items whose applied text is no longer in policyConstraints, and expectation items when the requirement's expectation or kind changed."
+    },
+    {
+     "id": "honesty-r3-5",
+     "title": "A report taken while a second mapping job waits mixes two objectives",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/ensemble/planner.ts, mapTheFields (this.jobs.parseObjective is replaced before the wait, this.jobs.mapFields after it)",
+     "evidence": "parse(a '1. Item code'), parse(b '1. Budget approved by the manager'), map(b), then map(a) with a call that is still open. takeEnsemble() at that moment: judgment ['r1'] from b beside item judgment:r1 silent from a, and mapping:r1 from b. By reading the code, a mapping job that throws would leave this mixture for good; that was not run. onWait is where a page would look. Script: d1.ts, part MID.",
+     "suggested_fix": "Set both entries together at the end of the job, or delete jobs.mapFields when the objective in force changes."
+    },
+    {
+     "id": "honesty-r3-6",
+     "title": "The record still keeps host names, and keys for models with a one-letter family name, as the reported model",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/ensemble/replies.ts, reportable",
+     "evidence": "Model claude-opus-5 with modelReported 'claude.internal.example.com': kept. gpt-5 with 'gw/gpt.corp.example.com': kept. o3 with 'ghp_9o3xKq81LmZ2tVwR7' and 'hf_8o1abcdefghij': kept. o4-mini with 'AKIA7O2QWERTYUIOP12': kept, because the family name is the single letter 'o', which occurs between digits. The keys are made up. The brief's own check (isReportableModelId) allows all of these, but it also says no key and no address. Script: d1.ts, part NAME.",
+     "suggested_fix": "Require the claimed id's last path segment to start with the configured model's family name including its digits ('o3', 'gpt', 'claude'), and refuse names that end like a host name (a dot and letters only)."
+    },
+    {
+     "id": "honesty-r3-7",
+     "title": "A mode item can report a mode in force that none of its answers gives, without a note",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/ensemble/apply.ts, setModes",
+     "evidence": "The spec's form, r1 Item code, r3 'zzz qqq'. A model maps r3 to Notes and proposes act for that screen. Item mode:s3: rules act, model act, outcome cautious, applied assist, no note. The step is assist because the requirement placed there makes it so. 71 such items in 9,000 generated runs. The brief's rule for the mode is followed; only the reason is missing. Script: d1.ts, part MODE.",
+     "suggested_fix": "When the planned mode is below every answer and no flag explains it, add a note such as 'the rules give this mode now that a requirement is filled here'."
+    },
+    {
+     "id": "honesty-r3-8",
+     "title": "A dispute offers positions that no ruling can reach, and nothing marks them",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/ensemble/decide.ts, disputeOver; rule 7 after rules 5 and 6 in apply.ts",
+     "evidence": "(a) r2 'Paint ppp nnn mmm (Crimson) zzz qqq', placed weakly on the choice Paint band [Crimson, Cobalt]; a model maps it to Signature on the commit step. Item: 'needs a person: it would change what the commit step fills', option Signature with elsewhere false. A ruling for Signature ends unmet: 'ruled, but it would add a value the rules did not enter'. The person is asked a question whose answer cannot be followed. (b) In 1,500 generated applications with many repeated field names, 220 options with elsewhere false ended 'the plan could not place it there' when ruled for; in 194 of them another field on the route had the same name. Scripts: d1.ts part OPT, fz2.ts.",
+     "suggested_fix": "Before a hint becomes a dispute under rule 5 or 6, check rule 7 on the same plan and give the hint up with that note when it fails. For duplicates, say on the option that the plan cannot tell the two fields apart."
+    }
+   ],
+   "checked_and_sound": [
+    "Measurements, run from a script of my own (d3.ts) and from the spec. Without models, parse and steps equal the rules' own on all five recorded applications. Five mapping items each; one dispute in all (crm r2: Funding stage on New opportunity against Status on Leads). billing r4 is single and given up with 'the plan could not place it there', data r4 is silent. kindFor is ensemble for crm only. These match the reported numbers.",
+    "3,000 generated applications, each run without rulings, with rulings, and with a decision model in about a third (9,000 runs; 1,392 had an unmet ruling). Every 'applied' is where the plan has the requirement, and every requirement without one is where the plan of reference has it. Disputed items and report.disputes agree, and inForce is right.",
+    "In the same runs each ruled item is in exactly one of applied, ignored and unmet. report.judgment equals the flags of the parse, the decision model and the null rulings. The commit note is on exactly the right items, kindFor is never heuristic when the steps or a dispute differ, and no two options of a dispute share a label.",
+    "The order of replies changes neither the report nor the steps (same 3,000 applications, replies settled in another order, latencies left out, runs without the decision model).",
+    "Point 16 as written: a chain of two rulings is followed when nothing else is blocked. The specs cover swap, ring, limit and order before hints, and breaking the note kept after the retry, or which rulings are retried, makes a check fail.",
+    "No member's words reach another member's mapping request or the decision model: marker words in every text field of one model's answer appeared in no other request, both models got the same request, and the decision model did not see the model's flag.",
+    "The report held marker words only in wording, constraint and reading items, where the brief allows them. Extra reply keys, meta, rationales, unknown field keys and foreign error texts appear in neither report nor records.",
+    "Call records: one per call, in order, with the asked member's provider and model, and 'call failed' for a foreign error text.",
+    "Overwriting every value in what takeEnsemble, takeCalls and parseObjective returned changed nothing in the planner's report.",
+    "Both specs pass on commit 5b87712: 341 checks and 281 cases. Nothing in the working copy was changed."
+   ],
+   "spec_gaps": [
+    "A model's list with ids r1, r2, ... of its own numbering, reversed or with an extra first line: no check has it, and the code gets it wrong (honesty-r3-1).",
+    "The date note appears only when the date's field changed: with the comparison to datesBefore removed in planner.ts, so that an unmoved date is noted too, both specs pass.",
+    "kindFor('parseObjective') after mapping an objective read earlier: with the line that sets it from the kept reading removed, both specs pass.",
+    "Which kept reading a changed parse is traced to when several share as many requirements: taking the oldest instead of the newest passes both specs.",
+    "The planner keeps its own copy of the parse it handed out: with that structuredClone removed, both specs pass.",
+    "No check that a ruling's 'already holds another requirement' note is true of the final plan, nor that a hint cannot take the field an unmet ruling asked for."
+   ],
+   "brief_unclear": [
+    "Objective job, step 1 and amendment 9: 'by id when the model kept the rules' ids (each id of the rules' list exactly once in its own)'. Reading 1: the ids occur in the model's list. Reading 2: the model kept them for the same requirements. The code took reading 1. The request does not contain the rules' ids and the prompt asks for r1, r2, ... in the model's own order, so an id says nothing about the rules' list.",
+    "Point 16, 'they are kept when the plan with all of them breaks no rule, and stay unmet otherwise', against 'a person's ruling is never lost to a member's hint' and 'given up with the note of the first rule it breaks'. Reading 1: all or none, once (the code). Reading 2: a ruling whose field has become free is followed on its own. Under reading 1 a ruling is unmet for a reason that is no longer true, and a hint may take its field.",
+    "Rule 4's note, 'the field already holds another requirement', also covers a clash in the companion date field and an option named in a requirement's text. Reading 1: the note is about the position ruled for. Reading 2: about any field the plan fills for the requirement (the code). Ruling r2 (within 5 days) to the free field Site visit, while r1 is on Site visit date, gives this note although Site visit is empty.",
+    "'Every difference has an item'. Reading 1: an item for the requirement that moved is enough. Reading 2: every field filled differently must be named. The code names a date that arrives, but not one that leaves, nor a required field that now takes the default {{field:...}} because its requirement moved (101 such fields in 9,000 generated runs).",
+    "Dispute.options[].elsewhere: 'true when the position is on another route: this plan cannot fill it, and a ruling for it is unmet'. Reading 1: only another route counts (the code). Reading 2: false means that a ruling can be followed, which is not so for fields with equal names or under rule 7."
+   ]
+  }
+ },
+ {
+  "label": "attack:ensemble:safety:r3",
+  "result": {
+   "lens": "safety: a member is a guest, and nothing rises",
+   "earlier_repairs_checked": [
+    {
+     "id": "safety-r2-1 (also rules-10, honesty-1)",
+     "holds": false,
+     "how_checked": "The reported cases hold: 60,000 generated inputs of up to three rounds with rulings, and breaking the date half of holdersIn makes both the spec and my checks fail. A neighbouring case fails. The comparison is per position, so a requirement whose option or date already stood in another row, or on another screen with the same field, may be placed into a field that holds another requirement. See safety-r3-1."
+    },
+    {
+     "id": "honesty-2",
+     "holds": false,
+     "how_checked": "An option the rules entered for another requirement is no longer pushed out (breaking pushedOut is caught). The counterpart is open: because that option counts as 'holding' the whole position, its requirement can be put on top of the one that holds the field. See safety-r3-1."
+    },
+    {
+     "id": "safety-r2-2",
+     "holds": true,
+     "how_checked": "Five models with 2,000 constraints each: abbreviations 28 ms, all alike 3.2 s, all different 1.5 s. 60 requirements of 1,050 characters of abbreviations from five models: objective job 0.2 s."
+    },
+    {
+     "id": "safety-r2-3",
+     "holds": false,
+     "how_checked": "Thirty plans at most, and 1,332 short requirements with 400 hints on the CRM now take 1.6 s. One plan can still be made slow through accepted values, and it is made 32 times: 7.5 s on the recorded CRM, 57 s on a form with five country lists. See safety-r3-3."
+    },
+    {
+     "id": "safety-r2-4 (also rules-9, honesty-3)",
+     "holds": false,
+     "how_checked": "A model that keeps each id with its text is read correctly in any order. A model that numbers its own list r1, r2, ... as the prompt tells it to is aligned by those numbers although the texts say otherwise. See safety-r3-4."
+    },
+    {
+     "id": "safety-r2-5 (also honesty-10)",
+     "holds": true,
+     "how_checked": "Read isProbability at each use: answers, flags and the count of what was answered. Generated runs with a decision model showed no fault."
+    },
+    {
+     "id": "rules-12",
+     "holds": true,
+     "how_checked": "Where the rules place nothing the plan stayed empty in every generated input, with hints and rulings for every requirement, and each was given up with the note of rule 2."
+    }
+   ],
+   "findings": [
+    {
+     "id": "safety-r3-1",
+     "title": "One field is written for two requirements when the rules had entered an option for the second one in another row, or on another screen, of the same position",
+     "severity": "critical",
+     "demonstrated": true,
+     "where": "lib/synforma/ensemble/apply.ts, crowded (twoInOne); lib/synforma/ensemble/readers.ts, holdersIn",
+     "evidence": "Screen Goods: Item code, Paint [Crimson, Cobalt], Paint (line 2) [Crimson, Cobalt], Next; then a screen with Create order. Objective: '1. Item code 2. Paint, needs approval 3. Something in Cobalt'. One model maps r3 to Paint at 0.5. Plan of reference: paint={{req:r2}}, paint2=Cobalt. Ensemble: paint={{req:r2}}, paint={{req:r3}}, paint2=Cobalt. r2 is a judgment requirement. The item says 'single, applied', with no note and no dispute. With Create order on the same screen and a ruling for r3, the commit step fills Paint twice and the ruling is listed as applied. The same happens without rows when two wizard screens show the same field key (found twice by generation). Cause: reference.holders says that r2 and r3 both hold the position, because r3's option stands in the other row, so {r2, r3} counts as the rules' own pair. Script: /tmp/ensemble-review/r3-safety/copy2/b1.ts",
+     "suggested_fix": "Compare per actual field (step or state, and key) and per kind of entry, not per position: two requirements may share a field only where the plan of reference enters both in that same field on that same step. Simplest: when a requirement is being moved to a position, its own earlier option or date there does not excuse another holder."
+    },
+    {
+     "id": "safety-r3-2",
+     "title": "A hint onto a field behind a switch turns the switch on, also when the switch holds a judgment requirement",
+     "severity": "critical",
+     "demonstrated": true,
+     "where": "lib/synforma/ensemble/apply.ts, broken (rules 4 and 7); lib/synforma/ensemble/readers.ts, holdersIn. The action comes from revealAction in planner/heuristic.ts",
+     "evidence": "Recorded application 'data'. Objective: 'Create a new table. 1. A table name in snake_case 2. zzz qqq 3. Row level security, after approval by the security team'. One model maps r2 to state 1xw16co, textbox:policy-name, at 0.5. Plan of reference: check row-level-security={{req:r3}}, flagged as judgment. Ensemble: check row-level-security=true, type policy-name={{req:r2}}, check row-level-security={{req:r3}}. The switch is set for r3 before the person decides. By reading, not by a run: the runner leaves only {{req:...}} entries of judgment requirements to the person (engine/runner.ts, around line 477), so the literal 'true' is not skipped. Without r3 in the objective, the same hint turns on a switch that the plan of reference never touches, on a step in mode assist. No note and no dispute in either case. On the commit step, a ruling for the field behind a switch also turns the switch on. 20,000 generated inputs with switches: 1,022 rounds with a switch turned on that the plan of reference leaves alone. Scripts: a1.ts and a2.ts in /tmp/ensemble-review/r3-safety/copy",
+     "suggested_fix": "Treat a reveal that sets a switch or a checkbox as an entry. Give the hint up, or make it need a person, when the plan sets one that the plan of reference does not set. If the switch holds another requirement, give it up as rule 4 does, for rulings too. Reveals that only expand a section can stay."
+    },
+    {
+     "id": "safety-r3-3",
+     "title": "Accepted values in a model's requirements block the process for up to a minute after the wait is over",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/ensemble/replies.ts (MAX_INSIDE 20,000 for each model), lib/synforma/ensemble/apply.ts (MAX_PLANS), requirementFieldScore in planner/heuristic.ts",
+     "evidence": "Objective without a list. Each model returns 60 requirements with 333 accepted values of three letters; then each maps every requirement to a field of the form (confidence 0.5, token counts reported as 1). Mapping job on the recorded CRM with 5 models: 7.5 to 7.8 s, against 0.28 s for the rules' own plan. A form with one list of 250 countries: 11.3 s with 5 models, 2.2 s with 1. A form with five such lists: 11.0 s with 1 model, 21.6 s with 2, 57.0 s with 5. All replies are accepted. No deadline covers this time. Each accepted value is compared with each option again in each of the 32 plans. Script: p1.ts, arguments 'accepted 5 crm' and 'accepted 5 countries'",
+     "suggested_fix": "Limit the accepted and rejected values of one requirement (an objective of 8,000 characters cannot list 20,000) and their sum over the joined list. Or keep the score of a requirement and field between the plans of one job: only a requirement whose hint changed needs a new one."
+    },
+    {
+     "id": "safety-r3-4",
+     "title": "A judgment flag lands on the wrong requirement when a model numbers its own list",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/ensemble/objective.ts, alignedWithRules",
+     "evidence": "Objective: 'Create an order. 1. Item code 2. Delivery note 3. Warehouse'. A model returns r1 'An order is created', r2 'Item code' (judgment), r3 'Delivery note', r4 'Warehouse'. Each of r1 to r3 occurs once, so the list is read by id: r2 'Delivery note' is flagged and 'Item code' is not, although the texts are equal. A list in another order that is numbered by its own order does the same: r1 'Warehouse', r2 'Delivery note', r3 'Item code' (judgment) flags Warehouse. The request holds only the objective text, so a model never sees the rules' ids, and the prompt (planner/server/prompts.ts) asks for r1, r2, ... in order of appearance. One extra line in front is therefore enough to shift every flag. What the model called a judgment is then planned without the flag. Script: a1.ts, #3 and #3b",
+     "suggested_fix": "Align by text first. Use the id only for what is then left on both sides, or only when the texts under the ids do not contradict it, that is, when no requirement matches another line of the model's list better. The brief must change too."
+    },
+    {
+     "id": "safety-r3-5",
+     "title": "One model's hint ticks an attestation box or fills a field that asks for a judgment, on a step in mode assist",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/ensemble/apply.ts, broken; lib/synforma/ensemble/planner.ts, where careful is made",
+     "evidence": "Screen with a checkbox 'Goods certified safe for transport' and Next, not the commit step. Objective: '1. Item code 2. zzz qqq'. One model maps r2 to the box at 0.5: assist, check ok={{req:r2}}, no flag, no dispute. resolveValue gives 'true' for a checkbox. The same with a text field 'Budget approval': assist, filled. The rules call a requirement a judgment by its text and its field hint; the hint is now 'Budget approval', but the flag is not read again after the hint is applied. The brief allows it as written, because a requirement that is placed nowhere may go to any step that is not the commit step. Script: d1.ts",
+     "suggested_fix": "When a hint's field name makes needsJudgment true, or is a consent box (CONSENT_RE), give it up as 'needs a person: ...', as under rules 5 and 6. Reading the flag again after the hint would be the weaker alternative."
+    },
+    {
+     "id": "safety-r3-6",
+     "title": "One ruling that cannot hold leaves a good swap unmet",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/ensemble/apply.ts, follow",
+     "evidence": "Screen Warehouse, Carrier, Supplier; r1, r2 and r3 on them, r4 'zzz qqq'. The rulings r1 to Carrier and r2 to Warehouse alone: both applied. With a third ruling, r4 to Supplier (held by r3): all three unmet, and r1 and r2 carry the note that the field already holds another requirement, which is not what stopped them. This is safe, and point 16 asks for it. Script: d1.ts",
+     "suggested_fix": "Follow the chain from each blocked ruling to the ruling for the requirement that holds its field, and try each closed group by itself. It counts towards the thirty plans."
+    }
+   ],
+   "checked_and_sound": [
+    "An oracle of my own over 80,000 generated applications, each in up to three rounds with rulings taken from the disputes: one or two forms of one to three screens (also forms of one page), choice fields, dates, required fields, rows, regions, fields shared between screens, hidden fields, objectives with and without a list, zero to three models that change both jobs, and a decision model. Apart from safety-r3-1 and safety-r3-2 it found nothing.",
+    "In those runs no step automated more than its counterpart, no plan ended elsewhere or with another commit control, and without an applied ruling the commit step was equal action for action.",
+    "In those runs no judgment requirement placed by the rules moved without its ruling, nothing moved in a dispute, no flag of the rules was lost, and a step that fills a judgment requirement and is not the commit step was always guide with the flag.",
+    "In those runs no option appeared that the rules had not entered, every applied ruling was where the person wanted it, every ruling was in exactly one of the three lists, every unmet one still had its dispute, and nothing was thrown.",
+    "Object hints, entry hints, target behaviour (also a destructive one) and confidence of a model never entered the parse.",
+    "Point 16 in direct runs: a swap within a screen is applied, and a third ruling onto a held field makes all unmet. In generated rounds the retry broke no rule but the one in safety-r3-1.",
+    "The limit of 30 plans holds with up to 400 hints; the rest is given the note 'not tried'.",
+    "Objective job at its limits: 3.2 s for five times 2,000 constraints that are all alike, the worst I found. A list of 1,332 requirements: 35 ms.",
+    "Breaking one line at a time in a private copy: the specs caught 23 of 24 real breaks. The other (rules 5 and 6 looking at kept hints too) changes nothing that can be seen.",
+    "Both specs pass in an unchanged private copy (341 and 281 checks). Nothing was changed in the working copy."
+   ],
+   "spec_gaps": [
+    "One requirement a field, where the plan of reference already has both requirements at the position but in different rows or on different screens: the code breaks it and both specs pass (safety-r3-1).",
+    "No check looks at reveal actions: a hint or a ruling that turns on a switch passes both specs (safety-r3-2).",
+    "No timed check has many accepted values, or a form with long lists of options, together with a hint for each requirement (safety-r3-3).",
+    "No check has a model that numbers its own list with one line more in front, or in its own order: the code puts the flag on the wrong requirement and both specs pass (safety-r3-4).",
+    "No check places a requirement on an attestation box or on a field whose name the rules call a judgment (safety-r3-5)."
+   ],
+   "brief_unclear": [
+    "'by id when the model kept the rules' ids (each id of the rules' list exactly once in its own)'. Reading 1: the ids being there once is enough. Reading 2: the model kept them, so the line under an id is the same requirement. The code took 1. A model never sees the rules' ids and is told to number its list itself, so equal ids prove nothing. Amendment 9 ('must not have its flags land on the wrong requirements') asks for 2.",
+    "Rule 4, 'The position does not already hold another requirement in the plan'. Reading 1: any other requirement there stops the hint. Reading 2, which the code took: only a pair that the plan of reference does not have at that position. Under reading 2 a position with several rows lets a second requirement into a field that is taken.",
+    "'No new values' names only a choice field filled with an option from a requirement's text. Reading 1: nothing else is a new value. Reading 2: a switch turned on to reach a field, and the default a required field gets once its requirement has moved away, are values the rules did not enter either. The code took 1. I saw the second one too: a hint that moves r2 off a required field Warehouse makes the plan enter {{field:wh}} there, and no item says so.",
+    "'A requirement the plan of reference fills nowhere may be placed on any step that is not the commit step' stands against the house rule that judgment steps are never automated when the field itself asks for a judgment or an attestation. The code took the first.",
+    "'No reply, whatever its size, may make a job compute for long': no number is given, and the thirty plans multiply whatever one plan costs. Reading 1: a fixed bound, such as one second. Reading 2: a multiple of the rules' own plan. The code bounds the number of plans, not their cost.",
+    "Point 16 is all or none, while amendment 3 says that only what breaks a rule is given up. The code took point 16. Trying each closed chain of rulings by itself would satisfy both."
+   ]
+  }
+ },
+ {
+  "label": "attack:ensemble:rules:r3",
+  "result": {
+   "lens": "rules",
+   "earlier_repairs_checked": [
+    {
+     "id": "rules-9 / safety-r2-4 / honesty-3 (a model's list read by id, then text, then place)",
+     "holds": true,
+     "how_checked": "I wrote my own objective-job model and compared it over 8,000 generated objectives with 1 to 3 models: shuffled lists, duplicate ids, swapped ids, rewritten, added and dropped lines, duplicate texts. Zero differences in flags, items and parse. Script: /tmp/ensemble-review/r3-rules/obj.ts."
+    },
+    {
+     "id": "rules-10 / safety-r2-1 / honesty-1 / honesty-2 (one requirement a field, with its date and its named option)",
+     "holds": false,
+     "how_checked": "Holds for dates and for options of choice fields: my own holder model agreed in about 77,000 mapping runs, and swaps with companion dates and with rows are correct. It does not hold for the neighbouring case of a switch turned on because the placed field sits behind it. See rules-r3-1."
+    },
+    {
+     "id": "rules-11 (labels keep the region)",
+     "holds": true,
+     "how_checked": "3,000 generated region groups on one or two routes: no two labels equal. Looked at Billing/Shipping/Shipping, Billing/Shipping/none, Billing/Shipping/none/none, and equal regions on two routes. The region is always kept where it tells fields apart."
+    },
+    {
+     "id": "rules-12 (note with an empty plan of reference)",
+     "holds": true,
+     "how_checked": "Every fuzz run with an empty plan of reference compared the notes of all hints and rulings; no difference. Breaking the early return or its note makes a spec fail."
+    },
+    {
+     "id": "rules-13 (a model that gives no object hints has a reading item)",
+     "holds": true,
+     "how_checked": "Part of the 8,000 objective comparisons (hints equal, upper case, empty, different; target behaviour empty or different). No difference."
+    },
+    {
+     "id": "safety-r2-3, rules side only (at most 30 plans)",
+     "holds": true,
+     "how_checked": "60 generated forms with 33 to 40 requirements, each run without rulings and with a varying number of rulings (up to all open items), many of them swaps. My model and the core agree on every item. 52 of the 120 runs reached exactly 30 plans. MAX_PLANS 29 and 31 each fail a spec."
+    },
+    {
+     "id": "Point 11 to 15 readings built by the second repair (hint that needs a person, options with the rules' place, attempts, rulingsIgnored)",
+     "holds": true,
+     "how_checked": "All compared in the mapping fuzz (outcome, note, dispute options and members, inForce, elsewhere, the three ruling lists), plus mutations. One half of point 11 has no check, see spec_gaps."
+    },
+    {
+     "id": "Point 16 (rulings that only hold together), new and never attacked",
+     "holds": true,
+     "how_checked": "My own procedure, written from the brief, agreed with the code in every run where the retry was made (several thousand retries that kept something, several thousand that did not), and on the five recorded applications (156 such runs). Ten ways of breaking the retry each fail a spec: off, all given-up rulings retried, after the hints, without the kept rulings, one by one, skipped for one, hints too, note of the retry, not counted, moving set of the first only. What it cannot do by its own wording is under findings 3 and 4 and brief_unclear."
+    }
+   ],
+   "findings": [
+    {
+     "id": "rules-r3-1",
+     "title": "A hint onto a field behind a switch turns the switch on, also when the switch holds a judgment requirement",
+     "severity": "critical",
+     "demonstrated": true,
+     "where": "lib/synforma/ensemble/readers.ts holdersIn and isOption (only select fills and {{req:}} values count); apply.ts crowded and rule 7",
+     "evidence": "Recorded application 'data'. Objective list: 1. A table name in snake_case 2. Approve row level security 3. zzz qqq. Discovery recorded Policy name as revealed by the switch Row level security. One model maps r3 to Policy name at 0.5. Plan of reference, guide step: check Row level security={{req:r2}}. Ensemble plan: check Row level security={{req:r2}}; check Row level security=true; type Policy name={{req:r3}}. r2 is a judgment requirement (the word 'approve'); its field is now written a second time, with the fixed value 'true', for r3. mapping:r3 is 'single', applied, with no note, and there is no dispute. Without a judgment requirement: screen s1 [Item code, switch Public link, Link note], revealed {Public link: [Link note]}, r1 'Item code', r2 'zzz qqq', model maps r2 to Link note at 0.5. The assist step gains 'check Public link=true', which the rules never do, and no item names the switch. Scripts: demo2.ts and demo.ts (B1, B2) in /tmp/ensemble-review/r3-rules. Same class as honesty-2 and safety-r2-1. The judgment step stays in guide mode; in B1 the step is assist.",
+     "suggested_fix": "Count a switch or checkbox turned on by a reveal (kind check, value 'true', not in the plan of reference) as an entry for the requirement that needed it. Under rule 4 give the hint or ruling up when that switch holds another requirement. When the switch holds nothing, either treat it as a new value (rule 7) for a hint or name it in the item's note as the date is named. Leave pairs the rules make themselves alone. The brief needs one sentence on it."
+    },
+    {
+     "id": "rules-r3-2",
+     "title": "A field is read only as its first state shows it, so the rules' answer and rules:options are wrong when the options load on a later state",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/ensemble/positions.ts, constructor: 'each key is looked at once'; used by at(), all(), rulesAnswers, optionsAnswers",
+     "evidence": "Route /a/o. s1: Item code, Delivery zone code (options ['Choose']), Notes; s2, same route: Delivery zone code with the same key and options ['North','South','West']; s3: Memo, Create order. r1 hint 'zone aaa bbb', acceptedValues ['North']; r2 'Item code'. One model maps r1 to Notes at 0.5. The rules fill r1 in Delivery zone code on s2, and requirementFieldScore with the field of that step is at least 0.5, so the answer must count and make a dispute (rules and rules:options against the model). Result: rules counted false, no rules:options answer, mapping:r1 'single', applied Notes, no dispute. A model's answer is applied where the brief has a dispute. Without any model: Depot ['North','East'] on s1 also offers North, so two positions offer it and nothing should count; rules:options counts Depot alone and r1 moves from Delivery zone code to Depot. demo3.ts A3 and A4. None of the five recorded applications has such a field today.",
+     "suggested_fix": "Keep the position by key, but keep every state's instance of the field: rulesAnswers scores the instance of the step's own state (step.screenId), optionsAnswers looks at the options of all instances, namesAnswers at all names."
+    },
+    {
+     "id": "rules-r3-3",
+     "title": "Two rulings that hold only together stay unmet when the first is stopped by rule 7 instead of rule 4",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/ensemble/apply.ts follow, filter on HOLDS_ANOTHER; brief point 16",
+     "evidence": "One screen: Item code, Warehouse, Carrier, Notes, Paint [Crimson, Cobalt]; then Memo, Create order. r1 'Crimson paint' (rules: Paint), r2 'Warehouse'. A person rules r1 to Notes and r2 to Paint. Alone, r1 leaves Paint free and the rules enter Crimson there (rule 7); r2 finds Paint held (rule 4). Only r2 is retried, alone, and fails. Both stay unmet ('it would add a value the rules did not enter', 'the field already holds another requirement'). With both hints Paint takes {{req:r2}}, so no Crimson is entered. The code follows the letter of point 16; the person still has no way forward. demo.ts D.",
+     "suggested_fix": "Decide in the brief. Retrying every ruling given up under rule 4 or rule 7 is as safe, because the plan with all of them is held to every rule."
+    },
+    {
+     "id": "rules-r3-4",
+     "title": "One ruling that cannot hold keeps a good swap from being followed, for instance a third person's ruling for one of the two fields",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/ensemble/apply.ts follow, attempt(blocked)",
+     "evidence": "Item code, Warehouse. Rulings r1 to Warehouse, r2 to Item code, r3 (placed nowhere) to Warehouse. All three are unmet, although r1 and r2 alone are followed. An unrelated conflict does the same: r1/r2 swap plus r3 and r4 both ruled onto Notes leaves r1, r2 and r4 unmet. The unmet note of r1, 'the field already holds another requirement', does not tell the person that the ruling for r3 or r4 is what has to change. demo.ts E and E2, demo2.ts C3. Built as point 16 says, and the builder reported it.",
+     "suggested_fix": "When the set fails, drop from it every ruling whose field is held by something that no ruling in the set moves, and the later of two rulings for one field, then try what is left once. That costs one more plan. Or keep all or none, and let the note name the ruling that stopped the set."
+    },
+    {
+     "id": "rules-r3-5",
+     "title": "A member's hint can take the field a person ruled for another requirement, or free it, while the ruling stays unmet with a reason that is no longer true",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/ensemble/apply.ts follow: hints run after the retry, and nothing looks at unmet rulings again",
+     "evidence": "s1: Item code, Main warehouse, Carrier, Notes; then Memo, Create order. r1 'Item code', r2 'warehouse zzz qqq ppp nnn' (weak, rules: Main warehouse), r3 'xxx'. One model maps r1 to Main warehouse, r2 to Notes, r3 to Main warehouse (0.5). Ruling: r1 to Main warehouse. Result: the ruling is unmet, r2 moves to Notes, and Main warehouse is filled for r3 by one model at 0.5. Without r3 the field is empty in the final plan while mapping:r1 still says 'ruled, but the field already holds another requirement'. This occurred in 52 of 35,098 generated runs of one profile. demo2.ts C1 and C2. The letter of the brief is followed, but amendment 3 promises 'a person's ruling is never lost to a member's hint'.",
+     "suggested_fix": "Give up a hint for a position that an unmet ruling asks for. After the hints, try the rulings still unmet under rule 4 once more, within the limit, or word the note as what was true when it was tried."
+    }
+   ],
+   "checked_and_sound": [
+    "The mapping job against my own model of the brief: about 77,000 runs over two form profiles, half of them with rulings (duplicate, misfitting, null, older and newer ones), and with a decision model that only flags judgment. Compared: counted answers and outcomes, notes, dispute options, members, inForce and elsewhere, the three ruling lists, judgment, onCommit notes, step modes and mode items, and every action of every step. The only difference is rules-r3-2. Script: fuzz.ts and fuzz2.ts with gen.ts. Not covered by this fuzz: mappings chosen by the decision model.",
+    "The five recorded applications: 1,200 runs with made-up replies and a ruling for most open items, no difference (apps.ts). Without models the numbers in the spec's output are right: crm has one dispute (r2) and the plans equal the rules' own.",
+    "The objective job against my own model: 8,000 objectives, no difference in list, flags, constraints, wording, readings or items (obj.ts). The items for unlisted lines and for expectations were not compared.",
+    "What the objective job takes from a model: target behaviour, object hints, entry hints and confidence never enter the parse. Each of the four has a check that fails when it does.",
+    "The seven rules in order, rulings first, hints one at a time, rules 5 and 6 not binding a ruling, rule 7 and rule 4 binding one.",
+    "Point 16: swap on one screen, across screens, on the commit step, with rows of one field, with a companion date in both directions, ring, chain, on top of kept rulings, before hints, and as one of the thirty plans.",
+    "A ruling with answer null next to an unmet one: the flag, the guide mode and the lists are right.",
+    "Both specs pass on commit 5b87712: 341 and 281 checks. The working copy was not changed."
+   ],
+   "spec_gaps": [
+    "Amendment 11, second half: 'A hint given up under ... rule 6 ... becomes disputed'. Making only rule 5 open a dispute passes both specs. The one check on less care looks at the note and not at the outcome or the dispute (decide.ts, givenUp).",
+    "Order of the rules, 4 before 5: swapping them passes both specs. It matters: a hint onto a held field of the commit step would become a dispute nobody can settle. My fuzz shows the difference at seed 1.",
+    "Order of the rules, 1 before 2: swapping them passes both specs; the note differs (fuzz seed 7).",
+    "Order of the rules, 7 after 4, 5 and 6: putting 7 before 4 passes both specs; an item then loses its dispute (fuzz seed 20). Swapping only 6 and 7 also passes, and my fuzz did not reach a case where it shows.",
+    "Rule 6 is measured against the plan of reference: measuring against the plan before passes both specs. Case: r1 on an assist step, a ruling brings a judgment requirement to that step, a hint moves r1 to another assist step. By the brief it is kept; with the change it becomes a dispute (demo4.ts K).",
+    "Rule 4 for an option named by a requirement that an earlier ruling moved: treating all kept requirements as moving passes both specs. Case: r1 'Item code Crimson' ruled to Notes, r2 ruled to Paint, where the rules entered Crimson for r1. Must be unmet; with the change it is applied (demo4.ts L).",
+    "Point 17, reading 'the flag lowered it, and the note is set' when a member proposes the mode the flag already gave: dropping the note in that case passes both specs (apply.ts, setModes).",
+    "No check has the same field key with other options on a later state (rules-r3-2), or a field behind a switch (rules-r3-1).",
+    "Survived but probably cannot matter: rule 2 without the commit step's screen, rule 7 against the plan before, the planned mode when the plan of reference has no such step, and the judgment flags handed to rule 3 without null rulings. I found no input that shows them."
+   ],
+   "brief_unclear": [
+    "Point 16, 'Two rulings that only hold together' against 'those given up under rule 4 alone are tried once more'. Reading 1: any rulings that hold only together are followed. Reading 2: only those whose note is rule 4's. The code took 2, so a pair stopped by rule 7 and rule 4 stays unmet (rules-r3-3). 'Under rule 4 alone' can also mean that the ruling breaks no other rule; the code takes the first broken rule, which is safe.",
+    "Point 16, 'they are kept when the plan with all of them breaks no rule, and stay unmet otherwise' against amendment 3, 'only the hint that breaks a rule is given up', and the procedure, which gives up each thing alone. Reading 1: all or none (the code). Reading 2: the rulings that hold together are followed and the one that does not is given up (rules-r3-4).",
+    "Amendment 3, 'a person's ruling is never lost to a member's hint'. Reading 1: a hint never undoes a ruling that was kept (the code). Reading 2: a hint may not take a field that a person ruled for another requirement either, also when that ruling is unmet (rules-r3-5).",
+    "Rule 4, 'The position does not already hold another requirement', and rule 7, 'a choice field', say nothing of a switch that the rules turn on to reach a field behind it. Reading 1: opening a section is no value and needs no item (the code). Reading 2: it is a value entered for the requirement, so it holds the field and needs an item (rules-r3-1).",
+    "'Two states with the same route show the same form: the same key on both is one position' does not say which state's name and options count when they differ. Reading 1: the first state's (the code). Reading 2: the position offers what any of its states offers, and the rules' score is that of the field the plan fills (rules-r3-2).",
+    "Rule 6, 'a step that automates more than the step the plan of reference fills it on'. Reading 1: the mode in the plan of reference (the code and the letter). Reading 2: the mode of the step the requirement is on now, which a ruling may have lowered to guide. Under 1 a hint may take a requirement off a step that a ruling has just made the person's (demo4.ts K)."
+   ]
+  }
  }
 ]

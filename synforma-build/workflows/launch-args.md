@@ -6,6 +6,10 @@ were sent.
 
 ## wf-core-round.js, run `wf_ce9a710d-8c6`, launched 1 January 04:42 UTC (task `w1fbopzht`)
 
+Stopped by the coordinator at 06:27 during the ensemble's repair, the brief amended (06:37, points 18 to 28), and
+resumed at 06:39 with the same arguments (task `w8mwzz6yq`). The script gained one sentence, for the ensemble's
+repair only (`amendedAfterAttack`); `tools/dry-replay.mjs` shows that no other prompt changed.
+
 Arguments: `cores: ["swarm", "ensemble"]` and these notes:
 
 ```
@@ -29,6 +33,11 @@ The base of every working copy is the model-mesh branch at commit 6d1ce90: typec
 ```
 
 ## wf-judgment-rule.js, run `wf_002ccbf7-097`, launched 31 December 20:21 UTC
+
+Cut by the usage limit at about 02:25 on 1 January and resumed at 03:36 (task `w4rp2g37r`). Stopped by the
+coordinator at 06:27 during the third round's repair, section U added to `review/z-judgment-repair.md`, and resumed
+at 06:38 with the same arguments (task `wnootfn06`). The script gained `AMENDED_U`, used in the third round's repair
+only; `tools/dry-replay.mjs` shows that no other prompt changed.
 
 ```
 The base (commit d06e8a8, the open pull request's head) passes typecheck and all unit specs (946 checks in 10 files) on this machine, and its full browser run passed in CI. The unit runner is node scripts/ci/run-unit-specs.mjs [filter]. verify/fixtures/fake-app.ts is a browser-free application that resolves controls with the real grounding, made for runner tests: use it. A live measurement showed that a language model flags more requirements as judgment than the rules do (on the CRM all five) and that its flags differ between runs, so a question must handle any number of fields, and a run with every requirement flagged must still be usable. Four of the five sandbox applications have a first-person confirmation box on the commit screen (CONSENT_RE in lib/synforma/planner/heuristic.ts matches them); only the CRM's default objective has requirements the rules flag as judgment (r1 and r2). On the updated interface the CRM and billing runs ask for approval twice (a renamed menu item, then the commit). Get It Done approves the live control and passes it as policy.approved. Screenshots go to /home/user/synforma-wt/shots/ (the directory exists).
