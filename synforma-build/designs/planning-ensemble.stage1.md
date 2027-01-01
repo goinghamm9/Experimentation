@@ -53,6 +53,34 @@ attacked. For the round that attacks it:
     they are kept when the plan with all of them breaks no rule, and stay unmet otherwise.
 17. The readings the second repair listed under `brief_changes_needed` stand as it built them.
 
+Amended at 07:30, after the third round's attack and before its repair (`docs/review/ensemble-core-round-3.md` has
+the findings). Three rounds each found another way in which following one hint changed more of the plan than the
+hint said: a date beside another requirement's field, an option pushed out, a second requirement in one field, and
+now a switch turned on to reach a field. Rules 4 and 7 listed harms, and a list of harms is never complete. From
+here on the procedure says what following a ruling or a hint **may** change, and whatever is not on that list is
+refused. Where an implementation, a test or the suggested fix of a finding follows the earlier text, this one
+decides:
+
+18. **What following a ruling or a hint may change is a closed list** ("What may change", after the rules). Rules 4
+    and 7 are read from it.
+19. **Entries are compared by the field itself**, not by the position: the step's screen, the field's key and its
+    row. A position is for counting answers and for the words a person reads.
+20. **A control that holds a value is an entry however the plan comes to set it.** A switch or a box turned on to
+    bring a field up is one.
+21. **A field that asks for a judgment or a statement is not a reader's to fill** (rule 8, new). A hint onto it
+    needs a person, and a ruling for it makes the requirement a judgment requirement.
+22. **A dispute is offered only where a ruling could be followed.** A hint that breaks rule 5, 6 or 8 is first held
+    to the rules that bind a ruling; when it breaks one of those it is given up under that rule, with no dispute.
+23. **A model's list is aligned by text alone.** Point 9 is withdrawn: a model never sees the rules' ids and numbers
+    its own list, so an id says as little as a position does (the objective job, step 1).
+24. **Rulings that hold only together**, in place of point 16: what is unmet is tried again alone while that helps,
+    then each closed group by itself ("Rulings that free each other").
+25. **A hint stays away from what a person ruled on** (the procedure).
+26. **A position offers what any of its states offers** (Positions).
+27. **A requirement in a reply carries at most 20 accepted and 20 rejected values**, and a ratio holds the cost of a
+    job (The injected call, Size).
+28. Point 17 stands except where 18 to 27 say otherwise. The plans of point 24 count towards the thirty.
+
 ## Goal
 
 Today one reader plans: the rules, or the rules with one model's answer laid over them. The ensemble puts several
@@ -94,7 +122,9 @@ In this order:
 
 A member names a field; the table compares positions. `positionOf(state, field)` is `<state.route>::<key>`.
 
-- Two states with the same route show the same form: the same key on both is one position.
+- Two states with the same route show the same form: the same key on both is one position. The position offers what
+  any of its states offers: every name the field has there and every option of every state. The rules' answer for a
+  requirement is scored on the field as the state of the step that fills it shows it, not as the first state does.
 - Rows of one field are one position: on one route and in one region, fields whose names are equal after a trailing
   row marker is removed (`(line 2)`, `(row 3)`, `(item 4)`, any case, any number), at least one of them carrying a
   marker, share the position of the field without a marker, or of the lowest number when none is without. "Quantity"
@@ -134,8 +164,12 @@ export type MemberCall = (
   `objectHints`, `entryHints`, `mappings`, `stepModes`) has more than 2,000 entries is not read: the member is
   `failed` with `"answer too large"`. The requirement list of an objective answer may in addition be no longer than
   the larger of 60 and the rules' own list; beyond that it is `"answer too large"` too, never
-  `"answer did not match the schema"`. No reply, whatever its size, may make a job compute for long after the wait is
-  over: each text is tokenized once, and no two texts are compared more than once.
+  `"answer did not match the schema"`. A requirement in a reply carries at most 20 accepted and 20 rejected values,
+  each of at most 100 characters; more is `"answer too large"` as well. No reply, whatever its size, may make a job
+  compute for long after the wait is over: each text is tokenized once, and no two texts are compared more than
+  once. A check holds that by a ratio, not by a time: with five members whose replies are the largest these limits
+  accept, a mapping job on each recorded application takes no more than 40 times the rules' own plan of the same
+  parse, both measured in one process. (If your measurements need another factor, say which and why.)
 - Replies are read and validated after the wait is over, not while other members are still being waited for. Whether
   a member answered in time is decided by when its call settled, on `options.now`, and by nothing that happens
   while another reply is read.
@@ -192,10 +226,12 @@ A job that `options.jobs` gives to the rules (`jobs[task].configured === false`)
 
 1. **The requirement list.**
    - The rules found requirements: the list is theirs, with ids, wording and expectations unchanged. A model's list is
-     aligned to it: by id when the model kept the rules' ids (each id of the rules' list exactly once in its own);
-     otherwise by text, one to one, best pair first, a pair needing `similarity(a.text, b.text) >= 0.6`
-     (`interaction/text.ts`); and what is then left on both sides by position, when the two lists have the same
-     length. Only aligned requirements count.
+     aligned to it by text alone, one to one, best pair first, a pair needing `similarity(a.text, b.text) >= 0.6`
+     (`interaction/text.ts`); of two pairs with the same similarity the one earlier in both lists comes first. Never
+     by id and never by position: the request does not hold the rules' ids, the prompt tells a model to number its
+     own list, and one line more at the top moves every number. What is left on either side is not aligned. Only
+     aligned requirements count. A model's requirement that aligned with none is not dropped without a word: the
+     report says how many each member had, and how many of those it called a judgment.
    - The rules found none: the list is the first answering model's. Each later model's list is aligned with the list
      so far by text, one to one, best pair first (the same 0.6, never by position), and what stays unaligned is added
      at the end. So two requirements of one member are never one: "Order date" and "Delivery date" from a second
@@ -271,7 +307,10 @@ added.
 before it. For each, the rules plan again with it. It is kept when that plan breaks none of the rules below;
 otherwise it is given up, with the note of the first rule it breaks, and the plan without it stands. A hint is
 `"given up: …"` and its item keeps its outcome with nothing applied; a ruling that is given up is *unmet* (below).
-Rulings come first so that a person's ruling is never lost to a member's hint. The rules, in this order:
+Rulings come first so that a person's ruling is never lost to a member's hint. For the same reason a hint stays away
+from what a person ruled on: it is given up without planning, note `"given up: a person ruled on this"`, when its
+position is one that a ruling of this job names, kept or unmet, or when the requirement it is for holds such a
+position. The rules, in this order:
 
 1. **Placed.** The requirement is at the position, and every requirement kept before is still at its own. Note
    `"the plan could not place it there"`.
@@ -280,31 +319,83 @@ Rulings come first so that a person's ruling is never lost to a member's hint. T
    on one field did not rule on which form the objective is about.
 3. **Judgment stays.** No judgment requirement leaves the screen the plan of reference has it on, except by its own
    ruling. Note `"given up: it would move a judgment requirement"`.
-4. **One requirement a field.** The position does not already hold another requirement in the plan. Note
-   `"given up: the field already holds another requirement"`. For rulings too.
+4. **One requirement a field.** The field itself (the step's screen, the field's key and its row; not the position)
+   has no entry of another requirement in the plan before: not its value, not its date, not an option entered for
+   it, not a switch that requirement holds. Two requirements share a field only where the plan of reference itself
+   enters both in that field on that step. Note `"given up: the field already holds another requirement"`; when the
+   clash is not in the field itself, the note says where: `"given up: the date field beside it already holds another
+   requirement"`, `"given up: the switch in front of it holds another requirement"`. For rulings too.
 5. **The commit step.** A hint (not a ruling) does not change what the commit step fills: it does not put a
    requirement into it that the plan of reference fills elsewhere or nowhere, take one out of it, or move one from
    one of its fields to another. Note `"needs a person: it would change what the commit step fills"`.
 6. **Never with less care.** A hint (not a ruling) does not move a requirement to a step that automates more than
-   the step the plan of reference fills it on. Note `"needs a person: it would be filled with less care"`. A
-   requirement the plan of reference fills nowhere may be placed on any step that is not the commit step; that step
-   keeps the mode the rules give it.
-7. **No new values.** The plan has no fill of a choice field with an option named in a requirement's text (a fill
-   that is not `{{req:…}}` or `{{field:…}}`) which the plan of reference did not have. Note
-   `"given up: it would add a value the rules did not enter"`. For rulings too.
+   the step it is on in the plan before, or the step the plan of reference fills it on, whichever automates less (a
+   ruling may just have made its step the person's). Note `"needs a person: it would be filled with less care"`. A
+   requirement the plan of reference fills nowhere may be placed on any step that is not the commit step, rule 8
+   permitting; that step keeps the mode the rules give it.
+7. **Nothing else changes.** The plan after differs from the plan before only as "What may change" lists. Anything
+   added that is not on that list: note `"given up: it would add a value the rules did not enter"`, followed by what
+   (`": <label> would be switched on"`, `": <label> would be set to <option>"`). Anything of the plan before that is
+   gone and not on that list: the note the second repair gives a value that is pushed out. For rulings too: a person
+   who ruled on one field did not ask for a switch to be turned.
+8. **A field that asks for a judgment or a statement.** A hint (not a ruling) does not put a requirement into a field
+   whose own name or group asks for a judgment (`needsJudgment` over them), nor into a box whose words are a consent
+   or a statement (a checkbox or a switch that `CONSENT_RE` matches; a text field called "Policy name" is none).
+   Note `"needs a person: the field asks for a judgment"`. A ruling for such a field is followed,
+   and the requirement is a judgment requirement from then on: it is in `report.judgment`, and its step, when it is
+   not the commit step, is `guide` with `judgment: true`.
+
+**What may change.** One list of everything a plan does is made from its actions, in order: every fill, choice, tick
+and switch with the field itself, the step and the value as the plan writes it (`{{req:r}}`, `{{req:r:date}}`,
+`{{field:…}}`, an option, `true`), and every other action with its control and step. An action the list cannot
+classify is on it as what it is. Following one ruling or hint for requirement `r` at field `F`, the list of the plan
+after may differ from the list of the plan before in this and in nothing else:
+
+- `r`'s own value is entered in `F`, and no longer where the plan before entered it.
+- `r`'s own date is entered in the date field the rules pair with `F`, or is no longer entered. The item's note says
+  either: `"; its date goes into <label>"`, `"; its date is no longer entered"`.
+- A field the form requires that `r` has left takes the default the rules give a required field nobody asks for, and
+  the default `F` had is gone. The note names the first: `"; <label> is required and now takes a default"`.
+- Openings that hold no value, to reach `F` or no longer needed: a click or an expand on a control that is not a
+  field and that the states show without a checked, selected or pressed state (a tab, a section that unfolds). A
+  switch, a box, a radio button or a toggle is never such an opening: turning one is an entry, under rule 7, or
+  under rule 4 when the plan before already enters something there.
+- Step modes and judgment flags as "Step modes", rule 6 and rule 8 give them. Step ids, titles and rationales are
+  not compared.
+
+Every rule above and every note is read from this one list, so that nothing a plan does is seen by one rule and
+overlooked by another. A check holds the list closed: plans generated with a control of every kind the snapshot
+knows in front of `F` (a switch, a box, a radio group, a toggle button, a select, a tab, a section) and with an
+action of a kind the list has no name for, and for each the plan after either differs as listed or the hint and the
+ruling are given up.
 
 A position the plan of reference already has needs no planning. The plan of reference breaks none of the rules, and
 each thing kept was checked on top of the ones before it, so the final plan breaks none.
 
-**A hint that needs a person.** A hint given up under rule 5 or rule 6 is not the end of it, because a person may
-allow what a reader may not do alone. Its item becomes `disputed` with the rule's note, and `report.disputes` gains
+**A hint that needs a person.** A hint given up under rule 5, rule 6 or rule 8 is not the end of it, because a
+person may allow what a reader may not do alone. A dispute is offered only where a ruling could be followed: the
+hint's plan is first held to the rules that bind a ruling (1, 2, 3, 4 and 7), and when it breaks one of those the
+hint is given up under that rule and nothing is offered. Otherwise its item becomes `disputed` with the rule's note, and `report.disputes` gains
 an entry whose options are the hinted position, with the members behind it, and the position the plan of reference
 has for the requirement, if it has one, with `rules` behind it (whether or not the rules' answer counted). A ruling
-for the hinted position is applied as any ruling is: rules 5 and 6 do not bind a ruling. A ruling for the other
+for the hinted position is applied as any ruling is: rules 5, 6 and 8 do not bind a ruling. A ruling for the other
 option, or with `answer: null`, settles it the usual way.
 
-**A limit on planning.** A mapping job plans at most 30 times for rulings and hints together, rulings first. What is
-not tried is given up with the note `"not tried: the job's planning limit was reached"`, and stays in the table.
+**Rulings that free each other.** After every ruling was tried once, in item order, and before any hint:
+
+1. Each ruling that is unmet under rule 4 or rule 7 is tried again alone, in item order, on top of what is kept now,
+   and this pass is repeated while it keeps at least one. A field may have become free in the meantime.
+2. The rulings still unmet under rule 4 are then grouped. A ruling points at the ruling for the requirement that
+   holds its field, when there is one. A *closed group* is a set of rulings that point at each other in a ring; a
+   swap of two fields is a ring of two. Each closed group is tried by itself, all its rulings together, groups in
+   the order of their first item, and is kept when the plan with all of them breaks no rule. A ruling in no ring
+   stays unmet.
+3. The note of an unmet ruling says what was true when it was last tried.
+
+**A limit on planning.** A mapping job plans at most 30 times for rulings and hints together, rulings first, the
+plans of "Rulings that free each other" included. What is not tried is given up with the note
+`"not tried: the job's planning limit was reached"`, and stays in the table; a ruling that was tried once and not
+again keeps the note it had.
 
 **When the plan of reference is empty** (the rules place no requirement), nothing is kept: a plan that exists only
 because members placed its requirements would end on a form nobody chose. Every hint and every ruling is given up
@@ -533,6 +624,9 @@ closing line the unit runner looks for). A case for every rule above and every p
 - No new dependency.
 
 ## For the stage after this one
+
+"What may change" is the one guard the wiring brief asks for (its point 0.5): `RemotePlanner` takes it in place of
+its own comparison, so that a single model's mapping and an ensemble's hint are held to the same closed list.
 
 Decided already, so that the core does not paint over them: the server names the participating models in
 `PLANNER_ENSEMBLE` (a list, or off, which is the default); the route accepts a `member` only for those; a vendor's

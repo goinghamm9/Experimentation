@@ -48,6 +48,8 @@ const CORES = {
     scratch: '/tmp/ensemble-review/r3',
     amendment: 'the last addition at the top of the brief ("Added at 04:45", points 16 and 17): two rulings that only hold together (a swap of two fields) are tried once more together after all rulings were tried one at a time; and the readings of the second repair stand',
     alignSubject: 'Planning ensemble core: two rulings that only hold together',
+    // Only this core's repair gets it, so that the other core's finished repair keeps its prompt and its result on a resume.
+    amendedAfterAttack: '\n\nTHE BRIEF WAS AMENDED AFTER THE REVIEWERS OF THIS ROUND READ IT, and after an earlier agent with this task had started (its commits and its uncommitted changes are in the working copy: keep what fits the amended brief). Read the amendment of 07:30 at the top of the brief first, points 18 to 28, and the sections it names. It replaces rules 4 and 7 by a closed list of what following a ruling or a hint may change, adds rule 8, aligns a model\'s list by text alone, and replaces point 16. It decides the sentences the reviewers list as unclear, and where it differs from the suggested fix of a finding, the brief decides. Do not repair the switch, the second requirement in a field or the lost date one by one: build the one list of everything a plan does and the closed comparison over it, and show that each of those findings then fails to get through without a line written for it alone.',
     fixSubject: 'Planning ensemble core: fixes from review round 3',
     critical: 'the plan automates more than the plan of reference, ends elsewhere, or changes what the commit step fills without a ruling; a judgment requirement moves or is filled without a person; something is applied in a dispute; one field is written for two requirements; or the planner does not return',
     lenses: [
@@ -160,7 +162,7 @@ const FIXED = {
 
 const fixer = (c, found) => `${common(c)}
 
-YOUR TASK: repair what three reviewers demonstrated in the third round against the core of ${c.title} on this branch.
+YOUR TASK: repair what three reviewers demonstrated in the third round against the core of ${c.title} on this branch.${c.amendedAfterAttack ?? ''}
 
 FIRST write the findings into the repository, so that they survive this machine: ${c.next}, one short entry per finding (id, severity, title, the input that shows it, in plain words), then the earlier repairs that did not hold, then the rules no spec held, then what they found sound. Commit and push that file before you change any code (if an earlier agent with your task already did, go on from there).
 
