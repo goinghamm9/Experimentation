@@ -333,7 +333,7 @@ It put two questions to the coordinator. Both answers change what it built, and 
 
 Everything else section V decided stands as the fourth repair built it.
 
-### Y. Added on 1 January at 16:00 UTC, to be built after the vocabulary pass: a choice made of buttons has a name
+### Y. Added on 1 January at 15:58 UTC, to be built after the vocabulary pass: a choice made of buttons has a name
 
 The point fix for section X (`3aa185a`) ended with all checks passing and left two cases, both about a choice that
 an application builds from toggle buttons, tabs or a menu instead of a list. Such a choice has no label of its own.
