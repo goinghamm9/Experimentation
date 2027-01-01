@@ -153,7 +153,12 @@ check-in looks at the machine, resumes a workflow the usage limit cut, starts a 
 with the queue above. At 03:40 the judgment rule's second repair was running again (task `w4rp2g37r`; the cut one had pushed its work up
 to `3c54ee7`), and the swarm competition's judge was running again (task `w8i9ovrv0`; candidates A, B and C with
 171, 172 and 140 checks, an examination of 274 cases; the cut judge had begun to merge candidate A). The swarm brief
-was amended at 03:45 from what all four agents reported about it.
+was amended at 03:45 from what all four agents reported about it. At 03:52 the swarm run stopped after its first
+attack, as asked: candidate A (transitions as data) won with six grafts, the examination has 291 cases, and the three
+reviewers found 29 problems (1 critical), most of them the 03:45 amendment not yet built. The brief was amended
+again at 04:00 (the clock decides and every context call looks at it; an agent waits for one thing at a time; a
+wait is an event; a frame is the pool's only once) and the run resumed for its repair and second round (task
+`wnesjnyc8`).
 
 ## Ports and places
 Builders use one port per working copy (3100 upward); a reviewer panel uses `3200 + (port - 3100) * 10 + 1..3`.
