@@ -110,8 +110,10 @@ a name, and what the person typed is in no event, signal or export, as today.
 
 The engine reads generic semantics only, and the practice applications import nothing from it. Within that:
 
-- The CRM's "New opportunity" form, opened from a lead, comes with Opportunity name and Amount filled from the
-  lead, as such a form does in a real CRM. They then have a source (the application).
+- The CRM's "New opportunity" form, opened from a lead, already comes with Opportunity name filled from the lead.
+  That value has a source (the application): it is kept and not asked about, and the question the judgment rule
+  asks for it today (with one click to keep it) goes away. A lead carries no value, so Amount and Expected close
+  date have no source and are asked. (Checked in `app/sandbox/crm/_components/opportunity-wizard.tsx` on 1 January.)
 - The billing record shows the original charge under a label the refund form's amount field can be read against.
 - Nothing else in the applications changes for this stage. Where a default run asks more than before, that is the
   result to report, not a thing to tune.
