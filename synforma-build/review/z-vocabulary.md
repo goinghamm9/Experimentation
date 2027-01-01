@@ -139,3 +139,52 @@ disclosures), never as a forward step and never as a way out.
   written list (a role the gate cannot see, a missing fact, a flag).
 - Discovery's coverage of each practice application, before and after, as numbers in the report.
 - The full browser run.
+
+## Second part, 1 January: the reader of judgment words has the same kind of fault
+
+Found while reviewing the planner fix (the reviewer noted that "Approved by" is not flagged), then probed on the
+judgment branch at `0f6d7fc` (`review/probes/judgment-words.ts` and `judgment-defaults.ts`). The same list is on `main`.
+
+The rules call a requirement a judgment when its text matches one list of words
+(`JUDGMENT_RE` in `lib/synforma/planner/heuristic.ts`). Everything the judgment rule does hangs on that flag: the
+question to the person, the guard on the live field, the commit gate. The list is written as stems between two word
+boundaries, so a stem matches only when it is the whole word:
+
+| Flagged | Not flagged |
+|---|---|
+| Approve the request, Approval recorded | Approved by, Approved by a director, A named approver, Approver |
+| Review completed | Reviewed by legal, A reviewer assigned, Reviewer |
+| (nothing: `judg` is never a whole word) | Manager's judgment, Judgement of fit |
+| Assess the risk | Assessment of risk, Risk assessed |
+| Confirm the address | Confirmed with the customer |
+| Verified by finance | Verification done |
+| Decision maker | Decision-makers named |
+| Budget owner, Funding stage, Sponsor | Budgeted amount, Funded, Sponsored by |
+| Accurate figures | Accuracy checked, Appropriately classified |
+
+Not in the list at all: Authorised by, Signed off by, Sign-off, Validated by, Certified by, Endorsed by, "the
+decision owner", "who decides".
+
+So a requirement "Approved by a director" is routine to the rules. The planner resolves a value for it (for a
+people field, an option with a senior title), and an agent enters it: the agent chooses who approved. That is the
+thing the judgment rule exists to prevent, and the rule's guard never sees it, because the flag is not set.
+
+On the five default objectives a list whose stems match their inflections changes one application: the workspace
+assistant's "A reviewer assigned" (who reviews is a person's call, and today the agent picks one) and "Instructions
+from an approved template" (a cautious flag: "approved" describes the template). The other four are unchanged.
+
+### The rule to build
+
+1. A word in the list matches with its endings: approve, approved, approver, approval, approving are one entry.
+   Written so that a person can read the list: one entry per line with what it stands for, not one long pattern.
+2. The list gains the words for the same acts that it lacks: authorise and authorize, sign off, validate, certify,
+   endorse, attest, and "who decides" and "decision owner".
+3. A word that only describes a thing that was decided elsewhere is still a flag. "An approved template" asks the
+   person to choose the template; that costs one question and never costs a wrong entry. The flag is cheap to be
+   wrong about in this direction and not in the other.
+4. A field's own name counts as before (the requirement's text and its field hint are read together).
+5. The spec holds the list in place with both tables above, with every inflection of every entry over a generated
+   set, and with at least 100 ordinary requirement texts that must stay routine (names, dates, amounts, codes,
+   notes, reasons), so that the list does not swallow everything.
+6. The workspace assistant's default run changes by design: the person is asked who reviews. Every browser spec
+   that depends on it is changed deliberately and listed.
