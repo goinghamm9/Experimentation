@@ -122,7 +122,9 @@ field that holds another requirement's value or a value the rules took from a re
 The planner spec has 71 checks on the branch (73 on the integration line, which has two of the model mesh's own); three
 of the four new ones fail on `b15e4b3`. The generator was taught to see a field written twice and a value gone, and on
 4,000 cases it found neither against the old guard: its forms seldom put a field and its date field side by side.
-These two are held by the spec's own cases, not by the generator.
+These two are held by the spec's own cases, not by the generator. On the completed guard the generator, with the two
+new checks, shows only the decided difference in 36,000 cases over three seeds (2,157, 2,196 and 2,169 plans where the
+rules had none).
 
 Two guards for one question is the cause. The wiring stage of the ensemble begins by making them one
 (`designs/planning-ensemble.stage2.md`, 0.5).
