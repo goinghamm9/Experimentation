@@ -7,6 +7,12 @@ and on the open fixes branch alike.
 
 Not started. It must be built on a base that has the judgment rule, because both change what a run asks a person.
 
+**What was amended.** Started on 1 January at 15:57 UTC on `claude/name-reader`. After the first builder's report
+the coordinator decided four points, in the section "Decided on 1 January at 17:22 UTC" further down: agreement in
+a dialog asks whatever the title says (this takes back part of point 5 of "The rule to build"); a number with a
+sign is not a plain number; a form that a dialog covers is still read before a consequential click; and what
+discovery does with menu items is stated as a limit. That section decides where it differs from the rest.
+
 ## What I ran
 
 `classifyName`, `classifyControl` and `classifyAction` at `f91b525` (the engine part is the same as `d06e8a8`), next
@@ -139,6 +145,44 @@ disclosures), never as a forward step and never as a way out.
   written list (a role the gate cannot see, a missing fact, a flag).
 - Discovery's coverage of each practice application, before and after, as numbers in the report.
 - The full browser run.
+
+## Decided on 1 January at 17:22 UTC, after the first builder's report; for the repair
+
+The first builder built the six points (`e15ddad` on `claude/name-reader`) and said plainly what its own reading
+leaves open. Four of those are decided here, by the measure every decision of this work has come down to: reading a
+name may add care and never takes it away. Where this section and the rule above differ, this section decides.
+
+1. **Agreement in a dialog asks, whatever the title says.** Point 5 let an agreement through when the title "is
+   about looking at things and nothing else". A dialog titled "Details" whose text says "By continuing you accept
+   the new terms" has such a title, and so has a wizard's last step shown as "Step 3" with a button "Done". The
+   exemption goes. In a dialog a word that agrees is unknown for every title, with the reason "nothing in the
+   dialog's name says what going ahead does": a run asks and shows what the dialog says, and discovery does not
+   try it. What that costs is measured and reported, not tuned: per practice application the controls discovery no
+   longer tries, and the steps of the default runs that now ask. (What gives the convenience back later is
+   evidence and not words: behind the shield of the fleet stage discovery can try an agreement and see that it
+   wrote nothing.)
+2. **A number with a sign is not a plain number.** "Proceed +20", "Skip -5": unknown.
+3. **A form that a dialog covers is still read.** The builder let a run click an agreement in a dialog that hides
+   the form without reading the person's answers back first, as long as the plan's commit is still to come. That
+   takes care away at exactly the click section X of the judgment rule guards, and it rests on the plan being right
+   about where the commit is. Instead: before a consequential click in a dialog the answers are read from the form
+   behind the dialog, where the document still holds it (covered is not gone, and reading is not acting). Where
+   the document no longer holds the form, section X decides as it is written: the run stops and the person
+   finishes. The CRM's reminder covers its form and does not remove it, so its run still completes; show that.
+4. **Discovery tries a menu item unless its name holds a word for a commit or for something destructive. That is a
+   list of what is dangerous, and it stays in this pass, said out loud.** "Rotate key", "Mark as nurturing" and
+   "Duplicate project" are tried today. In the practice applications each of them opens a dialog and changes
+   nothing, which is how those applications were built and not something the reader knows. Taking such items away
+   from discovery would take away the forms it finds through them ("Convert to opportunity"). The fleet stage puts
+   discovery behind a shield under which an application can write nothing, and that is the repair. Until then
+   docs/ENGINE.md says under "Not covered", in these words: discovery's care with menu items is a list of known
+   harms, and an application whose menu acts at once under a name the list does not know would be changed by
+   discovery.
+
+Confirmed as built: a link whose address holds "/reset-password" or "/send" is left to a person; an approval counts
+for the words of the dialog that were shown; "Back" and "Previous" are ways out; a dialog without a name is called
+"Dialog"; the dialog's text in a request leaves out fields and lists, is cut at 600 characters and is stored
+nowhere.
 
 ## Second part, 1 January: the reader of judgment words has the same kind of fault
 

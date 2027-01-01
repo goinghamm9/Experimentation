@@ -1,0 +1,330 @@
+[
+ {
+  "label": "build:reader-engine",
+  "result": {
+   "summary": "The six points are built in the engine and pushed to claude/name-reader (e15ddad).\n\n- \"Safe\" now comes from one function that accounts for every part of a name.\n- Cancelling or closing a numbered record is destructive.\n- Agreeing in a dialog asks a person, unless the dialog's title is only about looking at things.\n- A link's address is read by a new module, interaction/address.ts.\n\nOn the five practice applications discovery tries and leaves exactly the same controls as before. The only change in default runs is the CRM's \"I understand\": the person is now asked, sees what the dialog says, and all ten runs (five applications, both interface versions) still complete 5 of 5.\n\nTypecheck, lint and build pass. 25 of 26 unit spec files pass; gate.spec.ts has 46 failing comparisons, left for the next agent as instructed. The full browser run passed 22 of 23 files. The 23rd, agent-connections, checked the wording of a reason I had changed; I corrected that expectation and it passed on its own. I did not repeat the full run after that one-line change to the spec.",
+   "pushed": true,
+   "commit": "e15ddad28b40b732652b9bf16132b1911a7b6b59",
+   "files": [
+    {
+     "path": "/home/user/synforma-wt/names/lib/synforma/interaction/vocabulary.ts",
+     "what": "Name reader: names taken apart without a remainder, safeName as the only way to safe, records that can be ended, tail of a menu's name, three dialog groups, view titles, ambiguous answers, links read with their address. The gate's own section at the end is kept."
+    },
+    {
+     "path": "/home/user/synforma-wt/names/lib/synforma/interaction/address.ts",
+     "what": "New. Address reader copied from gate.ts (gate.ts untouched), with a link mode for a link on a page that is seen."
+    },
+    {
+     "path": "/home/user/synforma-wt/names/lib/synforma/interaction/snapshot.ts",
+     "what": "A dialog without a name is called \"Dialog\"; dialogTextAt reads a dialog's text from the live page."
+    },
+    {
+     "path": "/home/user/synforma-wt/names/lib/synforma/interaction/driver.ts",
+     "what": "Located carries dialogText."
+    },
+    {
+     "path": "/home/user/synforma-wt/names/lib/synforma/engine/explorer.ts",
+     "what": "Forward step, links and menu items follow the reader; what is not tried is recorded with the reason."
+    },
+    {
+     "path": "/home/user/synforma-wt/names/lib/synforma/engine/ledger.ts",
+     "what": "The way back may not name another record; backOnForm keeps fills undoable after an answer to a dialog."
+    },
+    {
+     "path": "/home/user/synforma-wt/names/lib/synforma/engine/runner.ts",
+     "what": "Dialog text in the request, approval bound to the dialog's words, Get It Done asks for an agreement, answers hidden by the dialog are read back at the commit, controls named like a value."
+    },
+    {
+     "path": "/home/user/synforma-wt/names/lib/synforma/engine/choices.ts",
+     "what": "choosesValue: \"Mark as Approved\", \"Status: Approved\", \"Approved (3)\"."
+    },
+    {
+     "path": "/home/user/synforma-wt/names/lib/synforma/engine/judgment.ts",
+     "what": "storedApproval drops the dialog's text."
+    },
+    {
+     "path": "/home/user/synforma-wt/names/lib/synforma/types.ts",
+     "what": "ApprovalRequest.dialogText and ControlIdentity.dialogSays (a fingerprint)."
+    },
+    {
+     "path": "/home/user/synforma-wt/names/components/trust/approval-control.tsx",
+     "what": "Both approval dialogs show the dialog's title and what it says."
+    },
+    {
+     "path": "/home/user/synforma-wt/names/components/trust/undo-note.tsx",
+     "what": "Wording for a form that stayed open."
+    },
+    {
+     "path": "/home/user/synforma-wt/names/components/employee/guide/use-get-it-done.ts",
+     "what": "The routine run's approval request reaches the person; the commit request carries dialog text too."
+    },
+    {
+     "path": "/home/user/synforma-wt/names/verify/names.spec.ts",
+     "what": "New unit spec, 161 checks."
+    },
+    {
+     "path": "/home/user/synforma-wt/names/verify/trust.spec.ts",
+     "what": "Expectations changed by design."
+    },
+    {
+     "path": "/home/user/synforma-wt/names/verify/fixtures/judgment.js",
+     "what": "acknowledge, untilCommit, decideCommit, isReminder."
+    },
+    {
+     "path": "/home/user/synforma-wt/names/verify (targets, demo-simple, demo-advanced, demo-judgment, demo-trust, graph, employee, employee-guide, engine, agent-connections specs)",
+     "what": "Browser specs changed deliberately; engine has two new checks on dialog text."
+    },
+    {
+     "path": "/home/user/synforma-wt/names/docs/ENGINE.md",
+     "what": "Name reader, dialogs, addresses, discovery (the word patterns only propose), requests, Get It Done, Undo, API."
+    },
+    {
+     "path": "/home/user/synforma-wt/names/docs/ARCHITECTURE.md",
+     "what": "Module row for address.ts and the discovery invariant."
+    },
+    {
+     "path": "/home/user/synforma-wt/shots/names-get-it-done-reminder.png",
+     "what": "Screenshot of the reminder as the person is asked about it in Get It Done."
+    }
+   ],
+   "per_rule": [
+    {
+     "rule": "1 (S1)",
+     "stated_as": "A name is safe only when it starts with a safe word or phrase and every other part of it is accounted for; figures and symbols never are, and an identifier only after a word that shows, opens or moves between records, or beside the piece of interface that is closed.",
+     "how": "Typed words plus what was set aside (identifier, figure, symbol, tail). safeName is the only function that returns safe, and it checks that residue. The verdict lists each part with whether it was accounted for. Names are also read without invisible characters and with words split apart; the stricter reading counts.",
+     "checks": "names.spec.ts section 1: fixed seed, 1,500 names per class of residue, and 800 decorated names that must stay safe."
+    },
+    {
+     "rule": "2",
+     "stated_as": "Cancel, close, end or stop ends the identifier it is about, in a name and in a title, unless a piece of interface is what is ended.",
+     "how": "endsRecord and endsInterface.",
+     "checks": "900 generated names, each read as a button and as a dialog's title, plus lists of names where interface wins, does not win, or is unclear."
+    },
+    {
+     "rule": "3 (S3)",
+     "stated_as": "A word with a business meaning of its own is not a piece of interface.",
+     "how": "\"orden\" and \"ordenes\" moved to the business objects. \"actions\", \"acciones\", \"step(s)\" and \"paso(s)\" stay interface, except as what cancel or close ends. Changes, options and edition were looked at and stay.",
+     "checks": "Two checks over these words in names.spec.ts, and \"orden\" among the unknown words of the generated names."
+    },
+    {
+     "rule": "4 (S2)",
+     "stated_as": "What follows \"More options for\" is a name only while it reads as one; after punctuation or after \"this order\" it is wording, and an instruction inside a possible name leaves the control unknown.",
+     "how": "wordingFrom, tailSays and readsAsName in the engine's part. The gate's wordsAfterMenu is left in place until the gate switches.",
+     "checks": "48 record names, 192 wordings and 48 doubtful tails, over four menu openings in English and Spanish."
+    },
+    {
+     "rule": "5 (S4)",
+     "stated_as": "In a dialog a way out is safe unless it may be the consequential answer, words that show or step keep their own reading, and agreement is safe only under a title about looking at things.",
+     "how": "Three lists (WAY_OUT, SHOW_OR_STEP, AGREE), isViewTitle, ambiguousAnswer and inDialog.",
+     "checks": "Every safe word against view, stored, unknown, destructive and commit titles, and the ambiguous pairs. The spec holds the three groups apart from the code."
+    },
+    {
+     "rule": "6 (S5)",
+     "stated_as": "A link's address that holds an instruction makes the link a commit, or destructive when the word is; opening any other address is a read.",
+     "how": "address.ts, used by classifyControl for a link with a real destination.",
+     "checks": "Table of 35 addresses, 4,000 generated addresses against the gate in the spec, and 60,011 addresses against the gate as it was before this work (script outside the repository): none differ."
+    },
+    {
+     "rule": "Callers",
+     "stated_as": "Unknown is never a forward step, never a way out and never a followed link; approving an agreement needs the dialog's words.",
+     "how": "isForward, isFollowed, backControl, and the runner's gate.",
+     "checks": "names.spec.ts section 6 over fake applications; engine.spec.js on the live CRM."
+    },
+    {
+     "rule": "A link called like an accepted value (left by the judgment rule)",
+     "stated_as": "A control named like a value that a flagged requirement accepts is the person's choice, whatever its role and wherever it leads.",
+     "how": "On the base the guard already held for a link with exactly that name. The gap was \"Approved (3)\", \"Select Approved\", \"Mark as Approved\" and \"Status: Approved\", which a link passed as navigation. Repaired by choosesValue in lib/synforma/engine/choices.ts, used by chosenBy in lib/synforma/engine/runner.ts.",
+     "checks": "18 checks over three roles and six names, and one that \"Approved requests\" stays navigation."
+    }
+   ],
+   "rules_held_by_checks": [
+    {
+     "rule": "1: nothing set aside unread",
+     "broken_how": "15 single changes, for example residue not checked, figures, symbols or identifiers dropped, long numbers plain, looser reading counted",
+     "caught_by": "The residue properties, the aside check and the invisible-character check in names.spec.ts"
+    },
+    {
+     "rule": "2: records can be ended",
+     "broken_how": "7 changes, for example identifier not ended, interface not winning or winning from anywhere, letters unread. \"The record belongs to another verb\" survived at first",
+     "caught_by": "names.spec.ts; I added \"Close and open PO-1042\" and \"Cancelar y abrir PO-1042\" for the survivor"
+    },
+    {
+     "rule": "3: business words",
+     "broken_how": "\"orden\" back among the interface words; \"orden\" no longer an object; actions and steps only interface",
+     "caught_by": "The unknown-word property, the \"orden\" check, the actions and steps check"
+    },
+    {
+     "rule": "4: the tail",
+     "broken_how": "7 changes: tail unread, wording unread, punctuation or \"this order\" ignored, instructions or figures in a name ignored",
+     "caught_by": "The three tail checks"
+    },
+    {
+     "rule": "5: dialogs",
+     "broken_how": "19 changes: agreement safe anywhere, stored titles as views, last step as a step, each ambiguity removed, a word in the wrong group, and others",
+     "caught_by": "The dialog section and the finding's table"
+    },
+    {
+     "rule": "6: addresses",
+     "broken_how": "17 changes: address unread, unreadable address trusted, states read as verbs, each address rule removed",
+     "caught_by": "The address table and the comparison with the gate"
+    },
+    {
+     "rule": "Discovery",
+     "broken_how": "Forward step on the pattern alone; \"Next PO-1043\" as a step; links followed unread; way out without the title; no reason recorded",
+     "caught_by": "Discovery checks in names.spec.ts"
+    },
+    {
+     "rule": "Undo",
+     "broken_how": "Way back to another record or on the pattern; a message or a new address ignored after a dialog; fills closed by a dialog",
+     "caught_by": "The undo checks in names.spec.ts"
+    },
+    {
+     "rule": "The request",
+     "broken_how": "No dialog text; text stored; other words under the same title; routine run stops or asks for everything; hidden answers stop the run; no commit ahead. The last two survived at first",
+     "caught_by": "names.spec.ts and trust.spec.ts; I added two checks with the judgment form for the survivors"
+    },
+    {
+     "rule": "A control called like a value",
+     "broken_how": "choosesValue removed; links exempt; wrong comparison",
+     "caught_by": "The 18 role and name checks"
+    }
+   ],
+   "decisions": [
+    "Get It Done: a dialog waiting for an agreement would have ended the routine run. The run now asks the person for that one kind of click and goes on; every other non-routine click still ends it.",
+    "An approval counts only for the dialog's words that were shown (kept as a fingerprint), not just for its title. A text that keeps changing, such as a countdown, will therefore ask again.",
+    "The dialog's text leaves out fields, lists, buttons and hidden parts, and is cut at 600 characters. If the application itself repeats an entry in its dialog text, the person sees it in the open request, but it is not stored, logged or exported.",
+    "While a dialog hides the form and the plan's commit is still to come, answers that cannot be seen do not stop the run; they are read back before the commit.",
+    "After an agreement that only led back to the form, the earlier fills can still be undone. Otherwise the CRM would have lost Undo after a denied commit.",
+    "A dialog with no name and no heading is called \"Dialog\", so agreeing in it asks.",
+    "Link addresses: \"sent\" and \"paid\" are places and \"PAY-3020\" is a record, otherwise every billing record link became a commit (I saw this in the first measurement). A lone \"/archive\" or \"/pay\" is a commit, not destructive. Without link mode the reader answers as the gate does.",
+    "\"Back\" and \"Previous\" are in the way-out group although they also step. \"Skip\", \"Hide\" and \"Open\" are unknown when the title speaks of doing exactly that.",
+    "\"Dismiss\" and \"Back\" are ambiguous where the title speaks of them, and \"Step 3 of 3\" is not a title about looking, because what the steps were for comes next. The document did not say either.",
+    "A link that agrees in a dialog is read like a button; other links in dialogs stay links.",
+    "vocabulary.ts and address.ts import each other, at call time only, so that the gate's imports stay as they are."
+   ],
+   "behaviour_changes": [
+    "In the CRM, whole runs and Get It Done ask the person before \"I understand\", showing the dialog's title and text. Denying stops the run.",
+    "Both approval dialogs show \"What it says\" for any control in a dialog.",
+    "A run asks before safe-looking names that hold an amount, a percentage, a symbol, a numbered reference, or a record's number after a go-ahead.",
+    "A run never performs \"Cancel PO-1042\", \"Close INC-2207\" or \"Cancelar orden\", and discovery does not try them.",
+    "A run asks before OK, Continue, Done and similar in any dialog that is not only about looking at things, and before an ambiguous Cancel, No, Back or Dismiss.",
+    "Links whose address holds an instruction ask or are left to a person, and discovery does not follow them. mailto: and unreadable addresses ask.",
+    "A link named \"Mark as Approved\", \"Approved (3)\" and the like is left to the person when a flagged requirement accepts that value.",
+    "Undo does not step back through \"Previous PO-1041\", and discovery does not step forward through \"Next PO-1043\".",
+    "The sentence next to Undo now says \"the application kept the form open\" without mentioning a message.",
+    "Reasons in requests and in the Work Graph name what was not accounted for, or the word in the address."
+   ],
+   "measurements": [
+    {
+     "application": "crm",
+     "before": "14 states, 5 form states, 19 fields; 16 controls tried, 4 left. v1 asked for Create opportunity; v2 for Create opportunity from lead and Save opportunity. Completed 5/5 twice.",
+     "after": "The same discovery. v1 asked for I understand and Create opportunity; v2 for Create opportunity from lead, I understand and Save opportunity. Completed 5/5 twice.",
+     "what_changed": "\"I understand\" went from class A, unasked, to class C, approved. Intended."
+    },
+    {
+     "application": "billing",
+     "before": "15 states, 9 form states, 13 fields; 10 tried, 5 left. Asked: Issue refund; Create refund, Confirm refund. Completed 5/5 twice.",
+     "after": "The same.",
+     "what_changed": "Nothing. The first version read \"PAY\" in record addresses as an instruction, which broke discovery and both runs; fixed."
+    },
+    {
+     "application": "data",
+     "before": "18 states, 14 form states, 29 fields; 56 tried, 19 left. Asked: Create table; Save table. Completed 5/5 twice.",
+     "after": "The same.",
+     "what_changed": "Nothing."
+    },
+    {
+     "application": "erp",
+     "before": "14 states, 8 form states, 16 fields; 23 tried, 7 left. Asked: Submit; Order. Completed 5/5 twice.",
+     "after": "The same.",
+     "what_changed": "Nothing."
+    },
+    {
+     "application": "assistant",
+     "before": "13 states, 8 form states, 15 fields; 15 tried, 6 left. Asked: Create project; Save assistant. Completed 5/5 twice.",
+     "after": "The same.",
+     "what_changed": "Nothing."
+    }
+   ],
+   "names_now_unknown": [
+    "Edit PO-1042, Editar PO-1042: too strict, since this usually opens a form. Stays because the document accepts an identifier only after reading, opening, showing or moving.",
+    "PO-1042 details: too strict. Stays because the identifier stands in front of the word, as it does in \"INC-2207: close\".",
+    "Refresh PO-1042, Reload PO-1042, Help PO-1042, More PO-1042: too strict but rare. Same rule.",
+    "Hide, Filter, Sort or Dismiss with an identifier: right, each can change something about the record.",
+    "Continue, Proceed, Skip, OK, Done or Got it with an identifier, a percentage, an amount or a symbol: right.",
+    "Any safe word with an amount or a percentage, such as \"Show 20%\" or \"View $5\": sometimes too strict. Stays because the rule says never.",
+    "Any safe word with \"orden\", such as \"Ver orden\" or \"Ordenar orden\": right, as \"View order\" already was.",
+    "Close or Cancel actions, step(s), acciones, paso(s): right for work in progress, slightly strict for a menu called \"actions\".",
+    "More options for Approve flow: strict, but a real menu button still opens without a question because it discloses.",
+    "OK, Continue and Done in a dialog titled \"Deletion history\", \"Sort order\", \"Information\" or \"Order details\": strict. Stays because the title holds more than words for looking."
+   ],
+   "specs_changed_by_design": [
+    "verify/trust.spec.ts: \"More options for Approve flow\" is unknown (a safe row with ci-deploy was added); Continue, OK and Done in \"Data quality reminder\", \"Deletion history\" and \"Cancel editing?\" are unknown; \"I understand\" in the reminder is unknown.",
+    "verify/targets.spec.js: the exact list of what is asked per application, with \"I understand\" in the CRM on both versions.",
+    "verify/demo-simple.spec.js: acknowledges the reminder before deciding the commit; the v2 run asks three times.",
+    "verify/demo-advanced.spec.js: checks the reminder request and that its text is not stored; the v2 run asks three times.",
+    "verify/demo-judgment.spec.js: acknowledges the reminder; two requests where there was one.",
+    "verify/demo-trust.spec.js: 2, 3 and 2 requests where there were 1, 2 and 1.",
+    "verify/graph.spec.js: acknowledges the reminder.",
+    "verify/employee.spec.js: checks the reminder in Get It Done; the recap counts two approvals.",
+    "verify/employee-guide.spec.js: acknowledges the reminder in four places.",
+    "verify/agent-connections.spec.js: wording of the reason for \"Continue - $49.99\". The verdict is the same.",
+    "verify/engine.spec.js: two new checks, no expectation changed.",
+    "epics.spec.js and friction.spec.js needed no change."
+   ],
+   "checks_run": [
+    {
+     "command": "npm run typecheck",
+     "result": "pass"
+    },
+    {
+     "command": "npm run lint",
+     "result": "pass"
+    },
+    {
+     "command": "node scripts/ci/run-unit-specs.mjs",
+     "result": "25 of 26 spec files pass, names.spec.ts with 161 checks. gate.spec.ts: 46 of 873 checks fail, all gate expectations for the next agent"
+    },
+    {
+     "command": "npm run build",
+     "result": "pass"
+    },
+    {
+     "command": "CHROMIUM_PATH=/opt/pw-browsers/chromium PORT=3110 node scripts/ci/run-e2e.mjs",
+     "result": "22 of 23 spec files, 906 checks, 33 min. agent-connections failed one check on the wording of a reason"
+    },
+    {
+     "command": "the same with --only agent-connections, after correcting that expectation",
+     "result": "pass, 44 checks. The full run was not repeated after this spec-only change"
+    },
+    {
+     "command": "node /tmp/name-reader/measure.cjs, before and after",
+     "result": "Discovery identical on all five applications; all ten runs complete 5/5"
+    },
+    {
+     "command": "python3 /tmp/name-reader/mutate.py",
+     "result": "88 single-rule changes; 85 caught at first, the other 3 caught after I added checks"
+    },
+    {
+     "command": "npx tsx /tmp/name-reader/addr.ts (gate at b81dfca against the new reader)",
+     "result": "60,011 addresses, 0 differ"
+    }
+   ],
+   "not_done": [
+    "gate.ts, lib/synforma/server/mcp and gate.spec.ts are untouched, as instructed; the gate still has its own copies of these rules.",
+    "The second part of z-vocabulary.md (the list of judgment words) was not in this task.",
+    "The full browser run was not repeated after the last one-line change to agent-connections.spec.js.",
+    "The branch has five work-in-progress commits before the last one; they can be squashed when merging."
+   ],
+   "risks": [
+    "A link to \"/reset-password\" or \"/send\" is destructive by its address, so a run leaves it to a person, although such a page often only opens a form.",
+    "Plain numbers of one or two digits stay accounted for, as the document says, so \"Skip 20\" and \"Proceed +20\" are still safe.",
+    "Agreeing in a dialog titled \"Details\", \"List\" or \"Step 3\" is still taken for looking, even if its text says otherwise.",
+    "Addresses in other languages, encoded values and words in host names are not read. ENGINE.md states this.",
+    "If the application itself writes an entered value into a dialog's text, the open request shows it. It is not stored.",
+    "A menu item with a meaningless name is still tried in discovery when no decision model is configured, as before."
+   ],
+   "notes_for_next_stage": "The 46 failing checks in verify/gate.spec.ts, in two groups:\n\n- **Edge cases:** links to /orders/1/delete (click, check, expand) are now D by address, where the spec expects C. \"Done\" in \"Settings\" and \"Continue\" as a menu item or link in \"Delete all records?\" or \"Create order\" have another decider or class.\n- **\"Passed over\" cases:** every \"Cancelar/Cerrar orden\" row now reports the word \"cancelar orden\" instead of the verb alone. The same holds for the two dialogs about an orden. Links to /unpublish, /block, /restart, /mark-as-paid, /cancel and /close now come from the reader's url verdict, and cancel and close are D there.\n\nTo switch the gate over:\n\n- readAddress(url, { base }) without link mode gives the gate's answers exactly. Any class other than safe maps to the gate's C, except that javascript: and data: are D in the gate. Another site is still the gate's own rule.\n- piecesOf, parseAddress, unescapeAll, isScript and isInert are exported from address.ts.\n- In vocabulary.ts these can go once the gate stops using them: saysMore, endedRecord, wordsAfterMenu, isInterfaceTitle, and the constants ORDEN, RECORD_ID, MENU_OF_RECORD, FIGURE, PICTURE. verdict.aside and verdict.doubt replace them.\n- ambiguousAnswer is now the engine's own and is stricter than before.\n\nI compared the unchanged gate on old and new readers over 116,640 descriptions. 168 became looser. The 25 I printed were all clicks on a checkbox or textbox with a name like \"Continue PO-1\", which now counts as an unknown draft, like \"Frobnicate\" there. Decide whether the gate should ask in that case. Everything else is equal or stricter."
+  }
+ }
+]
