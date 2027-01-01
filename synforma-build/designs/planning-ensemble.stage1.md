@@ -44,6 +44,15 @@ followed the amended text and showed where that text leaves a person without a w
 14. An item is in `rulingsIgnored` only when no ruling for it is in force.
 15. A mapping job plans at most 30 times for rulings and hints together.
 
+Added at 04:45, after the second repair (`docs/review/ensemble-core-round-2.md` and commit `e226459`), which was not
+attacked. For the round that attacks it:
+
+16. **Two rulings that only hold together.** A person who rules two requirements into each other's fields has asked
+    for a swap. Tried one at a time the first is given up, because its field still holds the other requirement.
+    After all rulings were tried one at a time, those given up under rule 4 alone are tried once more, together;
+    they are kept when the plan with all of them breaks no rule, and stay unmet otherwise.
+17. The readings the second repair listed under `brief_changes_needed` stand as it built them.
+
 ## Goal
 
 Today one reader plans: the rules, or the rules with one model's answer laid over them. The ensemble puts several

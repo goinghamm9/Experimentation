@@ -43,6 +43,25 @@ They also showed where that amendment was still open. Decided here, and written 
     number of agents; other values remembered per observation key; what `canSpawn` and a charge of nothing answer;
     the handoff's groups are judged one by one and its backlog has no budget set aside.
 
+## Amended a third time on 1 January at 04:45 UTC, from the second review round
+
+All three critical findings of the second round had one cause, a sentence of the amendment above: a parent whose
+children had to be abandoned got "one more turn", and that turn broke the promise that a run ends by its deadline
+plus the grace period. The repair bounded the turn. This amendment takes it away:
+
+16. **A deeper agent's grace period is shorter than its parent's.** So when a task that will not end is abandoned,
+    its parent still has time of its own to take the answer and settle, and so has every agent above it. There is
+    no extra turn, and the bound on `run` is strict (Cancelling).
+17. **Every call looks at the clock and lets what is due happen first, for every agent**: the questions
+    (`remaining`, `canSpawn`) and the swarm's own `record`, `observations` and `cancel` too. A record never shows
+    an agent running that the clock has ended.
+18. **A failure that came first stays a failure.** An agent whose task threw is `failed` with its message, also when
+    its deadline passes while its children are still ending.
+19. Readings of the second repair that stand: the task of an agent that was cancelled before it started is still
+    called, with its signal aborted, and one whose agent is already over is not; a charge that names something the
+    swarm does not know is refused whole, without an event; `join` knows its handles by identity; an agent whose
+    task has returned while a child is still ending is refused with `"ended"`.
+
 ## Goal
 
 Several agents work at the same time, each on a narrow job, each with a budget that came out of its parent's, and a
@@ -155,7 +174,8 @@ export interface AgentHandle<R> { readonly id: string; readonly __result?: R }
 - A spawn call through a context that is used after the run has ended is a refusal (`"ended"`) in `record()` and an
   event. It cannot be in the record that `run` has already returned.
 - A spawned agent's task starts at once, in a later microtask. Being allowed to exist is not the same as having a
-  frame: frames are the only thing agents queue for.
+  frame: frames are the only thing agents queue for. The task of an agent that was cancelled before it started is
+  still called, and finds its signal aborted; the task of an agent that is already over is not called.
 - `ctx.join(handles)` resolves with one outcome per handle, in the order given, when all of them have ended. It never
   rejects because a child failed.
 
@@ -170,9 +190,10 @@ export type AgentOutcome<R> =
   the task settles are cancelled with the reason `"parent ended"`: nobody would read what they return. Every
   descendant of a cancelled agent has that agent's reason.
 - **The clock decides.** An agent whose deadline has passed on the clock when it ends is `stopped` with
-  `"budget: time"`, also when no timer had fired and also when only its last child was late. Of two causes the one
-  that came first on the clock is the reason: a cancel after a deadline that nobody had noticed yet does not
-  replace it.
+  `"budget: time"`, also when no timer had fired and also when its own task had returned and only its last child
+  was late (it keeps its result). Of two causes the one that came first on the clock is the reason: a cancel after a
+  deadline that nobody had noticed yet does not replace it, and an agent whose task threw is `failed` with its
+  message whatever passes while its children end.
 - A task's result is the task's own value. The swarm hands it on as it is and does not copy it; what the swarm makes
   itself (records, events, observations, the outcome object around a result) is given out as copies.
 - Its final status is `done` (the task returned, a value that is not a promise included, and the agent was never
@@ -194,13 +215,18 @@ export type AgentOutcome<R> =
   ignored and recorded nowhere. The grace period counts from the moment of the cancel or of the deadline on the
   injected clock, also when a timer fires late: a task that settles after that moment plus `graceMs` (settling
   exactly at it is in time) is abandoned all the same, with `"no end in time"` and without its result, whenever the
-  swarm next looks. Children are abandoned before their parents. The one exception: a parent that was waiting in a
-  `join` for children that had to be abandoned gets the join's answer and one more turn of the timers (a timer of
-  0 ms) to settle, and is abandoned only if it has not settled by then.
-- **Every context call looks at the clock.** A call made when the agent's deadline has passed treats it as
-  cancelled; a call made when its grace period has passed abandons it at once and is refused. So a task that keeps
-  calling its context cannot hold `run`, even when it only awaits promises that are already settled and never lets
-  a timer run.
+  swarm next looks.
+- **A deeper agent has less grace.** An agent at depth `d` has
+  `max(1, floor(graceMs × (maxDepth − d + 1) / (maxDepth + 1)))` milliseconds: the root has all of `graceMs`, and
+  each level below it has one share less. When a whole subtree is cancelled at one moment, a task that will not end
+  is abandoned while its parent still has a share of its own left to take the join's answer and settle, and so on
+  up to the root. Nobody gets an extra turn, and nothing above a task that hangs is lost for its sake.
+- **Every call looks at the clock.** Every context call, a question (`remaining`, `canSpawn`) included, and the
+  swarm's own `record`, `observations` and `cancel` first let happen whatever is due on the clock, for every agent:
+  an agent past its deadline is treated as cancelled (its signal is aborted), an agent past its grace period is
+  abandoned and a call of its own is refused. After that a question changes nothing and records nothing. So a task
+  that keeps calling its context cannot hold `run`, even when it only awaits promises that are already settled and
+  never lets a timer run, and a record never shows an agent running that the clock has ended.
 - When the clock moves and neither a timer fires nor a task acts, nothing can wake the swarm; it acts at the next
   timer or the next call.
 - `record.cancelled` is set by a `cancel` of the whole run or of the root while the root has not ended, also during
@@ -210,7 +236,7 @@ export type AgentOutcome<R> =
   swarm cannot catch it.
 - `run` resolves when the root has ended. No task that lets timers run or calls its context, whatever else it
   does, keeps `run` from resolving later than the root's deadline plus `graceMs`, measured on the injected clock and
-  timers. A task that does neither (a loop that never awaits, or one that awaits only settled promises and never
+  timers. This bound is strict: nothing in this text adds to it. A task that does neither (a loop that never awaits, or one that awaits only settled promises and never
   calls its context) cannot be stopped by anything in the language; that is outside this promise, and the stage
   after this one gives such work to nothing but code of its own.
 - Abandoning ends an agent, not its code. Code of an abandoned task may still run for a while; what it can still
