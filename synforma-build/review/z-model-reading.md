@@ -96,8 +96,9 @@ ids (F6); a sentence the rules hold as a constraint or as a requirement that is 
 ### Checked
 
 - `verify/remote-planner.spec.ts`: 67 checks. Of the 29 new ones, 6 fail on `d06e8a8` and 10 more on `942b442`.
-- The generator on `b15e4b3`, seeds 11 and 22, 12,000 cases each: the only difference to the rules' plan that is left
-  is the decided one (a commit where the rules had no plan: 2,157 and 2,196 cases). Seed 33: see the state notes.
+- The generator on `b15e4b3`, seeds 11, 22 and 33, 12,000 cases each: the only difference to the rules' plan that is
+  left is the decided one (a commit where the rules had no plan: 2,157, 2,196 and 2,169 cases). The generator does
+  not look for two requirements in one field or for a new value; the spec's own cases hold those two.
 - Typecheck, lint and all unit specs pass. The full browser run has not been run on this branch: no browser spec
   plans with a model.
 

@@ -1,5 +1,9 @@
 # Stage 1: swarm runtime and recursive exploration swarm
 
+> Superseded on 1 January 2027 by `swarm.md` (the direction) and `swarm-runtime.core.md` (the runtime). Kept as the
+> record of the first design. Its steps 3 and 7 (the driver in the background, the frame pool) are still what the
+> fleet stage needs.
+
 ## Goal
 Discovery in Mission Control runs with several read-only explorers at once, each in its own same-origin iframe. The result is identical to today's single explorer: same states, same order, same paths, same graph ids. The person sees the agents working and, afterwards, a comparison built only from stored runs. The single explorer stays available. Everything works with no model keys.
 
