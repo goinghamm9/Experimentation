@@ -405,8 +405,27 @@ of no other variable of the server; one source for every sentence on the page). 
 wiring's second review". The repair's prompt for round 2 gained one paragraph; a journal replay shows every
 earlier prompt unchanged. Resumed with the same arguments.
 
+**20:00 to 20:10, the vocabulary pass's first attack read, twelve decisions, its repair started.** The three
+builders ended at `76d5cbf` on `claude/name-reader` (reports in `review/name-reader-builders.json`): the reader of
+control names accounts for every part of a name; the agent gate reads only through the engine's readers and keeps
+nine rules of its own; the list of judgment words gained the acts it lacked. 24 of 24 browser spec files, 933
+checks; discovery and the default runs on the five applications unchanged except that the CRM's "I understand" is
+put to the person. The first attack: 29 findings, five rated critical, nineteen unclear sentences
+(`review/name-reader-attack-1.json`). Most are the reader letting a click through because it recognised something,
+in a form of words its lists lack: "Cancel" is a way out in "Terminate membership?"; "Archive report" is tried as
+a menu item because "report" makes "archive" a noun; "I understand" is clicked on a page that marks no dialog; and
+two are about acting: discovery read one control and clicked another that the driver found in its place, and a
+run flipped a switch outside a form without asking. Decided (`review/z-vocabulary.md`, "Decided on 1 January at
+20:04 UTC"): in a dialog nothing is safe by its name and discovery leaves one by Escape or by loading the page
+again; a word that agrees is unknown wherever it stands, and is never clicked for a person whatever the setting for
+commits; a listed word counts wherever it stands in a name; an entry is a draft only inside a form; the verdict
+belongs to the control that is clicked; one reader for a step of the form; nothing of a dialog's words is stored;
+the gate answers as Synforma would act; a step that holds a judgment field is guided, the commit step included.
+What it costs is to be measured, and the repair stops if a form that a default objective needs is no longer
+found.
+
 **The order from here.** Running: the wiring's second repair (resumed 18:11, task `wba1ot3wz`, the same run
-`wf_5b319e47-6c8`), and the vocabulary pass (second builder, task `w8150kpsn`). Next check-in: 23:05 UTC
+`wf_5b319e47-6c8`), and the vocabulary pass's first repair (resumed 20:05, the same run `wf_40a38e9b-94b`). Next check-in: 23:05 UTC
 (`trig_01LVfQqiUmU5N4kB6HPTkGaA`). When both have
 landed on `claude/enhanced` (each through the staging branch with a full check), the fleet and source or ask
 start as the second pair, each with `stopAfterAttack`; both briefs name that base and tell their first agent to

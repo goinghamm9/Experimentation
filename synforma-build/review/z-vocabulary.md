@@ -11,7 +11,9 @@ Not started. It must be built on a base that has the judgment rule, because both
 the coordinator decided four points, in the section "Decided on 1 January at 17:22 UTC" further down: agreement in
 a dialog asks whatever the title says (this takes back part of point 5 of "The rule to build"); a number with a
 sign is not a plain number; a form that a dialog covers is still read before a consequential click; and what
-discovery does with menu items is stated as a limit. That section decides where it differs from the rest.
+discovery does with menu items is stated as a limit. That section decides where it differs from the rest. **After the first attack** (29 findings, five rated
+critical) the section "Decided on 1 January at 20:04 UTC, after the first attack" was added, with twelve points. It
+decides where it differs from everything before it, the section of 17:22 included.
 
 ## What I ran
 
@@ -183,6 +185,82 @@ Confirmed as built: a link whose address holds "/reset-password" or "/send" is l
 for the words of the dialog that were shown; "Back" and "Previous" are ways out; a dialog without a name is called
 "Dialog"; the dialog's text in a request leaves out fields and lists, is cut at 600 characters and is stored
 nowhere.
+
+## Decided on 1 January at 20:04 UTC, after the first attack; for the repair
+
+Three reviewers found 29 things in the three builders' work (the repair writes them to
+`docs/review/name-reader-round-1.md`), five rated critical, and nineteen sentences of this document that can be read
+two ways. Most of it is one thing once more. The reader recognises something (a title that "speaks of cancelling",
+a verb that "is a noun here", a tail that "reads as a name", a dialog that "is marked as one") and lets a click
+through on it; a form of words the lists lack then passes: "Cancel" in "Terminate membership?", "Archive report"
+as a menu item, "I understand" on a page without a dialog role. The decisions below take the recognitions out
+instead of teaching them more words. Where they differ from "The rule to build" and from the section of 17:22,
+they decide. A suggested fix that adds words to a list which lets a click through is not taken.
+
+1. **In a dialog nothing is safe by its name.** A button in a dialog can be the answer to what the dialog
+   proposes, and only the title and the text say what that is. So in a dialog, as the snapshot sees one, a way out
+   (Cancel, Close, No, Not now, Later, Dismiss, Back), a word that steps (Next, Continue, Proceed, Skip), a word
+   that shows, and a word that agrees are all unknown, whatever the title says: a run asks and shows the dialog's
+   title and text. No list reads a title to excuse a button: `ambiguousAnswer`, the titles about looking, and the
+   words compared with the title go. A destructive or commit title still gives its class to every control of the
+   dialog, as today. What a run may still do in a dialog without asking: an entry into a field of a form in it
+   (point 5), a tab, and a control that itself says whether it is expanded and whose name the reader has nothing
+   against (point 4).
+2. **Discovery leaves a dialog without answering it.** It presses Escape; when the dialog is still there, it loads
+   the page again. It clicks no button of a dialog. What it loses is what lies behind a "Next" inside a dialog, and
+   docs/ENGINE.md says so under "Not covered" until discovery runs behind the shield.
+3. **A word that agrees by its own meaning is unknown wherever it stands**: OK, Yes, Done, Accept, Agree, Got it,
+   I understand and their Spanish forms, alone or with other words ("OK to all"). It needs no dialog to be an
+   answer, and a page does not always mark one. Next, Continue and Proceed stay steps outside a dialog. An
+   agreement and a first-person statement are never made by an agent for a person, whatever the setting for
+   commits says: with approval for commits off, a run ends in front of one and the person finishes, as with a box
+   on the commit screen.
+4. **A listed word counts wherever it stands, and nothing in a name clears it.** A word for a commit or for
+   something destructive makes the name at least that, whether it stands first, last or in the middle and whatever
+   stands beside it ("Archive report", "Update status", "Bulk update", "Return and refund"), in a button, in a
+   menu item and in the tail of "More options for …". `verbPosition`, the noun heads and the returning words clear
+   nothing. On a link the address decides, as before. Evidence is held to the same: that a control says it is
+   expanded lifts a name the reader has nothing against (no listed word, no agreement, no figure, and not in a
+   dialog a way out or a step); it does not lift a name the reader has a reason against. A menu button is opened
+   on that evidence and its tail is no longer parsed for whether it "reads as a name".
+5. **An entry is a draft only inside a form.** Ticking, switching, choosing and typing are drafts where the control
+   stands in a form, by the one definition discovery already uses for a toggle. Outside a form each of them takes
+   effect at once: it is read by its name like a click, is at least of the class that asks, and discovery does not
+   try it. An item of a menu that holds a value (`menuitemradio`, `menuitemcheckbox`, anything with a checked
+   state) is such a control. One function answers this for discovery, the runner, Undo and the gate.
+6. **The verdict belongs to the control that is clicked.** Discovery clicks with a check on the live target, as a
+   run and Undo do: the same key, name, role and dialog as the control that was read, read again at that moment,
+   or no click. Discovery never re-grounds a click onto another control, it reads the forward button again after
+   it filled the fields, and replaying a path replays only what is on the page it is on.
+7. **One reader for a step of the form.** The runner's own pattern for the forward step, and Undo's for the way
+   back, ask the reader, which already says that a name that moves between records ("Next PO-1043") or leaves the
+   form ("Back to results") is no step of the form.
+8. **Nothing of a dialog's words is stored**: not its text, not a hash of its text, not its title. An approval of
+   a click in a dialog counts within the run it was given in, held in memory with the words that were shown. This
+   takes back the fingerprint the first builder kept.
+9. **The gate answers as Synforma would act, not only as its classifier reads.** A field whose own words ask for a
+   judgment, and a box whose words are a statement, are the person's at the gate too, by the same readers; a name
+   that comes with the kinds navigate or wait is read; the exception by the length of a link's name goes. Each
+   published principle is held by a generated check and not by examples, or is reworded until one can hold it.
+10. **One rule of spelling for every list.** The endings the judgment words match, and -ise beside -ize, hold for
+    the commit and the destructive words too. A name is split where capitals or digits change before any list
+    reads it, in both readers. The judgment words gain the acts the reviewers showed (decide in any order,
+    evaluate, agree, accept, consent, sign, recommend) and their Spanish forms. That list and the gate's words for
+    secrets only ever add care, so they are completed and not closed, and ENGINE.md and the principles say that
+    they are lists.
+11. **A step that holds a judgment field is guided, the commit step included** (the third builder's note; section
+    V, point 1 of the judgment rule). The planner's label and the trust decision for the step follow the field,
+    not the step's kind. This is the repair's to change in `planner/heuristic.ts`.
+12. Smaller ones, as found: a figure is a figure whatever mark stands between its numbers, and a combining mark is
+    kept aside like everything else that is taken out of a name; where a control's hidden label and its visible
+    text differ, both are read and the stricter verdict counts; a link that stays on the page is judged by what it
+    adds to the address; the gate names the rule that decided; the address reader reads a bounded number of words
+    and calls the rest unknown.
+
+What this costs is measured and reported, not tuned: per practice application the controls discovery no longer
+tries and the states it no longer finds, and the steps of the default runs that now ask, on both interface
+versions. If a form that a default objective needs is no longer found, say so and stop before changing a rule:
+that decision is the coordinator's.
 
 ## Second part, 1 January: the reader of judgment words has the same kind of fault
 

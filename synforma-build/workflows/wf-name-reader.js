@@ -194,7 +194,9 @@ const fixer = (round, found) => `${COMMON}
 YOUR TASK: repair what three reviewers demonstrated in round ${round} against the rebuilt reader and the gate on this branch.
 
 THE BRIEFS MAY HAVE BEEN AMENDED by the coordinator after the reviewers of this round read them. If a brief has a first section that says what was amended, the amended text decides, also against the suggested fix of a finding, and it decides the sentences the reviewers list as unclear.
-
+${round === 1 ? `
+FOR THIS ROUND z-vocabulary.md has two sections the builders did not build: "Decided on 1 January at 17:22 UTC, after the first builder's report" (four points) and "Decided on 1 January at 20:04 UTC, after the first attack" (twelve points). The second decides where the two differ. Read both before the findings. Most findings of this round are the reader letting a click through because it recognised something, and the twelve points take those recognitions out instead of teaching them more words: where a finding's suggested fix adds words to a list that lets a click through, build the point and not the suggestion. Measure discovery and the default runs on the five practice applications before and after, as the builders did (their scripts are under /tmp/name-reader/, read them as evidence), and report every control that is no longer tried, every state that is no longer found and every step that now asks. If a form that a default objective needs is no longer found, stop and say so in your report before you change a rule.
+` : ''}
 FIRST write their findings into the repository, so that they survive this machine: docs/review/name-reader-round-${round}.md, one short entry per finding (id, severity, title, the cause, the input that shows it), then what is too strict, then the rules no spec held, then what they found sound. Commit and push that file before you change any code.
 
 The findings: ${JSON.stringify(found)}

@@ -6,6 +6,12 @@ were sent.
 
 ## wf-name-reader.js (the vocabulary pass), launched 1 January 15:57 UTC with `stopAfterAttack` (task `w8150kpsn`, run `wf_40a38e9b-94b`)
 
+**1 January 20:05, resumed without `stopAfterAttack`, the other arguments unchanged.** The three builders ended at
+`76d5cbf` (24 of 24 browser spec files, 933 checks); the first attack found 29 things, five rated critical
+(`review/name-reader-attack-1.json`). `review/z-vocabulary.md` gained twelve decisions ("Decided on 1 January at
+20:04 UTC, after the first attack"), and the repair's prompt for round 1 one paragraph that points at them (a
+journal replay shows every finished agent's prompt unchanged).
+
 Arguments, as JSON:
 
 ```json
