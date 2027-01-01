@@ -1065,5 +1065,844 @@
     "The brief does not say what happens to a frame when a task settles while a function it left running still uses it. 'Gives the frame back when fn settles' suggests waiting; the code revokes and disposes of the frame at once, which is the safe reading."
    ]
   }
+ },
+ {
+  "label": "fix:r1",
+  "result": {
+   "summary": "All 29 round 1 findings are settled against the amended brief: 27 are fixed, and 2 are not faults because the amendment decides them (truth-6, liveness-10). They come down to eight causes, each fixed once. The new checks for each cause fail on the reviewed code; the two handoff findings (accounting-8, 9) and the unreadable-root finding (liveness-13) were not shown failing by assertion there, because the spec stopped earlier on the old code.\n\nTypecheck, lint, all 13 unit specs and the build pass. The findings, causes and changed examination cases are in /home/user/synforma-wt/swarm/docs/review/swarm-core-round-1.md, which was pushed before any code change. Everything is pushed on claude/swarm-runtime.\n\nI changed six examination cases because the amendment changed the correct answer:\n- record-run: the record has two new counters.\n- budget-charge-coordinator: a charge of nothing succeeds.\n- frames-events: a wait is also reported while a frame is being made.\n- hostile-spawn-flood: 200 refusals are listed and 98 counted.\n- swarms-apart: it took a frame inside a lane, which is now misuse.\n- differ-join-of-nobody: it asked for a lane while waiting for a frame, which is now misuse.\n\nI also changed four checks in verify/swarm.spec.ts:\n- One agent asking twice for a lane is now checked as misuse.\n- A charge of nothing by a role without models now succeeds.\n- frame_wait is now expected for the first askers too.\n- The ticking-clock check expected 8 timers and none of 0 ms. It now expects 15: the grace timer has two equal parts, and up to three 0 ms turns for parents follow.",
+   "pushed": true,
+   "commit": "53979f2869ee1b60808524105a75ed71b204dc28",
+   "causes": [
+    {
+     "cause": "Being in time was judged by timers, and only for the agent that happened to act",
+     "findings": [
+      "accounting-1",
+      "accounting-2",
+      "accounting-7",
+      "liveness-1",
+      "liveness-5",
+      "truth-3",
+      "truth-4",
+      "truth-7"
+     ],
+     "fix": "`act` reads the clock once per change and first does, for every agent, what had fallen due: deadlines first, then abandonments, children before parents. It does this again after the change. Every context call goes through it. `canSpawn` and `remaining` stay without effect until the agent's grace period is over, then abandon it."
+    },
+    {
+     "cause": "A parent's last turn depended on which timer fired first",
+     "findings": [
+      "liveness-9"
+     ],
+     "fix": "When a join is answered at the end of the grace period, the parent is owed one turn. The turn begins only once the answer has reached the task. It ends with the parent's own pending grace timer or with a 0 ms timer, and by the clock after at most another graceMs."
+    },
+    {
+     "cause": "An agent could hold one thing and wait for another in any order",
+     "findings": [
+      "accounting-3",
+      "accounting-4",
+      "liveness-2"
+     ],
+     "fix": "`withFrame` is misuse while the agent has any use of a frame or a lane. `exclusive` is misuse while it has any lane use or still waits for a frame."
+    },
+    {
+     "cause": "Waits were reported only partly or not at all",
+     "findings": [
+      "accounting-5",
+      "liveness-3",
+      "liveness-12",
+      "truth-1"
+     ],
+     "fix": "`lane_wait`, `lane`, `lane_released`, `lane_failed` and `frame_failed` are emitted where a use changes state. `frame_wait` is emitted whenever no idle frame is there."
+    },
+    {
+     "cause": "Nothing bounded what a task can repeat or what a caller can set",
+     "findings": [
+      "accounting-6",
+      "liveness-4",
+      "liveness-8",
+      "truth-2"
+     ],
+     "fix": "200 refusals and 200 conflicts are listed and the rest counted. The board takes 2,000 keys and remembers 20 other values per key. maxDepth is at most 16, maxAgents 256, concurrency 64."
+    },
+    {
+     "cause": "Input was trusted, or read after a decision had begun",
+     "findings": [
+      "accounting-8",
+      "accounting-9",
+      "liveness-13",
+      "truth-5"
+     ],
+     "fix": "`planHandoff` checks every number the brief names before deciding anything, and the unreachable reason is gone. The root specification, call arguments and the message of a thrown value are all read before the change starts."
+    },
+    {
+     "cause": "The pool did not know its own frames and creations",
+     "findings": [
+      "liveness-6",
+      "liveness-11"
+     ],
+     "fix": "The pool remembers every frame it was given; one that comes again is a failed creation. A creation whose agent was served otherwise passes to the next waiting agent without one. If it fails, only the agent it was started for is told."
+    },
+    {
+     "cause": "One failing signal stopped the loop over calls into foreign code",
+     "findings": [
+      "liveness-7"
+     ],
+     "fix": "Each such call is guarded by itself."
+    },
+    {
+     "cause": "The amended brief decides the behaviour as it was",
+     "findings": [
+      "truth-6",
+      "liveness-10"
+     ],
+     "fix": "No change of behaviour. Comments beside `AgentOutcome` and `signal` state it."
+    }
+   ],
+   "per_finding": [
+    {
+     "id": "accounting-1",
+     "status": "fixed",
+     "how": "Agents past their grace period are abandoned by the clock before a settled task is looked at. Settling exactly at the end is in time.",
+     "test": "swarm.spec: a task that settles exactly at the end of its grace period is in time, one a moment later is abandoned"
+    },
+    {
+     "id": "accounting-2",
+     "status": "fixed",
+     "how": "All passed deadlines are applied before any ending, so such an agent is stopped.",
+     "test": "swarm.spec: an agent whose last child ends after its deadline is stopped, though no timer fired"
+    },
+    {
+     "id": "accounting-3",
+     "status": "fixed",
+     "how": "Both nestings throw SwarmMisuse.",
+     "test": "swarm.spec: misuse: a frame inside a lane; a second lane inside a lane; the same lane asked for twice at once"
+    },
+    {
+     "id": "accounting-4",
+     "status": "fixed",
+     "how": "`exclusive` is misuse while this agent waits for a frame.",
+     "test": "swarm.spec: misuse: a lane while it waits for a frame; two agents that cross a frame and a lane, or two lanes"
+    },
+    {
+     "id": "accounting-5",
+     "status": "fixed",
+     "how": "Four lane events, labelled with the lane's name, with durations and with `revoked` for an abandoned agent.",
+     "test": "swarm.spec: the three cases of waitsAreSeen about a lane, and the pairing check in the generated schedules"
+    },
+    {
+     "id": "accounting-6",
+     "status": "fixed",
+     "how": "Limits of 200, 200, 2,000 and 20, with refusalsNotListed and conflictsNotListed.",
+     "test": "swarm.spec: bounded; swarm-exam: hostile-spawn-flood"
+    },
+    {
+     "id": "accounting-7",
+     "status": "fixed",
+     "how": "Passed deadlines are applied before a cancel, so the first cause on the clock stays. In the reviewer's own run the grace period was already over, so the cancel finds the root ended.",
+     "test": "swarm.spec: a cancel at 2050 (and at 1999) under a deadline of 2000"
+    },
+    {
+     "id": "accounting-8",
+     "status": "fixed",
+     "how": "The branch is removed.",
+     "test": "swarm.spec: handoff: when nothing was given the budget is the reason, never the agent limit (not shown failing by assertion on the old code)"
+    },
+    {
+     "id": "accounting-9",
+     "status": "fixed",
+     "how": "Remaining amounts, depth, agents and minStepsPerAgent are checked and throw a RangeError that names the number.",
+     "test": "swarm.spec: handoff: <bad value> as any other number throws a RangeError that names it (not shown failing by assertion on the old code)"
+    },
+    {
+     "id": "liveness-1",
+     "status": "fixed",
+     "how": "A call made after the grace period abandons the agent at once. The reviewer's script on the real clock now resolves after 101 ms.",
+     "test": "swarm.spec: a loop over resolved promises that only calls <each of ten calls> does not hold the run"
+    },
+    {
+     "id": "liveness-2",
+     "status": "fixed",
+     "how": "Same fix as accounting-3 and accounting-4.",
+     "test": "swarm.spec: two agents that cross a frame and a lane, or two lanes, do not wait for each other"
+    },
+    {
+     "id": "liveness-3",
+     "status": "fixed",
+     "how": "Same fix as accounting-5.",
+     "test": "swarm.spec: waitsAreSeen"
+    },
+    {
+     "id": "liveness-4",
+     "status": "fixed",
+     "how": "Same fix as accounting-6.",
+     "test": "swarm.spec: bounded"
+    },
+    {
+     "id": "liveness-5",
+     "status": "fixed",
+     "how": "Same fix as accounting-1. A parent that waited in a join for abandoned children still gets its turn.",
+     "test": "swarm.spec: theClockDecides and turnsOfParents"
+    },
+    {
+     "id": "liveness-6",
+     "status": "fixed",
+     "how": "A frame that comes twice is a failed creation, is not handed out and is disposed of once, also when it arrives after the end.",
+     "test": "swarm.spec: an object / a plain value that comes twice; a frame that was disposed of is not handed out again; a frame that arrives twice after the end"
+    },
+    {
+     "id": "liveness-7",
+     "status": "fixed",
+     "how": "Each call into foreign code is guarded by itself.",
+     "test": "swarm.spec: a signal whose abort throws does not reach the caller of cancel or keep others from being told"
+    },
+    {
+     "id": "liveness-8",
+     "status": "fixed",
+     "how": "Upper limits in the constructor.",
+     "test": "swarm.spec: maxDepth may be 16 and not more; the deepest tree ends in time"
+    },
+    {
+     "id": "liveness-9",
+     "status": "fixed",
+     "how": "The owed turn begins when the answer is delivered, and stopping agents are looked for among all descendants.",
+     "test": "swarm.spec: equal timers last in first out; all timers fire before any promise moves on; timers a moment ahead of the clock"
+    },
+    {
+     "id": "liveness-10",
+     "status": "not a fault",
+     "how": "The brief: 'A listener that a task puts on its signal must not throw; in some hosts that error reaches the process, and the swarm cannot catch it.' Said in a comment beside `signal`.",
+     "test": "none"
+    },
+    {
+     "id": "liveness-11",
+     "status": "fixed",
+     "how": "The creation under way passes to the next waiting agent without one.",
+     "test": "swarm.spec: no more frames are made than agents ask for; when that one fails, it was not made for the agent that took it over"
+    },
+    {
+     "id": "liveness-12",
+     "status": "fixed",
+     "how": "frame_wait is emitted also while a frame is being made, and frame_failed when the wait is in vain.",
+     "test": "swarm.spec: an agent that waits for a frame being made is seen to wait; swarm-exam: frames-events"
+    },
+    {
+     "id": "liveness-13",
+     "status": "fixed",
+     "how": "The root specification is read before anything is started. The same swarm can then still run.",
+     "test": "swarm.spec: a root whose <part> cannot be read rejects and leaves nothing behind (five parts; not shown failing by assertion on the old code, where the spec stopped at this point because the run did not end)"
+    },
+    {
+     "id": "truth-1",
+     "status": "fixed",
+     "how": "Same fix as accounting-5.",
+     "test": "swarm.spec: waitsAreSeen"
+    },
+    {
+     "id": "truth-2",
+     "status": "fixed",
+     "how": "Same fix as accounting-6, including the values remembered per key.",
+     "test": "swarm.spec: bounded"
+    },
+    {
+     "id": "truth-3",
+     "status": "fixed",
+     "how": "Same fix as accounting-1.",
+     "test": "swarm.spec: theClockDecides, first check"
+    },
+    {
+     "id": "truth-4",
+     "status": "fixed",
+     "how": "Passed deadlines are applied before a cancel or a parent's end.",
+     "test": "swarm.spec: a child whose deadline had passed unnoticed when its parent ended keeps the deadline as its reason"
+    },
+    {
+     "id": "truth-5",
+     "status": "fixed",
+     "how": "The message is read before the change begins.",
+     "test": "swarm.spec: a message that cancels when it is read does not replace the cause (the root, a child)"
+    },
+    {
+     "id": "truth-6",
+     "status": "not a fault",
+     "how": "The brief: 'A task's result is the task's own value. The swarm hands it on as it is and does not copy it.' Said in a comment beside AgentOutcome.",
+     "test": "none"
+    },
+    {
+     "id": "truth-7",
+     "status": "fixed",
+     "how": "Waiters past their deadline are dropped before anything given back is handed on.",
+     "test": "swarm.spec: a frame / a lane given back late goes past a waiter whose deadline has passed"
+    }
+   ],
+   "gaps_closed": [
+    "A result after the grace period but before a late timer; exact settling at the end, by the clock and by a timer the task sets when it is told.",
+    "A late timer while the last children end; the cause when a cancel or a parent's end comes after an unnoticed deadline; what record.cancelled holds during the grace period and after a deadline alone.",
+    "The order of frame and lane, every listed misuse, and the crossings that stood still.",
+    "Lane events, frame_wait during a creation and frame_failed. The generated schedules now check that every wait and use that begins also ends, and that no lane has two agents.",
+    "The bounds of 200, 200, 2,000 and 20, and the limits of 64, 256 and 16.",
+    "A loop over resolved promises, tried with each context call; a loop after a parent's last turn.",
+    "The same frame twice (object, plain value, after disposal, after the end); a signal that is tampered with.",
+    "Timers fired in one go without a microtask between, equal timers last in first out, and timers a moment ahead of the clock.",
+    "record() while an agent waits for or holds a frame; the exact shape of a failed outcome; that a thrown object's content is not stored.",
+    "The generated schedules also run 200 times with a clock that runs ahead of the timers, and use lanes inside frames.",
+    "About 30 faults planted in the fixes: every one in the final list is caught by at least one spec."
+   ],
+   "brief_changes_needed": [
+    "'canSpawn answers the same question without recording anything or changing anything' against 'Every context call looks at the clock … a call made when its grace period has passed abandons it at once'. Built: canSpawn and remaining change nothing after an unnoticed deadline (canSpawn says 'cancelled'), and abandon the agent only once its grace period is over.",
+    "'judged against the injected clock …, whatever timer did or did not fire' against 'run resolves no later than the root's deadline plus graceMs, measured on the injected clock and timers'. Built: the clock can only make the moment come earlier. A timer that fires counts as its moment even when the clock lags or was set back, or a stuck clock would hold the run.",
+    "'settling exactly at it is in time' does not say how the swarm knows by timers that nothing else settles at that moment. Built: the grace timer runs in two halves, so a timer the task sets for the full grace period when it is told fires first. A timer set for that same moment in the second half can still lose.",
+    "'one more turn of the timers (a timer of 0 ms)' has no end for a parent that then loops without letting a timer run. Built: by the clock the turn lasts at most another graceMs. In that one case run can resolve up to graceMs later for each level of parents.",
+    "The same sentence does not say what counts when the parent's own grace timer is still to come at that moment. Built: that timer is the turn. The turn is also given when the join is answered at the end of the parent's grace period by a child that was not itself abandoned, such as one in the middle of a chain.",
+    "'a call made when its grace period has passed abandons it at once and is refused' for join. Built: join by an agent that has ended or was abandoned rejects with SwarmCancelled; before, it was always answered.",
+    "frame_failed has 'data: cancelled or not made' without a name for the value. Built: data { reason }. lane_failed has only its label, since the brief names no data for it.",
+    "'refused every charge of more than nothing, with the same one event for each dimension it named': a zero named beside a real amount. Built: it was named, so it has its event too.",
+    "'create rejecting: the agent it was started for gets that error' for a creation that has passed to another agent. Built: the other agent is not told, and another frame is made for it.",
+    "The brief does not say whether record() looks at the clock. Built: it only reads, so after a clock jump it can still show an agent as running that the next call or timer will end."
+   ],
+   "checks_run": [
+    {
+     "command": "npm run typecheck",
+     "result": "passes"
+    },
+    {
+     "command": "npm run lint",
+     "result": "passes"
+    },
+    {
+     "command": "npm run test:unit",
+     "result": "13 of 13 specs pass; swarm.spec.ts 253 checks, swarm-exam.spec.ts 291 checks"
+    },
+    {
+     "command": "npm run build",
+     "result": "passes"
+    },
+    {
+     "command": "new swarm.spec.ts against the code before the fixes (4919b57)",
+     "result": "about 50 checks fail and the run stops in guests(), because one case never ends on the old code; the handoff checks after that point were therefore not reached"
+    },
+    {
+     "command": "about 30 planted faults against both specs",
+     "result": "every fault in the final list is caught"
+    },
+    {
+     "command": "the liveness reviewer's fuzz.ts, 12,000 runs with a steady and a jumping clock",
+     "result": "no fault; micro.ts resolves after 101 ms and probe.ts shows the amended behaviour"
+    },
+    {
+     "command": "the accounting reviewer's trees.ts against its independent model (private copy)",
+     "result": "exact and slow modes differ only where the amendment changed the answer (a charge of nothing, record.cancelled during the grace period). Late mode showed 39 differences because the script compares an earlier record with a later call; with the two read in the other order, late and reenter show none"
+    },
+    {
+     "command": "the truth reviewer's fuzz.ts, 1,500 trees (private copy)",
+     "result": "only the assumption the reviewer had already marked as too strict"
+    }
+   ],
+   "not_done": [
+    "The browser specs (npm run test:e2e) were not run: nothing in the application imports this module, and they were not asked for.",
+    "The reviewers' scale.ts was not rerun for timings: it uses 1,000 agents, which the limit of 256 now refuses."
+   ]
+  }
+ },
+ {
+  "label": "attack:liveness:r2",
+  "result": {
+   "lens": "liveness",
+   "findings": [
+    {
+     "id": "liveness-r2-1",
+     "title": "The extra turn of a parent lasts a whole further grace period by the clock, and adds up per level of the tree: run resolves far later than deadline plus grace",
+     "severity": "critical",
+     "demonstrated": true,
+     "where": "lib/synforma/swarm/swarm.ts graceOver (agent.turnSince + this.limits.graceMs), answered, endIfChildrenEnded",
+     "evidence": "Chain of agents: each spawns one child and joins it, the deepest never settles. After its join each parent loops `ctx.step('s'); await null` (clock +1 per call). wallClockMs 1000, graceMs 100, so run must resolve by 1100. Root ended at 1201 with 1 child level, 1404 with 3, 2706 with 15. Every level is abandoned about one grace period after the one below it. Real clock, default timers, default maxDepth 3, wallClockMs 300, graceMs 300: run resolved after 1504 ms instead of 600. With the default graceMs of 2000 and depth 3 the same pattern allows about 6 s extra. Scripts: /tmp/swarm-review/r2-liveness/a.ts (A) and b.ts.",
+     "suggested_fix": "Do not give each turn its own grace period. Give all extra turns of a run one common end on the clock: a small fixed allowance after the grace end of the topmost stopped agent, after which any context call abandons whoever is left, children first. Setting the allowance to zero is too strict: two existing specs about a clock that ticks at every reading then fail. Write the chosen bound into the brief."
+    },
+    {
+     "id": "liveness-r2-2",
+     "title": "The first half of a split timer wakes the swarm without looking at the clock: after a jump, run stands still for up to another half grace period",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/swarm/swarm.ts after(): `rest > 0 ? arm() : this.act(fn)`",
+     "evidence": "Root task never settles, graceMs 2000, cancel at t=10, so the grace period ends at 2010. The machine sleeps and the next timer fires when the clock says 10000. run is not resolved: the callback only arms the second half, for 11000, and run resolves at 11000. The brief says the swarm 'acts at the next timer or the next call'. The same applies to a deadline longer than 2^31-1 ms, where the next part can be up to about 24 days (read from the code, not run). a.ts (B). In the fuzz with late timers this is one cause of runs that end later than the lateness of one timer.",
+     "suggested_fix": "Let every part look at the clock: `rest > 0 ? (arm(), this.act(noop)) : this.act(fn)`, so catchUp runs at each firing. Both specs still pass with this change in a private copy."
+    },
+    {
+     "id": "liveness-r2-3",
+     "title": "withFrame and exclusive check permission in one change and queue in a second: an agent stopped or ended in between is still queued, waits after its cancel, and can get a frame after the run has ended that is never disposed of",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/swarm/swarm.ts admission() followed by a second act() in withFrame and exclusive",
+     "evidence": "(1) Concurrency 1, a0.1 holds the frame and hangs. a0.2 calls withFrame; the admission check notices that sibling a0.3 is overdue and past its grace, and onEvent answers its `ended` with swarm.cancel('one is lost'). a0.2 is now cancelled, but is queued all the same (frame_wait at 130) and gets SwarmCancelled only at 230, when the holder is abandoned, not at 130. Same with a lane. (2) The clock reads 49 in the first look and 50 (its deadline) in the second: a0.2 waits for the whole grace period and ends 'no end in time' instead of 'budget: time'. (3) Root with one short child, graceMs 0: onEvent cancels at the child's `ended` and the clock moves 1 ms before the second look. The root ends at 21, yet provider.create(0) is called afterwards and the frame is never disposed of (made [0], disposed []). With two clock readings 999 and 1101 (deadline 1000, grace 100) the events are: ended, then frame_wait, frame, frame_released for the same agent, and the slot stays 'idle'. a.ts (D, E), b.ts.",
+     "suggested_fix": "Ask `allowed` again inside the change that creates the use, and refuse there with cancelledError. Also let emptySlot return nothing once the root has ended, so that no frame can be made after the end."
+    },
+    {
+     "id": "liveness-r2-4",
+     "title": "After a cancel of the whole run, an already abandoned child that loops over ctx.remaining() or canSpawn() holds run until the deadline",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/swarm/swarm.ts ask(): only compares the clock with the asking agent's own end",
+     "evidence": "wallClockMs 5000, graceMs 100. The root joins a reader and then never settles. The reader loops `y.remaining(); await null` (clock +1 each). swarm.cancel('stop') at 11. The reader is abandoned at 112 and the root is owed its turn, but the reader's further calls do nothing because its own end is now deadline + grace. The root ended at 5101 instead of about 211. With the default budget that is up to two minutes after a person pressed stop. It stays inside 'root deadline plus grace'. a.ts (G).",
+     "suggested_fix": "In ask, act when anything in the swarm has fallen due, not only for the asking agent: call act(noop) whenever some agent is overdue or graceOver."
+    },
+    {
+     "id": "liveness-r2-5",
+     "title": "remaining() and canSpawn() do not abort the signal when the deadline has passed, so a task that waits for its signal in such a loop is abandoned and loses its result",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/swarm/swarm.ts ask(): an open agent is only looked at after deadlineAt + graceMs",
+     "evidence": "Root task `while (!ctx.signal.aborted) { ctx.remaining(); await null; } return 'partial'`, clock +1 per call, deadline 1000, graceMs 100. The abort is first seen at 1101 and the outcome is {stopped, 'no end in time'} without a result. By the brief the call at 1000 treats the agent as cancelled, which would give 'budget: time' with the result 'partial'. a.ts (C).",
+     "suggested_fix": "Let ask run act(noop) as soon as the agent is overdue (at >= deadlineAt). See brief_unclear for canSpawn."
+    },
+    {
+     "id": "liveness-r2-6",
+     "title": "The function in a lane or frame starts for an agent that was cancelled inside the very check that is meant to prevent it",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/swarm/swarm.ts during(): act(() => allowed(...)) returns true before callOut runs onEvent and abort listeners",
+     "evidence": "a0 is granted lane L. In the check before fn, a sibling falls due, its `ended` event goes out and onEvent calls swarm.cancel('one is lost'). fn starts all the same and sees ctx.signal.aborted === true. The comment there says 'the function must not start'. b.ts, last case.",
+     "suggested_fix": "Look at the agent's phase once more after act has returned, without another change in between, directly before calling fn."
+    },
+    {
+     "id": "liveness-r2-7",
+     "title": "A handle whose id is a getter gets round the rule that an agent does not join while it holds or waits for a lane or a frame",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/swarm/swarm.ts join(): agent.uses.size is checked before the handles are read",
+     "evidence": "x.join([{ get id() { x.exclusive('L', never); return h.id; } }]) where child h itself asks for lane 'L'. No SwarmMisuse is thrown. Parent and child wait for each other until the deadline at 1000 (child 'budget: time', root 'budget: time'). Only the hostile task's own subtree is hurt and run resolves in time. a.ts (F).",
+     "suggested_fix": "Read all handle ids into a plain array first, then check permission and uses, with no foreign code between the check and the join being added."
+    }
+   ],
+   "checked_and_sound": [
+    "Unit specs on the branch as it stands: swarm-exam.spec.ts 291 checks and swarm.spec.ts 253 checks pass; the working copy is unchanged.",
+    "Fuzz over generated hostile runs (/tmp/swarm-review/r2-liveness/fuzz.ts): 7,500 runs with about 55,000 task bodies in the densest setting, plus about 15,000 sparser runs. Tasks threw at once or late, returned non-promises, hung, were not functions, held frames and lanes while hanging, left functions running, spun on their context, used other agents' contexts, overwrote dispatchEvent, and cancelled from tasks, listeners, onEvent and onRecord. Providers threw, rejected, hung, or returned a known frame; dispose threw, rejected or hung. Callbacks threw or rejected. Clocks ticked at each reading or jumped back, and timers were up to 300 ms late.",
+    "In all those runs: every run resolved, run never rejected, and there was no unhandled rejection or uncaught exception.",
+    "In all those runs: no frame was handed out after disposal or shared with an agent that still had it, and every frame made was disposed of exactly once. The leak in liveness-r2-3 needs a narrower interleaving than the fuzz reached.",
+    "In all those runs: no lane was granted twice, judged by the lane and lane_released events. An earlier 'lane shared' signal and one 'frame shared' signal came from my own bookkeeping and disappeared once that was corrected.",
+    "In all those runs: frames and lanes were granted in the order of their wait events, no use and no queue entry was left at the end, no agent was running in the returned record, and the ledger was sound at every event.",
+    "The runs that ended too late in the fuzz fall almost entirely to liveness-r2-1 and liveness-r2-2: with both changed in a private copy, 'run late' fell from 89 to 4 and 'later than the late timer' from 40 to 3 out of 2,500. Those left overran by little in the cases I looked at, which I put down to several spinning tasks moving the clock and to the 0 ms turn timer being late itself; I did not trace each one.",
+    "Repairs of round 1 that held in neighbouring cases: late settling after the grace period, same frame returned twice (also one already disposed of), dispatchEvent overwritten on the signal, lane and frame events including the failed ones, limits on refusals, no second lane and no frame inside a lane.",
+    "Scale, 1,000 agents asked for, about 9,900 to 19,000 steps charged, default timers: maxAgents 12 took 48 ms; maxAgents 256 took 406 ms, and 471 ms with onEvent and onRecord set. 9,000 root steps beside 255 living children took 168 to 181 ms. Refusals listed 200, the rest counted (789 and 545). 4 frames made and 4 disposed of."
+   ],
+   "spec_gaps": [
+    "Every timer that fires looks at the clock: no spec notices whether the first part of a split timer does (both specs pass with and without the change of liveness-r2-2).",
+    "No spec fails on the branch although run resolves one grace period per tree level too late (liveness-r2-1): no check covers parents that spin on their context after a join.",
+    "No spec covers an agent that is cancelled or passes its deadline between the two looks of withFrame or exclusive, nor a frame made after the root has ended (liveness-r2-3).",
+    "No spec covers an abandoned task whose remaining() calls are all that moves the run after a cancel (liveness-r2-4), nor the signal being aborted by remaining() at the deadline (liveness-r2-5).",
+    "These 13 rules broken one at a time in a private copy were all caught by a spec: turn limit by the clock (two variants), questions that never act (two variants), the check after a grant, the grace timer in two parts, join pending while asking for a frame or lane, splitting long timers, children stopped before places are given up, a spare creation handed on, timers cleared at the end, events given out in order, waits dropped by a stop."
+   ],
+   "brief_unclear": [
+    "'No task that lets timers run or calls its context ... keeps run from resolving later than the root's deadline plus graceMs' against 'a parent that was waiting in a join for children that had to be abandoned gets the join's answer and one more turn of the timers (a timer of 0 ms) to settle'. Reading 1: the bound is strict and the turn must fit in it, which it cannot when a child is abandoned exactly at the end of the grace period. Reading 2: the turn comes on top, one per level. The brief gives no length on the clock for a turn in which no timer can fire. The code took reading 2 and a full graceMs per turn, so the excess is up to graceMs times the depth.",
+    "'Every context call looks at the clock. A call made when the agent's deadline has passed treats it as cancelled' against 'ctx.canSpawn answers the same question without recording anything or changing anything'. Reading 1: canSpawn and remaining stop an overdue agent (signal aborted) like every other call. Reading 2: a question leaves no trace. The code answers 'cancelled' without aborting the signal, for both calls, until the grace period is over too. For remaining() nothing in the brief asks for that exception.",
+    "'A call made when its grace period has passed abandons it at once': 'its' can mean only the calling agent, or whatever in the swarm is due when any context is called ('whenever the swarm next looks'). step, charge, observe, spawn, join, withFrame and exclusive take the second reading, remaining and canSpawn the first; liveness-r2-4 follows from that difference."
+   ]
+  }
+ },
+ {
+  "label": "attack:accounting:r2",
+  "result": {
+   "lens": "accounting",
+   "findings": [
+    {
+     "id": "accounting-10",
+     "title": "run can resolve several grace periods late: each joining parent in a chain gets another graceMs when its task loops over context calls in its last turn",
+     "severity": "critical",
+     "demonstrated": true,
+     "where": "lib/synforma/swarm/swarm.ts graceOver(), line with `this.at <= agent.turnSince + this.limits.graceMs`; also answered(). verify/swarm.spec.ts line 894 accepts the extra time for one level (over <= 2_320).",
+     "evidence": "Chain of 5 agents (depth 0 to 4), graceMs 100, root wallClockMs 1000. The deepest task hangs. Every other task does `await c.join([child])`, then loops `c.canSpawn(); c.step('x'); await null` until told 'ended', with the clock moving 1 ms per pass. Promised end is at most 1100. Ends were 1100, 1201, 1302, 1403 and the root 1504. On real timers with depth 3, graceMs 200 and wallClockMs 200, the promise is 400 ms and run took 1005 ms. The delay grows with depth (maxDepth up to 16). The brief says 'a call made when its grace period has passed abandons it at once' and that no task that calls its context keeps run past deadline plus graceMs. Scripts: /tmp/swarm-review/r2-accounting/probes.ts (case C) and real.ts.",
+     "suggested_fix": "Do not measure the turn with a second grace period. Once the join's answer has reached the task ('running') and the clock is past graceEndAt, let any later context call made after the clock has moved past turnSince abandon it. That leaves the 0 ms timer as the only extension. Tighten the spec at line 894 and add a chain of depth 3 or more. Simply using `turnSince` with no allowance makes the current spec fail, so the brief should decide the wording (see brief_unclear)."
+    },
+    {
+     "id": "accounting-11",
+     "title": "A parent that got a child's 'no end in time' answer before its own grace period ended can settle long after that period and keep its result",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/swarm/swarm.ts graceOver() and answered(): a 'running' turn suspends the check against graceEndAt even when the parent still had time of its own",
+     "evidence": "graceMs 100. Child a0.1 is cancelled at 0 and hangs; the root waits for it in a join. The root is cancelled at 60, so its grace ends at 160. At 100 the child is abandoned and the root gets its answer with 60 ms left. The clock then jumps to 190 with the timer late. ctx.step() returns false but the root stays 'running'. It then returns 'late value', and the outcome is {status:'stopped', reason:'all', result:'late value'}, endedAt 190. Expected 'no end in time' without a result. The control without a child gives exactly that. This is a neighbour of the repaired accounting-1. Script: probes.ts, cases A and A0.",
+     "suggested_fix": "Grant the turn beyond graceEndAt only when the answer arrived at or after graceEndAt (or graceUp was set). Otherwise set turn to 'none' in answered() and let graceEndAt decide."
+    },
+    {
+     "id": "accounting-12",
+     "title": "The first half of the grace timer does not look at the clock, so lateness is added to the grace period",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/swarm/swarm.ts after(): `rest > 0 ? arm() : this.act(fn)`, used by stop() with Math.ceil(wait / 2)",
+     "evidence": "graceMs 100, a hanging root cancelled at 10, so its grace ends at 110. The clock goes to 170 and every due timer fires. The swarm's own timer fires at 170, 60 ms past the end, but it only arms another 50 ms. run resolves with endedAt 220. Real timers: wallClockMs 200 and graceMs 400 promise 600 ms; with the thread busy from 250 to 750 ms, run resolved at 950 ms instead of about 750. The brief says the swarm 'acts at the next timer', and that the grace period counts from the cancel 'also when a timer fires late'. Scripts: probes.ts (case B) and real.ts.",
+     "suggested_fix": "When a part fires, run act(noop) so that catchUp looks at the clock. Arm the remainder from the clock (graceEndAt - now) and not from the stored rest."
+    },
+    {
+     "id": "accounting-13",
+     "title": "canSpawn(budget) and remaining() can deny budget that spawn, called in the same moment, grants",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/swarm/swarm.ts ask(): it catches up only when the asking agent's own grace period is over, while spawn's act() catches up for every agent",
+     "evidence": "Root with 10 steps and graceMs 10. Child a0.1 is given all 10 steps and wallClockMs 20, and hangs. The clock goes to 50 with no timer fired. remaining().steps is 0, canSpawn({steps:5}) is {ok:false, reason:'budget'}, and spawn with budget {steps:5} right after returns handle a0.2. The brief says that with a budget canSpawn 'answers exactly as spawn would'. Found by the model in 5 of 12000 runs; when the swarm is made to look first, 12000 runs show no difference. Script: late.ts.",
+     "suggested_fix": "Let ask() call act(noop) whenever any agent is overdue or past its grace period. What has fallen due on the clock is not a change made by the question."
+    },
+    {
+     "id": "accounting-14",
+     "title": "planHandoff rounds the 1.5 down for some very large estimates",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/swarm/handoff.ts stepsFor(): Math.ceil(estimate * 1.5)",
+     "evidence": "items [0, 3002399751580331], remaining.steps = Number.MAX_SAFE_INTEGER: the group gets 4503599627370496 steps, and 1.5 times rounded up is 4503599627370497. The same happens for 3002399751580335 (…502 against …503). Only at estimates of about 3e15 and above, so it has no practical effect. share() already works in BigInt for the same reason. Script: hand.ts, last lines.",
+     "suggested_fix": "Use estimate + Math.ceil(estimate / 2), or BigInt as in share()."
+    }
+   ],
+   "checked_and_sound": [
+    "Independent model of the accounting against the implementation: 12000 seeded runs, 38026 agents, compared after every operation, 0 differences once the canSpawn case (accounting-13) is set aside. Compared: status, reason, endedAt, deadlineAt, budget, spent, returned, what is left per dimension, wall clock left, signal and its reason, frameWaitMs, frameHeldMs, refusals in order, and when run resolves. A third of the runs had late timers, a third had joins, and equal timers fired in random order. Script: /tmp/swarm-review/r2-accounting/model2.ts.",
+    "Carving: the default share rounded down, exact and one-more requests, 0 steps, missing, fractional, negative, NaN and null values, and the wall clock cut to the parent's deadline. Refusal reasons come in the brief's order.",
+    "Charging: all or nothing over two dimensions, one budget event per agent and dimension, roles without models, a charge of nothing, invalid amounts. No charge succeeded beyond a budget, and the sum spent never exceeded the root's budget.",
+    "What goes back: only when the child and all its children have ended, through several levels, for done, failed, stopped and abandoned agents.",
+    "Limits: maxAgents, maxDepth, one agent to a frame, one to a lane, queues served in order, and the misuse rules for frame, lane and join in every combination the model reached.",
+    "Frames with slow, failing, throwing and repeated creations: 3000 seeded runs, 0 violations of concurrency alive or being made, create indexes, order of service, disposal once, all frames gone at the end, every wait closed by an event, held time equal to the events. Every run resolved by deadline plus graceMs when timers fire on time.",
+    "planHandoff against an integer-arithmetic model: 200000 inputs, most near the budget boundary and 5 percent with huge numbers, 0 differences in keep, give, backlog, budgets and why. The input is not changed. Every invalid number tried gives a RangeError. The only difference is the crafted case in accounting-14.",
+    "Limits given to the constructor: the caps 16, 256 and 64, zero, null, negative and unsafe values behave as the brief says.",
+    "Repairs of round 1 in this lens: accounting-2, 3, 4, 7, 8 and 9 hold in the neighbouring cases the model and the handoff script generate. accounting-1 holds except for accounting-11 and accounting-12. For accounting-5 the lane rules were compared, but the contents of lane events were not; accounting-6 was not tested at its 200 and 2000 limits."
+   ],
+   "spec_gaps": [
+    "39 single-rule mutations of a private copy were run against both specs; 35 were caught. The survivors that matter are listed here; a fourth, leaving the rest group out of the reserve in planHandoff, cannot change any result.",
+    "spec.budget.wallClockMs = null can be accepted as 'not given' without any spec failing. For the carved dimensions the same change is caught.",
+    "share() can be computed as Math.floor((amount * part) / whole) in floating point without any spec failing; no case uses products above 2^53.",
+    "The cut of deadlineAt to the parent's deadline in addAgent can be removed without any spec failing, because carveFor has already cut the time. It matters only on a clock with fractions.",
+    "No spec has a chain of two or more joining parents that loop over context calls after the deadline. The single-level case at verify/swarm.spec.ts line 894 accepts a second grace period, which hides accounting-10.",
+    "No spec has a late first half of the grace timer (accounting-12), a parent that received its join answer before its own grace period ended and settles after it (accounting-11), or canSpawn compared with spawn while a child is overdue (accounting-13)."
+   ],
+   "brief_unclear": [
+    "'a parent that was waiting in a join for children that had to be abandoned gets the join's answer and one more turn of the timers (a timer of 0 ms) to settle' against 'a call made when its grace period has passed abandons it at once and is refused' and 'No task that lets timers run or calls its context ... keeps run from resolving later than the root's deadline plus graceMs'. Reading 1: the turn is an exception to both, so a task that makes calls but lets no timer run has no stated end. Reading 2: the turn lasts only until the 0 ms timer or the first context call after the clock has moved. The code took a third way, another graceMs per level, which the brief does not mention and which breaks the promise about run. Reading 2 fits property 5.",
+    "The same exception does not say whether it applies to a parent that still had grace time of its own when the join answered. Reading 1: the turn only matters when the parent's time is already up. Reading 2: every such parent gets it. The code follows reading 2 on the clock (accounting-11); 'is abandoned only if it has not settled by then' supports reading 1.",
+    "'ctx.canSpawn answers the same question without recording anything or changing anything' against 'with one it answers exactly as spawn would' and 'Every context call looks at the clock'. When something has fallen due unnoticed, canSpawn cannot change nothing and also answer as spawn does. The code changes nothing until the asking agent's own grace period is over.",
+    "'Whether an agent is in time, abandoned, done or stopped is judged at the moment it is looked at' against what swarm.record() should show. With wallClockMs 100, graceMs 10 and the clock at 500 with no timer fired, record() shows the agent 'running'. Reading 1: record() is a look and should catch up. Reading 2: only timers and task calls are. The code took reading 2.",
+    "For spawn, 'ended (this agent has ended)' against 'An agent ends when its task has settled and all its children have ended'. An agent whose task returned while a child is still ending has neither ended nor been cancelled. The code refuses its leftover calls with 'ended', which is sensible but is not written in the brief."
+   ]
+  }
+ },
+ {
+  "label": "attack:truth:r2",
+  "result": {
+   "lens": "truth",
+   "findings": [
+    {
+     "id": "truth-r2-1-turn-outlives-grace",
+     "title": "A parent whose join was answered well before its own grace end gets up to a whole extra grace period: a result that settles too late is accepted, and the run ends after deadline plus graceMs",
+     "severity": "critical",
+     "demonstrated": true,
+     "where": "lib/synforma/swarm/swarm.ts: answered() lines 518-524, graceOver() line 351",
+     "evidence": "Script /tmp/swarm-review/r2-truth/a.ts. (A) turn(): graceMs 100. A coordinator root joins one child that never settles; cancel('one','a0.1') at 10, cancel('all') at 60. The child is abandoned at 110 and the join is answered, 50 ms before the root's grace ends at 160. No timer fires after that; the root's task returns 'late' at 205. Result: a0 stopped, reason 'all', result 'late'. Expected 'no end in time' without a result. The control without the join gives exactly that at 205. (B) turnLoop(): root deadline 1000, graceMs 1000, child deadline 900. After the join is answered at 1900 the root loops over ctx.remaining() and await null, with the clock moving 1 ms per round and no timer firing. The root is abandoned at 2901 instead of just after 2000, although it calls its context all the time. Cause: answered() sets turn 'running' with turnSince = now also when the parent's time is not up. graceOver() then refuses to abandon until turnSince + graceMs, which is later than graceEndAt.",
+     "suggested_fix": "In answered(), set 'running' only when the agent's own time is up (graceUp or at > graceEndAt, the same condition that arms stopTurn), otherwise 'none'. Its own grace period then goes on counting by itself. The case where graceEndAt is exactly now, with its own timer still to fire, needs its existing test kept green."
+    },
+    {
+     "id": "truth-r2-2-two-clock-reads-in-withFrame",
+     "title": "withFrame and exclusive check permission in one change and ask in a second: an agent stopped in between gets a wait that is never rejected, its cause is replaced, and its events can come after its end",
+     "severity": "major",
+     "demonstrated": true,
+     "where": "lib/synforma/swarm/swarm.ts: admission() line 797, then the second act() in withFrame line 765 and exclusive line 783",
+     "evidence": "Three ways, all run. (1) a.ts tickQueued: concurrency 1, a sibling holds the frame until 1000. a0.2 has its deadline at 100 and graceMs 50, and calls withFrame at 99; the clock moves 1 ms between the two reads. Events: frame_wait at 100 although its signal is already aborted, and frame_failed only at 150. a0.2 ends 'no end in time' and its result 'partial' is lost. Expected: the wait rejected at 100, and stopped with 'budget: time' and result 'partial'. (2) b.ts, with no clock movement between reads: a late timer makes the admission's own catchUp emit 'ended' for a0.3, and onEvent then calls cancel('person','a0.2'). a0.2's withFrame still queues: frame_wait at 40, frame_failed at 60, and the final reason is 'no end in time' instead of 'person'. (3) a.ts tick('withFrame', 5, 0): graceMs 0 and a 5 ms jump between the two reads. Events: seq 2 is ended for a0 (the root, so the run is over), then seq 3 frame_wait, seq 4 frame and seq 5 frame_released for the same agent. A frame is created after the run and never disposed of (gone: false at 5000). With exclusive, 'lane' and 'lane_released' come after 'ended'.",
+     "suggested_fix": "Do the permission check, the misuse checks and newUse inside one act(), returning the error to throw. Also let newUse refuse an agent that is not 'open', and emptySlot refuse once the root has ended."
+    },
+    {
+     "id": "truth-r2-3-task-started-after-its-agent-ended",
+     "title": "The task of an agent that was already abandoned is still started",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/swarm/swarm.ts: addAgent() lines 456-460",
+     "evidence": "a.ts startsEnded(): graceMs 10. The root spawns a child with wallClockMs 5, the clock moves to 50 in the same synchronous stretch, and the root calls ctx.step. The child is recorded as ended, stopped 'no end in time'; its task is then called for the first time, and swarm.record() read inside the task shows that final status. Work begins after the record says the agent ended, and the reason blames a task that never had a turn.",
+     "suggested_fix": "In the start microtask, skip the task when agent.phase is 'abandoned' or 'ended'. State in the brief whether a task whose agent was cancelled before its start is called."
+    },
+    {
+     "id": "truth-r2-4-join-handles-read-after-check",
+     "title": "Reading a handle's id in join can take a frame after join's own check, so a parent waits for a child while holding the frame the child needs",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/swarm/swarm.ts: join() lines 730-743",
+     "evidence": "c.ts 'getter': concurrency 1, root deadline 200. x.join([{ get id() { void x.withFrame(() => new Promise(() => {})); return h.id; } }]) where child h asks for a frame. join raises no misuse, the root holds the only frame and the child waits. Both are stopped 'budget: time' at 200. Everywhere else the code reads the task's values before deciding; here it decides first.",
+     "suggested_fix": "Read all ids first, then check permission and agent.uses, with nothing of the task's running before the join is registered."
+    },
+    {
+     "id": "truth-r2-5-join-sparse-and-foreign-handles",
+     "title": "join leaves a hole for a missing array entry and accepts any object with a child's id",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/swarm/swarm.ts: join() lines 732-746",
+     "evidence": "a.ts odd(): join([h1, <hole>, h2]) resolves with [outcome, <hole>, outcome] instead of SwarmMisuse, which a null entry gets. join([{ id: 'a0.1' }]) is answered as if it were the handle; by the same lookup, a handle of another swarm with the same id would be too (that last case was not run).",
+     "suggested_fix": "Use Array.from(handles) before mapping, and keep the handles given out in a WeakMap from handle to agent, looked up by identity."
+    },
+    {
+     "id": "truth-r2-6-charge-of-unknown-names",
+     "title": "charge answers true for an amount it does not know and did not charge",
+     "severity": "minor",
+     "demonstrated": true,
+     "where": "lib/synforma/swarm/swarm.ts: charge() lines 638-644",
+     "evidence": "a.ts odd(): charge({ steps: 5 }) and charge({ token: 5 }) both return true; spent stays at 0 for modelCalls and tokens, steps shows only the one real step, and there is no event. A misspelt dimension in untyped code therefore looks charged. charge(undefined) returns false and also leaves no event.",
+     "suggested_fix": "Decide in the brief. The simplest choice is to return false when the cost has an own key other than modelCalls and tokens."
+    }
+   ],
+   "checked_and_sound": [
+    "Generated trees, /tmp/swarm-review/r2-truth/fuzz.ts: 3000 seeds each under exact timers, late timers and a clock that moves between reads, with cancels, hanging and throwing tasks, frames that fail or come late, lanes and observations. After one fix to my own harness there was no violation of any check named in the following entries.",
+    "Spawn calls: every call is exactly one agent or one refusal, with the right goal (fewer than 200 refusals per run).",
+    "Final status: each agent has one spawned and one ended event; status, reason and endedAt agree between record, event and join outcome. No 'done' at or after the deadline, no 'done' without a returned value, no child ending after its parent.",
+    "Figures: spent equals the step and charge calls that returned true; returned equals budget less own spending less what children kept. frameWaitMs and frameHeldMs equal the sums over the events; frame and lane entries and releases are paired.",
+    "Events: seq has no gap and no double, t never goes back, and the order is kept when onEvent cancels. In the generated runs no event other than refused came after ended; finding r2-2 needs a clock jump larger than the grace period or a cancel from onEvent.",
+    "Same tree twice (first 500 seeds in each of the three modes): identical record, events, observations and outcome.",
+    "Observations and conflicts: answers agree with a model, one conflict and one event for each (key, other value).",
+    "Frames in the generated runs: never two agents in one frame, and each disposed of exactly once.",
+    "Repairs of round 1 in this lens, by reading and by the existing specs: lane events, both not-listed counters, the board's limits, cancel after an unnoticed deadline, a message getter read before the change, and no frame for an agent already overdue. The late-grace repair holds except for a parent that was in a join (r2-1).",
+    "Copies: sharing any of conflicts, refusals, limits.budget, an agent's budget, spent or returned, or an observation's agents is caught by the specs (each broken in a private copy). Cuts of label, goal, area and refusal goal are caught too.",
+    "swarm.spec.ts and swarm-exam.spec.ts both pass on the working copy's sources (run in a private copy). 39 of 41 deliberate faults in swarm.ts were caught by them. I did not run typecheck or lint."
+   ],
+   "spec_gaps": [
+    "Storing an object passed as a label, goal or reason as JSON text instead of dropping it: in text(), return JSON.stringify(value) for objects. Both specs still pass, although the brief says nothing else a task gave is stored.",
+    "Taking the root's endedAt from a second clock reading instead of the change's own reading: both specs pass, because no test clock moves between two reads inside one call. The same gap hides finding r2-2.",
+    "No spec has a parent whose join is answered by an abandoned child before the parent's own grace end and which then settles late or loops on its context (r2-1).",
+    "No spec asks for a frame or a lane while the deadline, or a cancel from onEvent, falls between the permission check and the request (r2-2).",
+    "The two specs pass although a sparse array given to join, and charge with an unknown name, behave as in r2-5 and r2-6."
+   ],
+   "brief_unclear": [
+    "How long the 'one more turn of the timers' lasts on the clock. 'No task that lets timers run or calls its context ... keeps run from resolving later than the root's deadline plus graceMs' against 'The one exception: a parent that was waiting in a join ... gets the join's answer and one more turn of the timers (a timer of 0 ms)'. Reading 1: the turn is 0 ms of clock, so any context call at a later time abandons. Reading 2: the turn lasts until the 0 ms timer fires, however late. The code took a third: until that timer fires, or another graceMs on the clock, so a run may reach the deadline plus twice graceMs when no timer fires.",
+    "An agent whose task threw and is then cancelled, or passes its deadline, while its last child is ending. 'failed (the task threw, and the agent was never cancelled)' makes it stopped with the later cause; 'Of two causes the one that came first on the clock is the reason' can be read as keeping the error. The code took the first, so the message is in no record, event or outcome. Shown in a.ts failLost: a child throws 'boom' at 0, its own child hangs, its deadline is 20, and it ends stopped with 'budget: time' and no trace of 'boom'.",
+    "Whether swarm.record() is a look at the clock. 'Whether an agent is in time, abandoned, done or stopped is judged against the injected clock at the moment it is looked at' suggests yes; 'nothing can wake the swarm; it acts at the next timer or the next call', with context calls named as the moments, can be read as no. The code took no: with deadline plus grace at 150 and the clock at 1000, record() says a0 is running, and one ctx.remaining() later it says stopped, 'no end in time' (a.ts rec).",
+    "Whether a task whose agent was cancelled before its first microtask is called at all. 'A spawned agent's task starts at once, in a later microtask' says yes; 'A cancelled agent ... Its task is expected to return or throw soon' does not say. The code always calls it, even after the agent has ended (r2-3)."
+   ]
+  }
+ },
+ {
+  "label": "fix:r2",
+  "result": {
+   "summary": "All 18 findings of round 2 were reproduced on commit 53979f2 and are fixed, grouped into five causes. The findings went into docs/review/swarm-core-round-2.md and were pushed before any code changed. Typecheck, lint, all 13 unit specs and the build pass. The examination file is unchanged and passes 291 of 291 cases.\n\nThe brief had no amendment for this round when I finished, so several readings are mine and are listed under brief_changes_needed. The one to decide first is that run can still end slightly after the root's deadline plus graceMs: each level of parents waiting in a join gets one short turn. Sixteen levels that all loop over their context ended 32 ms late on a clock that moves 1 ms per call; before the fix it was 1,616 ms.",
+   "commit": "f32b22b8b61e62a249621cd1f2f0ab71709c2db0",
+   "pushed": true,
+   "causes": [
+    {
+     "cause": "Not everything that woke the swarm looked at the clock for every agent: the first part of a split timer only armed the next part, and questions compared the clock with the asking agent alone.",
+     "findings": [
+      "accounting-12",
+      "accounting-13",
+      "liveness-r2-2",
+      "liveness-r2-4",
+      "liveness-r2-5"
+     ],
+     "fix": "Each part of a timer runs as a change that first does what has fallen due, and arms the next part for what is left by the clock. remaining and canSpawn do the same before they answer."
+    },
+    {
+     "cause": "A parent's extra turn after a join was measured with a second grace period, and that also covered a parent that still had time of its own.",
+     "findings": [
+      "accounting-10",
+      "accounting-11",
+      "liveness-r2-1",
+      "truth-r2-1-turn-outlives-grace"
+     ],
+     "fix": "The turn lasts until the 0 ms timer and at most 1 ms on the clock (TURN_MS). After it the agent's own grace end decides again."
+    },
+    {
+     "cause": "What was checked in one change was acted on in a second one, or after code of the task or of a callback had run.",
+     "findings": [
+      "liveness-r2-3",
+      "liveness-r2-6",
+      "liveness-r2-7",
+      "truth-r2-2-two-clock-reads-in-withFrame",
+      "truth-r2-3-task-started-after-its-agent-ended",
+      "truth-r2-4-join-handles-read-after-check"
+     ],
+     "fix": "withFrame, exclusive and join are one change each, permission and misuse checks included, and the list given to join is read before it. Right before a function or a task starts, the swarm looks and then checks the agent's phase again."
+    },
+    {
+     "cause": "Input that only looked right was taken for right.",
+     "findings": [
+      "truth-r2-5-join-sparse-and-foreign-handles",
+      "truth-r2-6-charge-of-unknown-names"
+     ],
+     "fix": "join looks handles up by identity in a WeakMap of what spawn gave out, and holes are read as missing entries. charge refuses the whole cost when it names an amount it does not know."
+    },
+    {
+     "cause": "One product computed in floating point.",
+     "findings": [
+      "accounting-14"
+     ],
+     "fix": "The steps are the estimate plus half of it rounded up; half of a count is exact."
+    }
+   ],
+   "per_finding": [
+    {
+     "id": "accounting-10",
+     "status": "fixed",
+     "how": "The turn is 1 ms on the clock. The reviewer's chain of five agents ends at 1108 instead of 1504, and the real-timer case takes 407 ms instead of 1004. A few ms per tree level remain, see brief_changes_needed.",
+     "test": "turnsAreShort: 1, 2, 4 and 16 levels, each looping over step, observe, remaining and join; the one-level case in theClockDecides is tightened from 2320 to 2103"
+    },
+    {
+     "id": "accounting-11",
+     "status": "fixed",
+     "how": "After the short turn the parent's own grace end decides, so a late value is dropped.",
+     "test": "turnsAreShort: a parent that was answered with time of its own left has that time and no more"
+    },
+    {
+     "id": "accounting-12",
+     "status": "fixed",
+     "how": "Each timer part looks at the clock, and the next part covers only what is left.",
+     "test": "everyLook: the first timer after a jump; a first part that is late; one that comes exactly at the end"
+    },
+    {
+     "id": "accounting-13",
+     "status": "fixed",
+     "how": "Questions do first what has fallen due for every agent. The reviewer's accounting model, adapted to pass real handles, shows 0 differences in 3000 runs with canSpawn included.",
+     "test": "everyLook: remaining and canSpawn count what an overdue child brings back, as spawn does; canSpawn when it is the first to look"
+    },
+    {
+     "id": "accounting-14",
+     "status": "fixed",
+     "how": "Estimate plus half of it rounded up.",
+     "test": "takenLiterally: handoff, 1.5 times 3002399751580331 and 3002399751580335 is rounded up"
+    },
+    {
+     "id": "liveness-r2-1",
+     "status": "fixed",
+     "how": "Same fix as accounting-10. The root ends at 1102 with 1 level and 1107 with 3, instead of 1201 and 1404.",
+     "test": "turnsAreShort: the chains"
+    },
+    {
+     "id": "liveness-r2-2",
+     "status": "fixed",
+     "how": "Same fix as accounting-12, also for a deadline longer than the host's longest timer.",
+     "test": "everyLook: the jump cases, the deadline beyond 2^31 ms, and a clock that is set back"
+    },
+    {
+     "id": "liveness-r2-3",
+     "status": "fixed",
+     "how": "Permission and request are one change, so a stop in between ends the wait at once and no frame is made after the end.",
+     "test": "oneChange: asked for a moment before the deadline; a cancel from onEvent while asking; nothing comes after the end and no frame is left (frame and lane)"
+    },
+    {
+     "id": "liveness-r2-4",
+     "status": "fixed",
+     "how": "Any question acts on whatever is due in the whole swarm. The reviewer's script ends at 114 instead of 5101.",
+     "test": "everyLook: an abandoned task that only calls remaining or canSpawn does not hold the run after a cancel"
+    },
+    {
+     "id": "liveness-r2-5",
+     "status": "fixed",
+     "how": "remaining and canSpawn stop an overdue agent, so its signal is aborted at the deadline and the result is kept.",
+     "test": "everyLook: a task that waits for its signal over remaining or canSpawn is told at its deadline"
+    },
+    {
+     "id": "liveness-r2-6",
+     "status": "fixed",
+     "how": "The phase is checked after the look and its callbacks, directly before the function is called.",
+     "test": "oneChange: the function in a frame or a lane does not start for an agent cancelled by the look before it"
+    },
+    {
+     "id": "liveness-r2-7",
+     "status": "fixed",
+     "how": "The list is read before the checks, and ids are no longer read at all.",
+     "test": "oneChange: a list that takes a lane while join reads it is misuse"
+    },
+    {
+     "id": "truth-r2-1-turn-outlives-grace",
+     "status": "fixed",
+     "how": "Same fix as accounting-11. The value at 205 is dropped, and the loop ends at 2001 instead of 2901.",
+     "test": "turnsAreShort: answered with time of its own left; a parent in its turn may settle at once and not later"
+    },
+    {
+     "id": "truth-r2-2-two-clock-reads-in-withFrame",
+     "status": "fixed",
+     "how": "Same fix as liveness-r2-3: one reading of the clock for one change.",
+     "test": "oneChange: the same cases, plus generated schedules on a clock that moves between readings"
+    },
+    {
+     "id": "truth-r2-3-task-started-after-its-agent-ended",
+     "status": "fixed",
+     "how": "Starting a task is a look at the clock. A task whose agent is over by then is not called; one that is only cancelled still is.",
+     "test": "oneChange: the task of an agent whose time is over before it starts is not started (somebody, and nobody, looked before)"
+    },
+    {
+     "id": "truth-r2-4-join-handles-read-after-check",
+     "status": "fixed",
+     "how": "Same fix as liveness-r2-7.",
+     "test": "oneChange: a list that takes a frame while join reads it is misuse"
+    },
+    {
+     "id": "truth-r2-5-join-sparse-and-foreign-handles",
+     "status": "fixed",
+     "how": "Holes, lookalikes and handles of another swarm are misuse.",
+     "test": "takenLiterally: join takes the handles that spawn gave, each in its place, and nothing that looks like one"
+    },
+    {
+     "id": "truth-r2-6-charge-of-unknown-names",
+     "status": "fixed",
+     "how": "A cost with an unknown amount other than 0 or undefined is refused whole and returns false. It leaves no event.",
+     "test": "takenLiterally: a charge that names an amount charge does not know is refused whole"
+    }
+   ],
+   "gaps_closed": [
+    "Chains of up to 16 joining parents that loop over context calls after the deadline",
+    "A parent answered before its own grace period ended that settles late or loops",
+    "A late first part of a split timer, for the grace period and for a very long deadline; also a clock set back",
+    "canSpawn and remaining compared with spawn while a child is overdue",
+    "A deadline, or a cancel from onEvent, between the permission check and the request for a frame or a lane; a frame made after the end",
+    "remaining and canSpawn as all that moves a cancelled run; the signal aborted by a question at the deadline",
+    "wallClockMs: null is refused",
+    "A share whose product is above 2^53",
+    "A child's deadline cut to its parent's on a clock with fractions",
+    "An object given as a label, goal, area or reason is not stored",
+    "The root's endedAt equals the time of its ended event on a clock that moves at every reading",
+    "A sparse array given to join; charge with an unknown name",
+    "Generated schedules also run on a clock that moves between two readings (200 of the 400 seeds)",
+    "24 single-rule faults planted in a private copy, covering the new rules and the gaps above, were each caught by swarm.spec.ts"
+   ],
+   "brief_changes_needed": [
+    "'No task ... keeps run from resolving later than the root's deadline plus graceMs' cannot hold strictly together with 'a parent that was waiting in a join for children that had to be abandoned gets the join's answer and one more turn of the timers (a timer of 0 ms) to settle'. Implemented: a turn ends at the 0 ms timer, or at the first look more than 1 ms after it began. Each level of waiting parents therefore adds one short turn; if the 0 ms timer itself is late and no task calls, that lateness adds too.",
+    "The same exception does not say whether it covers a parent with grace time of its own left. Implemented: it gains nothing, its own grace period decides.",
+    "'ctx.canSpawn answers the same question without recording anything or changing anything' against 'Every context call looks at the clock' and 'answers exactly as spawn would'. Implemented: the question leaves no trace of its own, but what had fallen due happens first, including aborting the asking agent's signal. The same goes for remaining.",
+    "'A call made when its grace period has passed abandons it at once': implemented as whatever in the swarm is due, whoever calls.",
+    "'judged ... at the moment it is looked at': not said whether swarm.record() is such a look. Left as it was: only timers, calls of tasks and cancel are, so record() can show an overdue agent as running until something acts.",
+    "'A spawned agent's task starts at once, in a later microtask' does not say what happens when the agent is cancelled first. Implemented: a cancelled agent's task is still called and finds its signal aborted; one whose agent is already over is not called.",
+    "charge: nothing is said about other names in a cost. Implemented: refused whole, returns false, no event, because an event would have to carry a text the task gave.",
+    "join 'with a handle that is not one of its own children': implemented by identity, so an object made by hand with a child's id is misuse. A caller cannot rebuild a handle from an id.",
+    "The spawn refusal 'ended (this agent has ended)': an agent whose task has returned while a child is still ending is also refused with 'ended'. Left as it was.",
+    "'failed (the task threw, and the agent was never cancelled)': an agent that threw and is stopped while its last child is ending is 'stopped' with the later cause, and the error's message is in no record. Left as it was."
+   ],
+   "checks_run": [
+    {
+     "command": "npm run typecheck",
+     "result": "passes"
+    },
+    {
+     "command": "npm run lint",
+     "result": "passes; verify/ is ignored by the lint configuration"
+    },
+    {
+     "command": "npm run test:unit",
+     "result": "all 13 specs pass; swarm.spec.ts 308 checks, swarm-exam.spec.ts 291 cases"
+    },
+    {
+     "command": "npm run build",
+     "result": "passes"
+    },
+    {
+     "command": "new verify/swarm.spec.ts against the sources of commit 53979f2",
+     "result": "fails for every one of the five causes, as it should"
+    },
+    {
+     "command": "24 planted single-rule faults in a private copy",
+     "result": "all caught by swarm.spec.ts"
+    },
+    {
+     "command": "the reviewers' demonstration scripts, before and after",
+     "result": "every finding in them reproduced before the fix and none after"
+    },
+    {
+     "command": "the reviewers' accounting model, 3000 runs, adapted to pass real handles to join",
+     "result": "0 differences"
+    },
+    {
+     "command": "the reviewers' liveness fuzz, several seed ranges including a ticking clock",
+     "result": "every run resolved, and no property broken except its lateness check: 0 to 10 runs per batch of 2500 to 3000 ended past its 20 or 40 ms allowance. I looked at four: two were many looping tasks moving the clock, one traced fully was a late 0 ms turn timer, one looked the same but was not traced. The rest I did not look at."
+    },
+    {
+     "command": "the reviewers' truth fuzz (exact, late and ticking clocks)",
+     "result": "no violation"
+    }
+   ],
+   "not_done": [
+    "No case of the examination was changed. Four existing checks in verify/swarm.spec.ts were: (1) a question after the deadline is now expected to abort the signal, where the case expected it not to; (2) the second parts of the grace timers need only be no longer than the first parts, not equal, and the order in which agents end is checked instead; (3) the loop after a parent's last turn may end at 2103 at the latest, before 2320; (4) in the new ticking mode of the schedules, three comparisons between two separate calls are skipped because the clock may move between them.",
+    "npm run test:e2e was not run; nothing in the application imports this module."
+   ]
+  }
  }
 ]
