@@ -1,6 +1,7 @@
 # State of the Synforma enhancement work
 
-First written 31 December 2026, about 20:30 UTC, after the machine was replaced. Brought up to date at 22:35 UTC.
+First written 31 December 2026, about 20:30 UTC, after the machine was replaced. Brought up to date on 1 January at
+00:45 UTC.
 
 ## What exists (pushed to goinghamm9/synforma)
 
@@ -9,9 +10,10 @@ First written 31 December 2026, about 20:30 UTC, after the machine was replaced.
 | `main` | `5e4cd01` | the published prototype | |
 | `claude/planner-routes-trust-fixes` (draft pull request 29) | `d06e8a8` | planner fixes, guarded model routes, trust vocabulary, runner fixes (approval bound to the live control, a check right before the click, evidence with its route, a truthful ledger and Undo), the planner time limit | CI green; 946 unit checks, 19 browser spec files |
 | `claude/model-mesh` (draft pull request 30, based on 29) | `6d1ce90` | a model per planner job, named open-model endpoints, the model matrix in Settings, model activity | CI green; model-mesh.spec has 230 checks |
-| `claude/judgment-fix` (based on 29) | moving | the judgment rule in its second-pass form; three builders in turn, then three reviewers | workflow `wf-judgment-rule.js`, run `wf_002ccbf7-097`, still running at 22:35 |
+| `claude/judgment-fix` (based on 29) | moving | the judgment rule in its second-pass form; three builders in turn, then three reviewers | workflow `wf-judgment-rule.js`, run `wf_002ccbf7-097`. At 00:45 the engine and Mission Control builders had finished (full browser run 20 of 20 files, 670 checks, on `d85c928`) and the records builder was working |
+| `claude/planner-model-reading` (based on 29) | `942b442` | the single-model planner's merge: what the rules plan with stays the rules' own (`review/z-model-reading.md`) | typecheck, lint and all unit specs pass; 15 new checks, 6 of them fail on the old merge; one independent reviewer running |
 | `claude/agent-connections` (based on 29) | `f91b525` | the action gate, an MCP endpoint with three rule-based tools behind a token, the Settings section | two review rounds, 51 demonstrated problems repaired (two partly); the second repair not attacked; see `review/agent-connections-rounds.md` |
-| `claude/planning-ensemble` and `-a`, `-b`, `-c`, `-exam` (based on 30) | `6d1ce90` at the start | the ensemble core competition | workflow `wf-ensemble-core.js`, run `wf_634ab693-700`, started 22:32 |
+| `claude/planning-ensemble` and `-a`, `-b`, `-c`, `-exam` (based on 30) | moving | the ensemble core: candidate B won a three-way competition (all three passed all 255 hidden cases; the judge wrote 21 more where they differed and grafted 13 changes) | workflow `wf-ensemble-core.js`, run `wf_634ab693-700`. Review round 1 found 29 problems, 5 critical, most of them contradictions in the brief. The brief was amended at 00:20 and the fixer restarted on it at 00:25 (the run was stopped and resumed; finished agents came from the cache) |
 | `claude/snapshots/<working copy>` | moving | safety copies of uncommitted work, pushed every ten minutes; never merged, deleted when the work has landed | |
 
 ## Open findings and decisions
@@ -19,6 +21,16 @@ First written 31 December 2026, about 20:30 UTC, after the machine was replaced.
 - **The engine's name reader sets parts of a name aside unread** (`review/z-vocabulary.md`). Found by the attack on
   the agent gate, confirmed by a probe of the engine itself. Not repaired in the engine. To be built after the
   judgment rule lands, on the same line, then the gate is simplified onto the shared reader and attacked again.
+- **One model's reading of the objective could change where a plan ends** (`review/z-model-reading.md`). Found by
+  the ensemble's reviewers, confirmed on the open pull request's code and on `main`. Repaired for the single-model
+  planner on `claude/planner-model-reading`; the ensemble's brief was amended so that no model's hints or wording of
+  the target behaviour enter the parse at all. To merge into the pull request line when the judgment rule lands; one
+  paragraph of `docs/ENGINE.md` (the one that describes `mergeParsed`) is to be brought in line then, because the
+  judgment branch edits next to it.
+- **The rules' own commit step fills judgment requirements.** On a form of one screen the rule planner puts every
+  fill of the last screen into the commit step, which is `act` with no judgment flag, also for a judgment
+  requirement. The engine's write guard (the judgment rule) is what keeps an agent from entering such a value. The
+  plan view should say it; to be checked when the judgment rule has landed.
 - **Agent connections has no pull request.** None was asked for. The branch is complete as stage 1.
 - A snapshot loop cannot run without end: the platform stops a background command after two hours and asks that an
   endless one is not restarted. A run of eleven rounds ends by itself and is started again at each check-in.
@@ -77,6 +89,14 @@ First written 31 December 2026, about 20:30 UTC, after the machine was replaced.
   rules; the member limit counts models only; a dropped member keeps its first answers; a ruling stores enough to be
   applied again; the waiting line is supported.
 - Disputes become contested claims that a person rules on; a contested claim stops autonomy for that step.
+- The rebuilt core (1 January): all three candidates passed the hidden examination, so the judge separated them with
+  21 further cases. The reviewers then found what no candidate and no examiner had: the brief itself let one model
+  change the form a plan ends on. Decisions in the amended brief: what the rules plan with is the rules' own; every
+  difference has an item (kinds `requirement`, `wording`, `reading`); members' hints never touch the commit step;
+  rulings are applied first and one at a time, then hints; a ruling the plan cannot follow leaves the dispute open
+  (`rulingsUnmet`); `report.judgment` hands the flags to the caller; an option on another form is marked.
+- Where a plan ends becomes a question for a person in the wiring stage: a model's reading that leads to another
+  form is a dispute of its own.
 
 ### Exploration swarm
 - Design: explorers never write the final graph. They record transitions; the coordinator runs the ordinary
@@ -99,6 +119,10 @@ First written 31 December 2026, about 20:30 UTC, after the machine was replaced.
   reviewer with a long list. Reviewers must not rebuild; each gets its own port.
 - Reviewers who break one rule at a time in a private copy show which rules no test holds in place.
 - A single builder with a long rule produced 26 holes. A rule has to be turned into a few structural causes first.
+- A hidden examination written from the brief cannot find a fault of the brief. Reviewers who compare the result
+  end to end with the rules alone can. When they report that the brief contradicts itself, the brief is amended
+  before the repair starts: a workflow's agents take no messages, so the run is stopped and resumed with
+  `resumeFromRunId` and the same arguments, and only the agent that had not finished runs again.
 
 ## Ports and places
 Builders use one port per working copy (3100 upward); a reviewer panel uses `3200 + (port - 3100) * 10 + 1..3`.
