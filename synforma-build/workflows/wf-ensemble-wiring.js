@@ -27,6 +27,7 @@ const MAX_ROUNDS = Math.max(2, Number(A.rounds || 2))
 const STOP_AFTER_ROUND = Number(A.stopAfterAttackRound || 0)
 // The time written on the stage 2 brief's amendment after the second attack; only the second repair's prompt holds it.
 const AMENDED_R2 = '18:10'
+const AMENDED_R3 = '22:01'
 
 const COMMON = `
 You are working on Synforma, a Next.js 16 / React 19 / TypeScript application (repository goinghamm9/synforma, a personal product repository).
@@ -206,6 +207,8 @@ YOUR TASK: repair what three reviewers demonstrated in round ${round} against th
 THE BRIEFS MAY HAVE BEEN AMENDED by the coordinator after the reviewers of this round read them. If a brief has a first section that says what was amended, the amended text decides, also against the suggested fix of a finding, and it decides the sentences the reviewers list as unclear.
 ${round === 2 ? `
 THIS REPAIR WAS STARTED ONCE AND STOPPED by the coordinator after twenty minutes. The findings of this round come down to three things the briefs had left open, and the first attempt was closing them by recognising more cases, which is what the next round goes around. The stage 2 brief now begins with a section "Amended on 1 January at ${AMENDED_R2} UTC, after the second attack" (points 21 to 38), and the stage 1 brief has "Changed by the wiring's second review". Read both before anything else: they decide the three causes, and the fifteen sentences the reviewers found unclear, also against the suggested fixes below. Point 38 says what to do with the two commits and the uncommitted changes the first attempt left in the working copy.
+` : ''}${round === 3 ? `
+FOR THIS ROUND the stage 2 brief begins with a section "Amended on 1 January at ${AMENDED_R3} UTC, after the third attack" (points 39 to 52). Read it before the findings: it decides the three critical ones as one rule (a plan is in force only when it ends where the rules alone end it from the person's list, for one model and for the decision model as for several readers), decides the sixteen sentences the reviewers found unclear, and replaces point 32's test of a name's form by evidence (point 52), which changes how a participant is addressed. Where a finding's suggested fix differs from a point, build the point. The coordinator changed one thing by hand after the second repair (commit 67d42ad, an at-sign in a model's name): read it; point 52 keeps it as one of the things that still withhold.
 ` : ''}
 FIRST write their findings into the repository, so that they survive this machine: docs/review/ensemble-wiring-round-${round}.md, one short entry per finding (id, severity, title, the cause, the steps that show it), then the rules no spec held, then what they found sound. Commit and push that file before you change any code.
 

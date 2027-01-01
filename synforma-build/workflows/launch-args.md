@@ -66,6 +66,12 @@ id has one). The script now takes `rounds` and `stopAfterAttackRound`, both in n
 fourteen finished agents' prompts unchanged). Resumed with the arguments of 15:26 plus `"rounds": 3,
 "stopAfterAttackRound": 3`.
 
+**1 January 22:05, the third repair, then a fourth review that ends after its attack.** The third attack found 24
+things, three rated critical, which are one (`review/ensemble-wiring-attack-3.json`). The stage 2 brief begins with the
+amendment of 22:01 (points 39 to 52), stage 1 has "Changed by the wiring's third review", and the repair's prompt for
+round 3 has one more paragraph (a journal replay shows the eighteen finished agents' prompts unchanged). Resumed with
+the arguments of 15:26 plus `"rounds": 4, "stopAfterAttackRound": 4`.
+
 Arguments, as JSON (resume without `stopAfterAttack` after the first attack has been read and the briefs amended):
 
 ```json

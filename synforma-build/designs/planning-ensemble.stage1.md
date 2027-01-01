@@ -145,6 +145,16 @@ of the stage 2 brief (its points 21 to 31) changes them:
 - **The list of an unchanged objective is kept**: the core is not asked to read an objective into a list again
   while the text is the one the program's list was read from or accepted for.
 
+## Changed by the wiring's third review, 1 January 22:01 UTC
+
+Property 1 ("the plan ends on the same route with the same commit as the plan of reference") was the core's, and
+two other ways of planning were held to nothing: one model without the ensemble, where the rules have no plan, and
+the decision model's placements. The amendment at the top of the stage 2 brief (its points 39 to 41) makes it one
+rule for every planner: a plan is in force only when it ends where the rules alone end it from the person's list;
+any other plan is an option in the destination question. The exception that this brief's own work on the
+single-model planner had kept ("where the rules have no plan at all, a model's mappings still make one") is
+withdrawn.
+
 ## After the merge with the judgment rule, 1 January 10:20 UTC: what was settled
 
 Points 29 to 34 are built on the merged line (`d1ba39a`, which is `claude/enhanced` now). One agent made the four

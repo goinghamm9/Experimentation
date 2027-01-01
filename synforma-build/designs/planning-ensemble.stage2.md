@@ -10,6 +10,113 @@ hints and wording of the target behaviour out of the parse, reports judgment fla
 another form, and leaves the question of where a plan ends to this stage. Section 0 is new; sections 3, 5 and 6 and the
 tests gained the lines marked "(1 January)".
 
+## Amended on 1 January at 22:01 UTC, after the third attack
+
+The second repair built points 21 to 38 (`bfbd712`; the coordinator then changed the form of a name by hand,
+`67d42ad`). A third round of review found 24 things in it (`review/ensemble-wiring-attack-3.json` in the build
+notes; the repair writes them to `docs/review/ensemble-wiring-round-3.md`), three rated critical, which are one:
+after a person accepts a list, a single model's placements, or the decision model's, decide on which form the plan
+ends, with no question, although the page had shown another end or promised to ask. The rest is mostly two things:
+sentences and buttons that the "one source" of point 34 did not reach, and states that had no words of their own.
+Sixteen sentences of the briefs were read two ways; this section decides them. Where it differs from the sections
+below, from stage 1, or from the suggested fix of a finding, it decides.
+
+**L. The end a person was shown is the end, whoever plans.**
+
+39. What a person accepts is a list *and where its plan ends*. The end that the question shows (the form and the
+    control that commits it, as the rules make it from that list, or "the rules can make no plan from it") is
+    stored with the accepted reading.
+40. One rule for every planner and every objective, with a list of its own or an accepted one: **a plan is in
+    force only when it ends where the rules alone end it from the person's list.** Several readers, one model
+    without the ensemble, and the rules with the decision model are all held to it, on the finished plan. A plan
+    that ends anywhere else, or that only a model's placements make at all, is not in force: it is an option in
+    the destination question of section 0.3 (the ends on offer, each with who named it; point 11 and point 42 say
+    which have a button), nothing of the program runs, the simulated users included, and a person's ruling settles
+    it. This replaces the sentence of section 0.5 that the single-model planner "keeps letting the model's mappings
+    make" a plan where the rules have none. It changes on purpose what one model does there: its plan becomes a
+    question with one button.
+41. The decision model's placements are held to the same. It may place a requirement within the form the plan of
+    reference ends on; it moves no plan to another form.
+
+**M. That a button submits its form says that it commits, not what it does.**
+
+42. An end is plain only when the reader of control names classes the *name* of its commit control as a commit. A
+    name the reader does not know ("Run", "Wire funds", "Write off") is not plain, whatever the control's form
+    does: it is listed with that reason and has no button, in the question about a reading, in the destination
+    question, and when an imported ruling is renewed. "Make it my ruling" is a ruling and has the same bar as any
+    other (this settles point 8 against point 11). Such an end is reached the one way every end is: the person
+    writes the list, and the rules plan there.
+
+**N. What a person has is not given up for want of an answer.**
+
+43. "Read my objective again", and every plan, replaces what stands only when there is something to put in its
+    place. When no reader answers, the accepted list, its rulings, its flags and the plan stay, and the page says
+    that nobody answered. An objective without a list for which no reader gave one is a state of its own: the
+    question about the list is open and says so, with "Read my objective again" and "Write the list into the
+    objective", and no page says that nothing needs the person.
+
+**O. A flag is a flag, also inside an accepted list.**
+
+44. When a reading is accepted, its reader's judgment flags are stored like every other flag, with the words, the
+    reader and the date. Unchanged words keep them when the person writes the list into the objective, and the
+    edit page names each flag an edit ends. A kept flag keeps its reader and its date: it is not counted as given
+    again in a later plan.
+45. Two requirements with the same words are one subject for what a person decides. A take-on holds for both and
+    is on record for both; a ruling for a field is offered for neither, as built.
+
+**P. One source, in every place.**
+
+46. Point 34 means every control whose work ends in a plan or sends anything to a model: "Discover and plan" and
+    the buttons of the Discover phase (run again, retry, restart) as well, and the calls of discovery itself (the
+    decision model reading menu items) count as calls made. One function chooses the planner for all of them;
+    today two do. The sentence beside each such control is that function's answer: who is asked, or that nobody
+    is.
+47. Point 35 holds wherever a model's words are shown: the Work Graph (a model's title and its definition of
+    success), the evidence (a model's population as the scope of a claim), and a requirement that is not in the
+    objective's own list although the objective has one. Each says who wrote it. "Stated in the objective" is
+    said only of words that stand in the objective.
+48. A model that answered with nothing named nothing. An empty list of hints is no reading: it opens no
+    disagreement and credits the model with no form (section 0.3).
+49. "A reading waits to be accepted" and "no reader gave a list" have sentences of their own on every page that
+    speaks of the plan. No page says "0 readers planned this" or "nothing needs your ruling" in either, and none
+    points to a block that is not shown.
+50. A judgment item says why it is one, read from what is stored: set by a reader in this plan (with what that
+    reader read differently from the rules), kept from an earlier plan (with reader and date), part of the
+    accepted reading, or taken on by the person.
+51. Who reads the objective, said once: with several readers it is read once and the list is kept (point 25);
+    with one model and no ensemble an objective with a list of its own is read at every plan, as before (point
+    21). The page says "nobody is asked to read the objective again" only where that is so. Under the preference
+    "Language model", a later plan that a ruling or a restart continues is the ensemble's, and "Discover and plan"
+    follows the settings: the code's reading stands and `docs/OPERATIONS.md` is corrected.
+
+**Q. A name reaches a browser when the code knows it, or when an endpoint answered for it.**
+
+52. Point 32 let a name through on its form, and a form cannot tell a key from a name: a user and a password, a
+    host with a path and most vendors' keys have the form of one. More shapes would be more recognition. Instead:
+    - **The status** names a model only when its id is one the code itself ships. Every other model is given as
+      configured, by its provider (or its endpoint's name) and **its place in the list**. A participant is
+      addressed by that place, in the status and in every request, so two unnamed models of one provider are two.
+    - **An answer** to a request carries the name the endpoint served it under. That is the evidence that the
+      text is a model's name, and the browser shows names it was answered with, for that participant, from then
+      on. The test in Settings is such a request.
+    - Everything that withholds or leaves out a name today still does, for names in answers too: the form, a part
+      of another setting, the known beginnings of keys, an address.
+    - `docs/OPERATIONS.md` says what this does not cover: a server that answers whatever model it is asked for
+      vouches for any text.
+
+**R. Smaller ones, as found.** A stored report is read as a whole also item by item: an item whose outcome
+contradicts its own answers makes the report unreadable, and so open. The one limit on what a program keeps of
+readers' texts counts every field that holds them, the readers' hints included.
+
+Checks these points need, besides one per finding: for one model without the ensemble, for the rules with a
+decision model and for several readers, an accepted list whose plan would end on another form than the one shown,
+and one the rules can make no plan from; the same for an objective with a list of its own; an end with a name the
+reader does not know, in all three places of point 42; "Read my objective again" and a first plan with no reader
+answering; a flag of an accepted reading through "Write the list into the objective"; every control of point 46
+with readers that record their calls; two custom models of one provider, before and after each answered; and a
+key of a vendor the code does not know where a model's name belongs, which reaches no browser unless a server
+answered for it.
+
 ## Amended on 1 January at 18:10 UTC, after the second attack (its repair was started once and stopped)
 
 The second round found 29 things in the repaired product (`docs/review/ensemble-wiring-round-2.md` has them), five

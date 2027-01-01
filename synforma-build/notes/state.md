@@ -441,7 +441,22 @@ digest. All unit specs pass on it. Because the second repair built a new step an
 it, a third round of review was started on the same run, ending after its attack (`rounds: 3`,
 `stopAfterAttackRound: 3`).
 
-**The order from here.** Running: the wiring's third review (started 21:40, the same run `wf_5b319e47-6c8`), and
+**22:00 to 22:10, the wiring's third attack read, and its third repair started.** 24 findings, three rated
+critical, which are one: after a person accepts a list, a single model's placements, or the decision model's,
+decide on which form the plan ends, with no question (`review/ensemble-wiring-attack-3.json`). The page had shown
+another end, or had promised to ask; only the ensemble had the destination question, and the coordinator's own
+exception for the single-model planner ("where the rules have no plan at all, a model's mappings still make one")
+was the way through. Decided (stage 2, points 39 to 52): a plan is in force only when it ends where the rules
+alone end it from the person's list, for every planner and every objective, and any other plan is an option in
+the destination question; an end is plain only when the reader classes the name of its commit control as a
+commit, not because the control submits its form; what a person has is not given up when no reader answers; a
+flag of an accepted reading is a flag like any other; one source for who is asked, now also for the buttons of
+the Discover phase and for the decision model's part in discovery; a model's words are shown as a model's on
+every page; and a model's name reaches a browser only when the code ships that id or when an endpoint answered a
+request for it, with participants addressed by their place in the list (a form cannot tell a key from a name).
+The run was resumed with `rounds: 4` and `stopAfterAttackRound: 4`: the third repair, then a fourth review.
+
+**The order from here.** Running: the wiring's third repair (started 22:05, the same run `wf_5b319e47-6c8`), and
 the vocabulary pass's first repair (resumed 20:05, the same run `wf_40a38e9b-94b`). Next check-in: 23:05 UTC
 (`trig_01LVfQqiUmU5N4kB6HPTkGaA`). When both have
 landed on `claude/enhanced` (each through the staging branch with a full check), the fleet and source or ask
