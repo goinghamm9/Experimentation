@@ -201,3 +201,22 @@ comparison, which the repair made faster for abbreviations, gives the same score
 Findings per round: 29 (4 critical), 23 (4 critical), 19 (3 critical). The third repair was not attacked; the
 wiring stage's reviewers attack the core again as part of the product. The full reports are in
 `core-round-3-result.json`.
+
+## On the merged line (`wf-merge-fix.js`, run `wf_5f8a93a2-e91`)
+
+The judgment rule's planner lets a flagged requirement hold several fields and no longer enters an option named in
+a flagged requirement's text. Merged with it, four checks of the core's two specs failed. The brief gained points
+29 to 34, and three agents worked in turn on the staging branch:
+
+1. A repair (`7538f02`): the core reads every entry of a requirement, knows which one is its place, and follows
+   points 30 to 33. It also found seven problems nobody had reported, the worst being that a flag of the decision
+   model made the core refuse hints for other requirements.
+2. An independent check of that repair: one examination check had been loosened further than any rule asks (a
+   module that clears the mark "this button commits" passed everything); point 31 was not built when the judgment
+   that takes the left field is already asked about on another screen; a flag of the decision model for a
+   requirement it was never asked about added a question to the commit step. All three demonstrated.
+3. A second repair (`d1ba39a`): the three fixed, each with a check that fails without it.
+
+520 checks and 281 examination cases. The coordinator's own typecheck, lint and unit run pass on `d1ba39a`; the
+changes touch only the core and its two specs, so the staging merge's browser run (23 of 23 spec files, 840 checks,
+at `f8eed50`) stands, and `claude/enhanced` was moved forward to `d1ba39a`.

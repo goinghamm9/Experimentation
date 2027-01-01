@@ -115,6 +115,37 @@ The closed list of point 18 stands. It is read on these plans as follows:
     expectation changes to what the rules do now, and each such change is listed with the point above that makes it
     right. No other expectation changes.
 
+## After the merge with the judgment rule, 1 January 10:20 UTC: what was settled
+
+Points 29 to 34 are built on the merged line (`d1ba39a`, which is `claude/enhanced` now). One agent made the four
+failing checks pass and found seven more problems of the merged line; an independent agent then showed that one
+check of the examination had been made to expect less than any rule allows, that point 31 was not built for one
+ordinary case, and that a flag of the decision model for a requirement it was never asked about could put a
+question on the commit step; a second repair fixed the three, each with a check that fails without it. 520 checks
+and 281 examination cases. The readings these repairs took are the text now:
+
+- **Property 1 and "the commit step is not changed" have one exception, and it only ever adds care.** A flag added
+  in the mapping job (by the decision model, or by a person's ruling with no answer) makes the rules ask where the
+  plan of reference had a default or an option, on any step, the commit step included. The plan with those flags
+  is the plan the hints are held to. The item of the flagged requirement names every field that is now asked
+  about. Every other part of a commit action is compared whole, as before.
+- **The plan of reference is made from the parse that is handed in, flags included.** A flag a model gave in the
+  objective job is in that parse, so the rules may ask about a field because of it. That is a question, never an
+  entry: the runner turns no switch and ticks no box to reach a question (the judgment rule, section V, point 3).
+- **The decision model's flags count for field requirements only**, since only those are put to it.
+- **Rule 3 for a judgment that is only asked about**: it has not left its screen while the field that stood for it
+  in the plan of reference still asks about it. Rule 3 holds for requirements of every kind.
+- **Point 31 speaks of a field the form requires.** A requirement that leaves a field the form does not require,
+  where another judgment's text names one of that field's options, is refused under rule 7.
+- **Point 33 in a ring of rulings**: a judgment that moves frees only the field it was placed in. Another ruling of
+  the ring cannot take a further field of it.
+- **Point 30**: a ruling for a field that already asks about its requirement is planned like any other, because
+  the field it leaves may then no longer be asked about.
+- Two remarks about the rules' planner, passed on to the stage that owns it and not acted on here: it can put a
+  flagged requirement's question into a required date field that already takes another requirement's date; and it
+  reads a hinted field's name, not the requirement's own text, when it decides which further fields to ask about,
+  so a ruling for one field can end the question in another.
+
 ## After the third review round, 1 January 07:45 UTC: what was settled
 
 The third repair (`28920dd`, `docs/review/ensemble-core-round-3.md`) built points 18 to 28: one list of everything a
