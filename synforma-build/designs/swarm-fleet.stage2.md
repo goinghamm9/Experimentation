@@ -2,9 +2,11 @@
 
 Written on 1 January 2027. Follows `swarm.md` (the direction) and `swarm-runtime.core.md` (the runtime, built and
 reviewed three times, on `claude/swarm-runtime` and merged into the integration line). Base: the integration line with
-the judgment rule merged. (That means through section X of `review/z-judgment-repair.md`: on every form an agent
-enters only what the plan binds, a default run has a person in it, and a box on the commit screen is ticked by the
-person in the approval.)
+the judgment rule and the planning ensemble's wiring merged. (That means through section X of
+`review/z-judgment-repair.md`: on every form an agent enters only what the plan binds, a default run has a person in
+it, and a box on the commit screen is ticked by the person in the approval. And it means the one function through
+which every run of a program's workflow goes, and a program that has open questions from its readers or none.)
+Read once more on 1 January at 17:17 UTC, before any agent was started on it; the last section says what changed.
 
 ## Goal
 
@@ -92,9 +94,13 @@ export function checkPlan(input: { programId: string; workflow: Workflow; states
   title. It gives each creation 15 seconds and fails it after that, never returns a frame twice, and removes a frame
   on `dispose`.
 - While a swarm runs, focus that lands in a pool frame is put back where it was.
-- A driver for an agent refuses, before the click, every control the snapshot marks as a commit, and every switch
-  outside a form (it takes effect at once in every frame of that application). Discovery already leaves both alone;
-  this is a second barrier for code that may come later.
+- A driver for an agent of a swarm is closed the other way round from a list of what is dangerous. It performs a
+  click only on a control that the reader of control names, as it is on the base, puts in a class discovery may
+  try (a step forward, a way out, an opening). Every other click is refused before it happens: a commit, a
+  destructive control, an agreement in a dialog, and a control the reader does not know, alike. It turns no switch
+  and ticks no box outside a form (one takes effect at once in every frame of that application). Discovery already
+  tries only what the reader allows; this is the same word asked a second time, in the driver, for code that may
+  come later, and it gets stricter by itself when the reader does.
 
 ## 3. The agents
 
@@ -109,9 +115,13 @@ export function checkPlan(input: { programId: string; workflow: Workflow; states
   and discovery ends there as "budget". It passes its signal to `explore()`. Then, without a frame, it checks every
   program of its application with `checkPlan` and puts each action's status on the board:
   `observe("<programId>/<stepId>/<index>", "<status> <live name>")`.
-- **Setting up** an application is the same agent with one more part between the two: it plans the application's
-  default objective with the planner the settings name (the rules without a key), stores nothing itself, and returns
-  the program for the caller to store.
+- **Setting up** an application is the same agent with one more part between the two: the application's default
+  objective is planned with the planner the settings name (the rules without a key). The explorer hands its map
+  back and the coordinator plans, one application at a time in the order of the programs, whatever the number of
+  frames: a set-up then costs what that many single plans cost, and never sends several planner requests at once.
+  Nothing is stored by an agent; the program goes back to the caller to store. When the planner is the ensemble,
+  the program comes back with its open questions, as a plan made in Mission Control does. No agent rules on one,
+  and the page says how many a program has.
 - Depth stays at two in this stage. The runtime's deeper trees are for the stage that splits a large application.
 - One agent at a time (`concurrency: 1`) gives the same checks, only later. That is the single path, and the
   comparison's other side.
@@ -137,7 +147,14 @@ export function checkPlan(input: { programId: string; workflow: Workflow; states
   and which derives the stops from the program's claims. The fleet adds its claims to what that function reads and
   adds no stop of its own in any caller. Build on that function as the wiring left it; if this stage is started
   before it is merged, say so and stop.
+- A `control_missing` claim is not a dispute between readers. It is not offered for a ruling and a person cannot
+  rule it away; it goes when the application is discovered and planned again, or when a later check finds the
+  control.
 - A check that finds everything retires the `control_missing` claims of an earlier one.
+- What is kept of a check and of the agents' events: the names and roles of controls as planned and as found, the
+  labels of states, and routes without identifiers and parameters (the filters of
+  `lib/synforma/engine/judgment.ts`). No value of any field, and no text of a record. A link or a menu item named
+  after a record is kept by its role and its place, not by its name.
 - A program's check is **out of date** when the plan changed after it or the application was discovered again; the
   page says so, and an out-of-date check stops nothing.
 
@@ -153,8 +170,9 @@ export function checkPlan(input: { programId: string; workflow: Workflow; states
 `/programs`, in the product's navigation:
 
 - **The list.** Per program: application, title, number of steps, the newest check in words ("Checked today 04:10:
-  all 14 controls found", "2 renamed, 1 moved", "1 not found: step 3", "Not checked yet", "Out of date"), Open,
-  Verify, Remove.
+  all 14 controls found", "2 renamed, 1 moved", "1 not found: step 3", "Not checked yet", "Out of date"), the
+  number of open questions when its readers left any ("2 open questions", and Open leads to them), Open, Verify,
+  Remove.
 - **Verify all** and **Set up applications** (the practice applications that have no program yet, each with its
   default objective; the person chooses which).
 - **The agents, while they work and afterwards:** a nested list, one entry per agent: what it is for, its
@@ -203,12 +221,32 @@ Browser:
   that one is smaller.
 - Stop during a run: the agents end as stopped, the frames are gone, what was checked so far is kept and marked.
 
+- A page with a commit named like a step forward, a link that deletes, a menu item that saves at once, a dialog
+  that agrees, a control with a name the reader does not know, and a switch outside a form: an explorer of the
+  fleet activates none of them, with discovery's own care switched off in the test so that the driver's refusal is
+  what is seen.
+- A set-up of five applications with a planner stand-in that counts its requests: never two at once.
+- No stored check and no stored event holds a field's value or a record's text: run a verify over an application
+  whose fields and links carry marked values, then search the whole stored state for the marks.
+
 ## Must not change
 
 - `explore()` and a run's way of finding a control, for every existing caller.
 - What a plan is, and what a run does, while no check has found anything missing.
 - The runtime's rules (`swarm-runtime.core.md`).
 - The engine stays free of the practice applications' names; the practice applications import nothing from it.
+
+## What was changed on 1 January at 17:17 UTC, before the build
+
+1. **The second barrier was a list of what is dangerous** (a commit, a switch outside a form). A control named
+   like a step forward that submits is on no such list. It now says what an agent's driver may click, in the
+   reader's own classes, and refuses the rest.
+2. **A set-up planned every application at the same moment.** With several readers that is several times five
+   requests at once. The coordinator plans one at a time.
+3. **Nothing said what a stored check may hold.** Names of controls and labels of states can be a record's data. It
+   now says what is kept and that no value is.
+4. **A missing control and a dispute between readers are different things** with the same status. The brief says
+   which is which, and the list shows both.
 
 ## Documents
 
