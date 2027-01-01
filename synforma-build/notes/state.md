@@ -34,6 +34,10 @@ First written 31 December 2026, about 20:30 UTC, after the machine was replaced.
   requirement. The engine's write guard (the judgment rule) is what keeps an agent from entering such a value. The
   plan view should say it; to be checked when the judgment rule has landed.
 - **Agent connections has no pull request.** None was asked for. The branch is complete as stage 1.
+- **The queue behind the judgment rule**, in the order to launch on `claude/enhanced` (at most two at once): the
+  vocabulary pass (`wf-name-reader.js`), the ensemble's wiring (`wf-ensemble-wiring.js`), the fleet
+  (`wf-swarm-fleet.js`), the two-way guide (`wf-adaptive-guide.js`), self-improvement (`wf-self-improvement.js`);
+  source or ask is not briefed yet.
 - **The swarm was reworked** (`designs/swarm.md`): it verifies stored plans against the applications as they are,
   by discovering again and grounding every planned action. The runner cannot rehearse a plan without effect, and
   with the judgment rule an agent cannot pass a required judgment field, so a plan is not verified by performing it.
@@ -160,7 +164,14 @@ again at 04:00 (the clock decides and every context call looks at it; an agent w
 wait is an event; a frame is the pool's only once) and the run resumed for its repair and second round (task
 `wnesjnyc8`), which ended at 04:36. At 04:42 one more round was launched for both cores, the swarm's first and then
 the ensemble's (`wf-core-round.js`, run `wf_ce9a710d-8c6`, task `w1fbopzht`): each builds the amendment made after
-its second repair, is attacked by three reviewers, and is repaired.
+its second repair, is attacked by three reviewers, and is repaired. The swarm's part ended at 05:15: its third round
+found 11 things, none above minor, and every earlier repair but one small one held (`e4fc376`, 394 checks and 291
+examination cases, merged into `claude/enhanced` at `84efe65`). The ensemble's part was running at 05:25. The
+judgment rule's second repair had built cause S by 03:45 and was on its fourth full browser run at 05:20.
+
+The swarm's second stage is briefed and scripted (`designs/swarm-fleet.stage2.md`, `workflows/wf-swarm-fleet.js`):
+to launch on a working copy `fleet`, branch `claude/swarm-fleet`, from `claude/enhanced` once the judgment rule is
+merged (it changes the driver, the store and the session code the fleet touches).
 
 ## Ports and places
 Builders use one port per working copy (3100 upward); a reviewer panel uses `3200 + (port - 3100) * 10 + 1..3`.
