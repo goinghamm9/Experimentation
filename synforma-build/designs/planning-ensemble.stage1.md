@@ -25,6 +25,13 @@ test follows the earlier text, this one decides. What changed:
    record names the member that was asked, replies are read after the wait is over, one job at a time.
 8. **No member's answer is in another member's request**, also between the two jobs.
 
+Added at 00:55 the same day, after the first repair had started, so these two are for the second round:
+
+9. **A model's list is read by id before position.** A model that answers the rules' list in another order must not
+   have its flags land on the wrong requirements (the objective job, step 1).
+10. **An empty plan of reference stays empty.** Where the rules place nothing, no hint is kept in this stage
+    ("What is in force").
+
 ## Goal
 
 Today one reader plans: the rules, or the rules with one model's answer laid over them. The ensemble puts several
@@ -164,8 +171,10 @@ A job that `options.jobs` gives to the rules (`jobs[task].configured === false`)
 
 1. **The requirement list.**
    - The rules found requirements: the list is theirs, with ids, wording and expectations unchanged. A model's list is
-     aligned to it: by position when it has the same length; otherwise by text, one to one, best pair first, a pair
-     needing `similarity(a.text, b.text) >= 0.6` (`interaction/text.ts`). Only aligned requirements count.
+     aligned to it: by id when the model kept the rules' ids (each id of the rules' list exactly once in its own);
+     otherwise by text, one to one, best pair first, a pair needing `similarity(a.text, b.text) >= 0.6`
+     (`interaction/text.ts`); and what is then left on both sides by position, when the two lists have the same
+     length. Only aligned requirements count.
    - The rules found none: the list is the first answering model's. Each later model's list is aligned with the list
      so far by text, one to one, best pair first (the same 0.6, never by position), and what stays unaligned is added
      at the end. So two requirements of one member are never one: "Order date" and "Delivery date" from a second
@@ -265,6 +274,11 @@ Rulings come first so that a person's ruling is never lost to a member's hint. T
 
 A position the plan of reference already has needs no planning. The plan of reference breaks none of the rules, and
 each thing kept was checked on top of the ones before it, so the final plan breaks none.
+
+**When the plan of reference is empty** (the rules place no requirement), nothing is kept: a plan that exists only
+because members placed its requirements would end on a form nobody chose. Every hint and every ruling is given up
+with the note of rule 2, the items show what each member said, and the plan stays empty. The stage after this one
+offers the form such a plan would end on to the person.
 
 **Rulings.** `options.rulings` holds what a person decided earlier:
 

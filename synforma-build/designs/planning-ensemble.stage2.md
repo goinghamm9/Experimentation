@@ -62,6 +62,13 @@ has no effect yet. It gets one here, through a person.
   - All counted answers name one destination: `agreed`, and nothing changes. Otherwise `disputed`: the plan of
     reference stands, and `report.disputes` gains an entry with `itemId: "destination"` and `kind: "destination"`.
     `Dispute` gains `kind: "mapping" | "destination"`; `requirementId` is empty for a destination.
+- **When the rules place nothing.** The core keeps no hint on an empty plan of reference, so a plan that only the
+  members' mappings could make does not appear by itself. Here it becomes an option: when the plan of reference is
+  empty and the counted positions that are `agreed` or `single` would together make a plan, there is a destination
+  item in which `rules` answers with the empty destination (`""`, in words "No plan: the rules place nothing") and
+  the members behind those positions answer with that plan's destination. It is `disputed`. A ruling for the
+  members' destination makes that plan the plan of reference, and the mapping job then works against it as against
+  any other.
 - A ruling fits when `itemId` is `"destination"`, `among` holds exactly the destinations on offer and `answer` is one
   of them (`answer: null` does not fit: there is no "none of these" for a form). It makes the chosen plan the plan of
   reference: the rules plan with the hints of the first member, in member order, behind the chosen option, or with
