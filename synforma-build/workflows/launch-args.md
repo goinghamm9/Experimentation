@@ -4,7 +4,7 @@ A run can be resumed only on the machine that holds its journal, with `resumeFro
 different `notes` text changes every prompt, and then nothing comes from the cache. The texts are kept here as they
 were sent.
 
-## wf-name-reader.js (the vocabulary pass), to launch with `stopAfterAttack` once `claude/enhanced` has the judgment rule's final state
+## wf-name-reader.js (the vocabulary pass), launched 1 January 15:57 UTC with `stopAfterAttack` (task `w8150kpsn`, run `wf_40a38e9b-94b`)
 
 Arguments, as JSON:
 
