@@ -323,6 +323,26 @@ two break for each other (one type error is known: the shared guard calls `asksF
 point fix removed); then resume the wiring without `stopAfterAttack`. The vocabulary pass and the fleet start
 from `claude/enhanced` as soon as it has the judgment rule's final state.
 
+**15:15 to 15:30, the judgment rule's final state merged twice, and the wiring's repair started.**
+
+- The point fix ended at `3aa185a` on `claude/judgment-fix`: section X built, the critical regression its
+  independent check found repaired, 21 of 21 browser spec files (821 checks). Two things it left and the coordinator
+  accepts for now, both for the vocabulary pass (they are about how the snapshot names things): a choice made of
+  toggle buttons that stands with a real field under one heading over the whole screen has no name of its own, so a
+  flagged requirement it answers is reported as having no field and the application's state goes along (the
+  approval says so); and toggle buttons inside a fieldset or a labelled group do not get the group's name. The
+  rule that a heading of the same rank inside a step ends the step's heading stays as built.
+- Staging: `claude/enhanced-judgment` at `b81dfca` is `claude/enhanced` plus that state. One document conflict; two
+  ensemble checks changed what they expect (the rules' planner now sets a switch that a requirement holds with that
+  requirement's own value, so a hint for the field behind it adds nothing to the switch and is followed).
+  Typecheck, lint and all 25 unit spec files pass. The full browser run is running in the `staging` working copy
+  (task `brkys2a1y`, port 3112); when it passes, `claude/enhanced` moves forward and the vocabulary pass starts.
+- Wiring: the staging line was merged into `claude/ensemble-wiring` (`5fd98c4`). Two conflicts kept on both sides,
+  one call of the shared guard changed, five checks of `ensemble.spec.ts` failing and listed in
+  `docs/review/ensemble-wiring-merge.md` there. The wiring workflow was resumed without `stopAfterAttack` (task
+  `wayp5e847`, run `wf_5b319e47-6c8`): the repair of round 1 runs, on the amended brief (points 1 to 20), then a
+  second attack and repair.
+
 The swarm's second stage is briefed and scripted (`designs/swarm-fleet.stage2.md`, `workflows/wf-swarm-fleet.js`):
 to launch on a working copy `fleet`, branch `claude/swarm-fleet`, from `claude/enhanced` once the judgment rule is
 merged (it changes the driver, the store and the session code the fleet touches).

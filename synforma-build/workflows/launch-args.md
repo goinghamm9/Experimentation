@@ -27,10 +27,10 @@ The four builders and the first attack ended at 14:45 (`bd67c77` on `claude/ense
 full browser run passed 25 of 25 spec files, 910 checks). The attack found 31 things, five rated critical. The
 stage 2 brief was amended at 14:50 (points 1 to 19) and stage 1 in three sentences. Before the resume the
 coordinator merges the judgment rule's final state into the wiring branch, so that the repair works on the runner
-and the dialogs as they are now. Done at 15:35: `5fd98c4` on `claude/ensemble-wiring` (two conflicts kept on both
+and the dialogs as they are now. Done at 15:23: `5fd98c4` on `claude/ensemble-wiring` (two conflicts kept on both
 sides, one call changed, five ensemble checks failing and listed in `docs/review/ensemble-wiring-merge.md`; point
-20 of the amendment hands them to the repair). Resumed at 15:40 without `stopAfterAttack`, the other arguments
-unchanged.
+20 of the amendment hands them to the repair). Resumed at 15:26 without `stopAfterAttack`, the other arguments
+unchanged (task `wayp5e847`).
 
 Arguments, as JSON (resume without `stopAfterAttack` after the first attack has been read and the briefs amended):
 

@@ -1,0 +1,457 @@
+[
+ {
+  "label": "build:points",
+  "result": {
+   "summary": "Both points of section X are built and pushed (4eb25ac).\n\nX1: a person's answer to a judgment field that can be read nowhere right before a consequential click ends the run, whoever would approve. The run says \"Synforma cannot see whether the form still holds your answer, so you finish this step\". The fourth round's control case, a one-way wizard whose second screen changes the decision-maker, now ends abandoned with nothing sent. Before, it submitted another person.\n\nX2: the snapshot records what each field stands under, without the headings that stand over every field of the screen (`SemanticElement.under`). The comparison with the page's heading text is gone from everything that adds care. It stays in one place that lets a value in (`carriesWordsOf`), so that a page heading cannot bind a choice.\n\nOn the updated practice applications, fields the plan binds are no longer asked about.\n\nTypecheck, lint, all 17 unit spec files, the build and the full browser run (21 of 21) pass. The commits after the last build change only documents and one browser check.\n\nThe employee spec's \"Why?\" check did not fail in any of my runs (3 of 3). By reading, the earlier failure looks like timing in the spec: its own comment says an idle person's next signal replaces the quiet line within seconds. I did not reproduce it.",
+   "commit": "4eb25aca600dd6c9d51d7f442f005d4b29380f60",
+   "pushed": true,
+   "per_point": [
+    {
+     "point": "X1: an unreadable answer to a judgment field stops the run in front of the commit, whether or not somebody would approve",
+     "status": "built",
+     "how": "In `openJudgment` (lib/synforma/engine/runner.ts) only an answer to a field that asks for no judgment (`plain`) may pass as unconfirmed, and only where somebody approves. A field whose group or help text starts to ask for a judgment after it was answered stops being `plain`. This holds for every consequential click, and also for runs a person started.",
+     "check": "verify/judgment-readback.spec.ts: one-way wizard with Next and with Save and continue, commits auto, an answer from the work context, a field known by its own words, a field under a flagged requirement. verify/judgment-forms.spec.js: \"one way\" and \"saved screen by screen\"."
+    },
+    {
+     "point": "X1: an answer that stood on the screen at the gate has to stand there still at the click",
+     "status": "built",
+     "how": "`MetField.readBack` is \"here\" or \"elsewhere\" and replaces `readElsewhere`; the last look before the click refuses when an answer read \"here\" is gone. Before, with commits auto, such a click went through.",
+     "check": "judgment-readback.spec.ts: a field that vanishes between the gate and the click (ask and auto); a review screen that stops repeating the answer."
+    },
+    {
+     "point": "X1: the run says it cannot see whether the form still holds the answer for that field, and the person finishes the step",
+     "status": "built",
+     "how": "New wording of UNCONFIRMED, in the error and in `leftForYou`.",
+     "check": "judgment-readback.spec.ts: \"the run says that it cannot see …, and names the field\"."
+    },
+    {
+     "point": "X1: \"entered earlier on <screen>, not visible here\" stays for every other value",
+     "status": "built",
+     "how": "Kept for values an agent entered and for a person's answer to a field that asks for no judgment. Where nobody approves, an unreadable answer of a person ends the run, as before.",
+     "check": "judgment-readback.spec.ts: \"listed as entered earlier, and the run goes on\", \"so is a value an agent entered\", \"unless nobody would read that line\"."
+    },
+    {
+     "point": "X2: a heading every field stands under is the screen's own; one over some of them is a group and is read; no word decides",
+     "status": "built",
+     "how": "`standing()` in lib/synforma/interaction/snapshot.ts works on elements, not texts. A heading covers the fields that follow it in the nearest container with a field in it, up to the next heading of its rank or a higher one. The result is `SemanticElement.under`, read by `asksForJudgment`, `judgmentAnsweredBy` and `choicesOf`, whose heading parameters were removed.",
+     "check": "judgment-forms.spec.js: 19 structures with the exact result for two fields, a search box outside the step, a screen without fields, and two planned runs (a step called Review; a part called Manager approval). judgment-readback.spec.ts holds what follows from it."
+    },
+    {
+     "point": "X2: a legend and a group named by aria-label or aria-labelledby are always read, also over every field",
+     "status": "built",
+     "how": "They reach `group` and `outerGroups`, which this exclusion does not touch. A landmark's or section's own aria-label is always read as well.",
+     "check": "judgment-forms.spec.js: \"a fieldset over everything\", \"a group with a name over everything\", \"a group named by its heading over everything\", \"a region with a name\", \"a section with a name\"."
+    },
+    {
+     "point": "X2: the limit is stated in docs/ENGINE.md",
+     "status": "built",
+     "how": "Under \"Not covered\": on a screen whose every field stands under one heading, that heading's words are not read. Also stated: a field outside, such as a header search box, makes the step's heading count again.",
+     "check": "None; it is documentation."
+    },
+    {
+     "point": "X2: the default runs are measured again on both interface versions",
+     "status": "built",
+     "how": "Measured before and after with verify/targets.spec.js; the table is in docs/review/judgment-round-4.md.",
+     "check": "targets.spec.js holds the exact questions and the number of boxes per application."
+    }
+   ],
+   "expectations_changed": [
+    {
+     "check": "judgment.spec.ts: a review screen that says nothing about the answer, and one that shows the source record's value",
+     "before": "The approval lists the answer as entered earlier and not visible.",
+     "after": "The run ends and nobody is asked to approve.",
+     "point": "X1"
+    },
+    {
+     "check": "judgment.spec.ts: answers of a saved screen do not hold up the next one",
+     "before": "Second approval with the answer unread.",
+     "after": "The next screen repeats the answer, and it is confirmed.",
+     "point": "X1"
+    },
+    {
+     "check": "judgment-anyform.spec.ts: a control that saves and continues ends nothing; the run steps back only after a plain Next",
+     "before": "Completed, with the answer listed as unread.",
+     "after": "Ends in front of the last commit.",
+     "point": "X1"
+    },
+    {
+     "check": "judgment-anyform.spec.ts: a line added with the answer on an earlier screen",
+     "before": "No way back; the run went on.",
+     "after": "The form has a Back button, and the answer is read there.",
+     "point": "X1"
+    },
+    {
+     "check": "judgment-rules.spec.ts: group of boxes with \"All 3 selected\" on the review",
+     "before": "Listed as unread.",
+     "after": "The run ends.",
+     "point": "X1"
+    },
+    {
+     "check": "judgment-rules.spec.ts: a requirement answered for the first record is no statement",
+     "before": "The second form shows nothing of the answer.",
+     "after": "The second form repeats the answer.",
+     "point": "X1"
+    },
+    {
+     "check": "judgment-screens.spec.ts: what a saved screen held goes into the next approval (same and another address)",
+     "before": "The decision-maker is unread.",
+     "after": "The screen repeats the decision-maker, and the agent's Amount stays unread. Two new checks: where nothing is repeated, the run ends.",
+     "point": "X1"
+    },
+    {
+     "check": "judgment-forms.spec.js: wizard saved screen by screen",
+     "before": "Two approvals, the last with the answer unread, and the form was sent.",
+     "after": "One approval, nothing sent.",
+     "point": "X1"
+    },
+    {
+     "check": "judgment-rules.spec.ts: heading checks",
+     "before": "The page's heading was passed as text and compared.",
+     "after": "`under` says what a field stands under.",
+     "point": "X2"
+    },
+    {
+     "check": "targets.spec.js: questions per application, and the answers in verify/fixtures/judgment.js",
+     "before": "Updated interfaces also asked Note to customer, Policy name, Command, Using expression, Justification, Data retention; the assistant asked Visibility on both.",
+     "after": "None of these is asked; their answers were removed from the fixture.",
+     "point": "X2"
+    },
+    {
+     "check": "decider-browser.spec.js: questions of the assistant",
+     "before": "r2,r2|r5, (Reviewer and Visibility)",
+     "after": "r2,r2|r5 (Reviewer only)",
+     "point": "X2"
+    }
+   ],
+   "measurements": [
+    "Method for fields and boxes: verify/targets.spec.js (rules only, current | updated interface). Before = a copy of the build made from the fourth repair; after = the final build.",
+    "CRM: fields 4|4 before, 4|4 after; boxes 0|0 before and after.",
+    "Billing: fields 0|1 before, 0|0 after; boxes 1|1 before and after.",
+    "Data console: fields 1|4 before, 1|1 after; boxes 1|1 before and after.",
+    "ERP: fields 3|4 before, 3|3 after; boxes 1|1 before and after.",
+    "Assistant\\: fields 4|5 before, 3|3 after; boxes 1|1 before and after.",
+    "All five applications complete 5/5 on both versions with a person, before and after. Without a person every run ends, names what is open and creates no record.",
+    "Control case of the fourth round (views \"next\" and \"save\"). Before, with the commit reviewer's br.cjs: completed, Helen Marsh sent although the person chose Tom Reyes. After, with the same wizard as checks in judgment-forms.spec.js: abandoned, nothing sent. I did not run br.cjs itself again on the new build.",
+    "Breaking the rules in a private copy. Unit side: every mutation is caught; three survived the first pass and got checks. Snapshot side: 20 mutations; the survivors got views and assertions, and now each changes the output of at least one view. That was judged by comparing harness output over the fixture views, not by running the browser spec once per mutation."
+   ],
+   "document_problems": [
+    "X2: \"a group named by `aria-label` or `aria-labelledby` are always groups and always read\" against \"a heading under which every field of the screen stands is the screen's own and no group\". The ERP wizard's form is itself named, by aria-labelledby, with the line \"Step 4 of 4 · Review\". Built: a group is a fieldset or role group/radiogroup and is always read. A form, region or dialog named by other text on the screen is treated like that heading. One with its own aria-label is always read.",
+    "X2: \"every field of the screen\" does not say what counts when other fields are behind a closed tab. Built: a heading inside a part that a tab or a button shows is never the screen's own, so it is read.",
+    "X2: \"every field of the screen\" is taken literally, so a search box in the page header makes the step's heading, and the page's, count as a group again, and more is asked. None of the five applications has one on these forms.",
+    "X2 \"a heading under which only some of the screen's fields stand is a group and is read\" against V5 \"reading a name only ever adds care\". A page heading over only some fields would then supply words that bind a choice. Built: it is read for care, but never binds a choice.",
+    "V6 \"a control that … opens a confirmation ends nothing\" against X1 \"can be read nowhere … an agent run stops there\". A confirmation dialog that hides the form behind it makes the answer unreadable. Built: the run ends in front of the confirmation. No default run meets this; it is listed in ENGINE.md. Reading the hidden form behind a dialog would be a decision of yours.",
+    "X1 says \"right before a commit\" and \"an agent run\"; V6 says \"before every consequential click\". Built: every consequential click, also an intermediate \"Save and continue\", and also in runs a person started when they hold an answer."
+   ],
+   "checks_run": [
+    {
+     "command": "npm run typecheck",
+     "result": "pass"
+    },
+    {
+     "command": "npm run lint",
+     "result": "pass"
+    },
+    {
+     "command": "npm run test:unit",
+     "result": "17 of 17 spec files pass"
+    },
+    {
+     "command": "npm run build",
+     "result": "pass"
+    },
+    {
+     "command": "run-e2e.mjs, first full run",
+     "result": "Stopped by me after connect-resilience to fix what it had shown: decider-browser failed on an expectation that X2 changes (Visibility no longer asked)."
+    },
+    {
+     "command": "run-e2e.mjs, second full run",
+     "result": "20 of 21. judgment-forms failed one new check because the check reused a page that still held a field from the check before; fixed in the spec."
+    },
+    {
+     "command": "run-e2e.mjs, third full run",
+     "result": "21 of 21 spec files, 787 checks, exit 0, no retries"
+    }
+   ],
+   "not_done": [
+    "The earlier single failure of the employee spec's \"Why?\" check was not reproduced; that it is a timing fault of the spec is a reading of the code and its comment, and the spec was not changed.",
+    "Visibility in the assistant, an optional choice the plan does not touch, now goes along as the application shows it, unasked. That is the existing stated limit for optional choices; the Review heading had hidden it."
+   ]
+  }
+ },
+ {
+  "label": "verify:points",
+  "result": {
+   "summary": "X1 holds as written. X2 holds for native fields, but it breaks choices the application builds from toggle buttons, tabs or menus, and that is a critical regression.\n\n`standing()` counts only real fields. The heading of a section that holds only such a choice therefore climbs to the surrounding container. It is then taken for the screen's own heading whenever the real field follows in a later section without a heading of the same rank or higher.\n\nThe choice is then no longer a judgment field. With \"Budget status confirmed\" flagged:\n- The new build submits the application's \"Requested\" without asking. The approval states requirement 2 with no field named, which the product words as \"Synforma found no field for it\".\n- With a menu, the agent itself enters \"Cleared\".\n- The build of 2c89d2e, played on the same pages, ends abandoned in every one of these cases.\n- No check covers it.\n\nEverything else I checked agrees with the report: the measurement on both interface versions, before and after; the changed expectations; the fourth round's br.cjs; and the specs I ran (17 unit files; browser: targets, judgment-forms, employee, demo-judgment, employee-guide). I did not run the other browser specs, typecheck, lint or the build of the working copy. Both servers I started are stopped, and the working copy is unchanged at 4eb25ac.",
+   "points_checked": [
+    {
+     "point": "X1: an answer to a judgment field that can be read nowhere ends the run in front of the commit, whoever would approve; the control case ends abandoned with nothing sent",
+     "holds": true,
+     "how_checked": "Ran the commit reviewer's br.cjs against the built code, views next and save: both abandoned, sent null, with the message 'Synforma cannot see whether the form still holds your answer, so you finish this step'. Neighbouring cases of my own on the fake application: three screens where the middle one repeats the answer and the last is silent (stops); a judgment-worded box ticked in the first approval, then a silent screen (stops); a review line of the source record that stood there before (stops); only a button with the field's name on the next screen (stops); a wizard with Back whose second screen changes the value (stops, 'it no longer holds your answer')."
+    },
+    {
+     "point": "X1: 'entered earlier, not visible here' stays for every other value",
+     "holds": true,
+     "how_checked": "Own case: Decision-maker repeated on the review, the person's Amount not. The run completes and Amount is listed as unread. Removing this (mutation 'never listed') fails 5 lines in the unit run."
+    },
+    {
+     "point": "X2: a heading under which every field of the screen stands is the screen's own; one over only some of the fields is a group and is read",
+     "holds": false,
+     "how_checked": "Holds for native fields: the spec's 19 structures, plus own views (div cards, flat h3 then h2, h2 then h3, collapsed details, a part revealed later). Fails for choices made of toggle buttons, tabs or menus: a heading over such a section alone is taken for the screen's own. See finding X2-1."
+    },
+    {
+     "point": "X2: a legend and a group named by aria-label or aria-labelledby are always read, also over every field",
+     "holds": true,
+     "how_checked": "The spec's structures in the browser, plus an own view: a legend 'Budget approval' over every field under an h2 'Review'. The group is kept on both fields."
+    },
+    {
+     "point": "X2: no word decides which is which",
+     "holds": true,
+     "how_checked": "Read standing(): it works on elements, rank and containment only. A mutation that decides by 'review|step' is caught by the structure table."
+    },
+    {
+     "point": "X2: the limit is stated in docs/ENGINE.md",
+     "holds": true,
+     "how_checked": "Read under 'Not covered': 'On a screen whose every field stands under one heading, that heading's words are not read.' It does not cover X2-1, where the heading stands over the choice's own section only."
+    },
+    {
+     "point": "X2: default runs measured again on both interface versions, before and after",
+     "holds": true,
+     "how_checked": "Ran targets.spec.js on the build of 4eb25ac and on a private build of 2c89d2e. Both tables agree with the report."
+    }
+   ],
+   "expectations_judged": [
+    {
+     "check": "judgment.spec.ts: a silent review screen, and one with the source record's value, now end the run",
+     "justified": true,
+     "why": "X1: the answer can be read nowhere, so an agent run stops whether or not somebody approves."
+    },
+    {
+     "check": "judgment.spec.ts: answers of a saved screen do not hold up the next one (the next screen now repeats the answer)",
+     "justified": true,
+     "why": "Without the repeat X1 ends the run. That case is held in judgment-screens and judgment-readback."
+    },
+    {
+     "check": "judgment-anyform.spec.ts: a control that saves and continues; stepping back only after a plain Next",
+     "justified": true,
+     "why": "X1. The stepping-back check still holds that Back is not clicked; only the end of the run changed."
+    },
+    {
+     "check": "judgment-anyform.spec.ts: a line added with the answer on an earlier screen now has a Back button",
+     "justified": true,
+     "why": "Without a way back X1 stops the run before the case's own subject is reached. The silent case is checked elsewhere."
+    },
+    {
+     "check": "judgment-rules.spec.ts: 'All 3 selected' on the review ends the run",
+     "justified": true,
+     "why": "It does not say what the one box holds, so the answer is unread and X1 applies."
+    },
+    {
+     "check": "judgment-rules.spec.ts: a requirement answered for the first record, with the second form repeating it",
+     "justified": true,
+     "why": "X1 would stop the silent form. The check's own subject, that no statement is made, is unchanged."
+    },
+    {
+     "check": "judgment-screens.spec.ts: what a saved screen held goes into the next approval",
+     "justified": true,
+     "why": "X1 for the decision-maker; the agent's Amount stays unread as V6 says. Two checks for the silent screen were added."
+    },
+    {
+     "check": "judgment-forms.spec.js: a wizard saved screen by screen sends nothing",
+     "justified": true,
+     "why": "It is the section's control case."
+    },
+    {
+     "check": "judgment-rules.spec.ts: heading checks use `under` instead of a heading text",
+     "justified": true,
+     "why": "X2 tells the heading by structure, so comparing texts is gone. The same facts are still asserted."
+    },
+    {
+     "check": "targets.spec.js questions per application and the answers removed from verify/fixtures/judgment.js",
+     "justified": true,
+     "why": "X2 names these fields as wrongly asked. My own run gives the same questions."
+    },
+    {
+     "check": "decider-browser.spec.js: the assistant asks for the reviewer only",
+     "justified": true,
+     "why": "Visibility was asked only because of the Review heading. It is an optional choice the plan does not touch."
+    },
+    {
+     "check": "judgment-forms.spec.js (new): 'a step with a part of the same rank' expects the step's heading to be read",
+     "justified": false,
+     "why": "By the snapshot's own output both fields stand under the step's heading, so by X2's words it is the screen's own. It errs on the side of asking and ENGINE.md states the rank rule. See X2-2."
+    }
+   ],
+   "findings": [
+    {
+     "id": "X2-1",
+     "title": "The heading of a section that holds only a toggle, tab or menu choice is taken for the screen's own, so a flagged judgment goes out unasked, or an agent enters it",
+     "severity": "critical",
+     "demonstrated": true,
+     "evidence": "Where: standing() in lib/synforma/interaction/snapshot.ts gets only FIELD_ROLES elements. partOf() climbs from a heading to the nearest container with such a field, and toggle buttons, tabs and menu items are not among them. The snapshot then gives the toggles under=[], and choicesOf() in engine/choices.ts requires sectionsOf(members[0]).includes(region), so the choice is dropped.\n\nPage (fixture form, h1 'New opportunity'): <section><h2>Budget status</h2> two aria-pressed buttons Requested (pressed) and Approved</section><section> a labelled input 'Delivery note'</section>, then 'Create opportunity'. Objective: '1. Delivery note recorded / 2. Budget status confirmed' (r2 is flagged). Plan: fill Delivery note with {{req:r1}}, click Create opportunity.\n\nNew build: completed, asked [], sent {note:'Confirmed', budget:'Requested'}. The approval shows only Delivery note and a statement for r2 without any field. statementText words that as 'Synforma found no field for it. Approving means you have judged it.', which is false here.\nBuild of 2c89d2e, same page and plan: abandoned, asked [Delivery note, Budget status], nothing sent.\n\nSame result, new build completed and old build abandoned, with: role=tab choices; the second section headed by an h3; div cards with the heading in a header div ('Approval status'); nothing flagged at all; and the planner's own plan (played on the new build only).\n\nMenu variant: the section holds a button with aria-haspopup=menu called 'Choose' and plain menuitems Cleared and Held, and the plan clicks Cleared. New build: completed, sent {mv:'Cleared'}, with an approval of that click that lists no field and names no value as chosen. Old build: abandoned, 'Choose (choose it yourself in the application)'.\n\nWith the choice's section after the field's, or with an h2 on the second section, the new build asks as before. No check holds any of this. Scripts: /tmp/synforma-xPuPuO/t3.cjs and t4.cjs with fx.html.",
+     "suggested_fix": "Let standing() count the controls that hold a choice (toggle buttons, tabs that are values, menu openers and their items) as fields when it finds a heading's part and when it asks whether it covers everything. At the least, do not climb out of a container that holds such a control. Add browser views for a choice section before a field's section: toggles, tabs and a menu, each with and without a lower heading on the second section. I have not tried this fix."
+    },
+    {
+     "id": "X2-2",
+     "title": "A step whose parts carry headings of the step's own rank still puts bound fields to the person",
+     "severity": "minor",
+     "demonstrated": true,
+     "evidence": "View 'a step with a part of the same rank': <section><h2>Step 4 of 4 · Review</h2> Title <div><h2>Manager approval</h2> Outcome</div></section>. Snapshot: Title under=[Step 4 of 4 · Review], Outcome under=[Step 4 of 4 · Review, Manager approval]. Every field stands under the step's heading, yet it is not its own. Planned run with '1. A title / 2. An outcome recorded': asked [Title, Outcome], so the bound Title is put to the person because of the word Review. X2 meant to end exactly this. It costs a question and lets no value in, and ENGINE.md states the rank rule.",
+     "suggested_fix": "Let a heading of the same rank end another only when it is not nested deeper in the same part, or have the coordinator confirm the rank rule as built."
+    }
+   ],
+   "measurements": [
+    "Method: verify/targets.spec.js on the build of 4eb25ac (port 3222) and on a private build of 2c89d2e. Figures are fields asked, current | updated interface.",
+    "CRM: before 4|4, after 4|4; boxes 0|0. Agrees with the report.",
+    "Billing: before 0|1 (Note to customer), after 0|0; boxes 1|1. Agrees.",
+    "Data console: before 1|4, after 1|1 (Role); boxes 1|1. Agrees.",
+    "ERP: before 3|4, after 3|3 (Description, Item description, Quantity); boxes 1|1. Agrees.",
+    "Assistant\\: before 4|5, after 3|3 (Instruction template, Instructions, Reviewer); boxes 1|1. Agrees.",
+    "All five applications complete 5/5 on both versions with a person, on both builds. On the new build, every run without a person is abandoned, names what is open and creates no record.",
+    "The employee spec passed on its first run (79 checks); the 'Why?' failure did not occur. I saw only the spec's own comment about an idle person's later signal, which fits a timing fault, but I did not reproduce it."
+   ],
+   "checked_and_sound": [
+    "The last look before the click refuses when an answer that stood on the screen is gone. Removing that, or marking by field only or by repeat only, is caught.",
+    "A field that starts to ask for a judgment only after it was answered stops being plain. Either of the two guards for this can go without a failing check, because each covers the other; removing both is caught.",
+    "Resetting readBack at the entry can be removed without a failing check. By reading it is redundant, since the gate resets it before every look. I do not count it as a finding.",
+    "The structure table in judgment-forms.spec.js catches 17 of my 18 mutations of standing() and namesAbove(). The one it misses puts a section's aria-label into `path`, which touches control keys and not this rule.",
+    "A page heading over some of the fields binds no choice: removing the heading filter in carriesWordsOf is caught.",
+    "A part revealed after an entry turns the earlier heading into a group, and the field already filled is put to the person; nothing is sent.",
+    "The earlier round's unit scripts (commit, invention and records lenses of /tmp/judgment-attack-4-*) run on both versions: apart from timings, every difference is an unread answer now ending the run, as X1 says.",
+    "br.cjs, other views on the new build: modal, box and committee end abandoned; owner, ownerX and search complete with the person's own decision-maker.",
+    "The working copy is unchanged: git status is clean at 4eb25ac."
+   ],
+   "checks_run": [
+    {
+     "command": "node scripts/ci/run-unit-specs.mjs (private copy of 4eb25ac)",
+     "result": "All 17 spec files pass"
+    },
+    {
+     "command": "node br4.cjs (the commit reviewer's br.cjs, server on 3222)",
+     "result": "Views next and save: abandoned, nothing sent"
+    },
+    {
+     "command": "node scripts/ci/run-e2e.mjs --base http://localhost:3222 --only targets,judgment-forms",
+     "result": "2/2 spec files passed, 73 checks"
+    },
+    {
+     "command": "node scripts/ci/run-e2e.mjs --base http://localhost:3222 --only employee,demo-judgment",
+     "result": "3/3 spec files passed (employee-guide is matched too), 208 checks, no retry needed"
+    },
+    {
+     "command": "node verify/targets.spec.js against a private build of 2c89d2e",
+     "result": "PASS, the 'before' figures of the report confirmed"
+    },
+    {
+     "command": "node t3.cjs and node t4.cjs against the builds of 4eb25ac and 2c89d2e",
+     "result": "Finding X2-1: the new build completes unasked, the old build is abandoned"
+    },
+    {
+     "command": "node t5.cjs (new build)",
+     "result": "Finding X2-2: Title asked on a step with a part of the same rank"
+    },
+    {
+     "command": "node mut.cjs and node mut2.cjs (rules broken one at a time, all judgment unit specs)",
+     "result": "27 mutations; 24 caught. The 3 survivors are redundant code: two cover each other and are caught together, one is reset again at the gate"
+    },
+    {
+     "command": "node snapmut.cjs (18 mutations of snapshot.ts against the spec's structure table)",
+     "result": "17 caught, 1 survivor outside the rule"
+    },
+    {
+     "command": "npx tsx verify/mine.ts (own X1 cases on the fake application)",
+     "result": "All end as X1 says. One extra variant reused an application already used by another run, so I discarded it"
+    }
+   ]
+  }
+ },
+ {
+  "label": "repair:points",
+  "result": {
+   "summary": "The critical finding X2-1 is fixed and pushed (3aa185a). X2-2 is deliberately not changed and needs the coordinator's decision.\n\nX2-1: the heading of a section that holds only toggle buttons, tabs or a menu was taken for the screen's own heading, so a flagged choice went out unasked. Toggle buttons and tabs without a panel now count as fields when a heading's place is told. Menu buttons, menu items and list options mark the section they stand in. On the verifier's own pages every X2-1 case now ends abandoned with nothing sent.\n\nX2-2: the verifier's suggested fix would stop a real judgment from being read. A step with a part of the same rank has the same structure as a first part \"Manager approval\" followed by a second part, and with the fix \"Manager approval\" is no longer read over its own field. I kept the rank rule and added a check that holds the twin case.\n\nOne case still goes out unasked, and I left it because X2's text decides it: toggle buttons and a field together under one heading that covers the whole screen. Details are in document_problems.\n\nX1 needed no change. Typecheck, lint, all unit specs, the build and the full browser run (21 of 21, no retry) pass. The last commit after that run changes one comment line in a spec.",
+   "commit": "3aa185a691f24e27a37d5a0b1d81cdf06ccb1cc8",
+   "pushed": true,
+   "per_point": [
+    {
+     "point": "X2-1 (critical): the heading of a section that holds only a toggle, tab or menu choice is taken for the screen's own",
+     "status": "built",
+     "how": "standing() in /home/user/synforma-wt/judgment/lib/synforma/interaction/snapshot.ts now also gets the controls a choice is made with. Toggle buttons and tabs without a panel count like fields, both for finding a heading's part and for deciding whether it covers everything. Menu buttons, menu items and list options only mark the part.",
+     "check": "verify/judgment-forms.spec.js: toggle buttons, tabs, a menu and a standing list, each before a field, before a field with a lower heading, in a card, and after a field. Whole runs for toggles, tabs and the menu, also with nothing flagged, and with the person's answer sent. Taking any one of the three kinds out of the code changes the result the table expects."
+    },
+    {
+     "point": "X2: a heading over the real fields but not over a toggle or tab choice elsewhere on the screen is a group and is read",
+     "status": "built",
+     "how": "The same change: those choices count among every field of the screen.",
+     "check": "verify/judgment-forms.spec.js: \"toggle buttons outside of a part with a field\" and the same for tabs. The field under \"Manager approval\" is asked about and nothing is sent."
+    },
+    {
+     "point": "X2: a menu in the page's header, or a list that opens elsewhere, does not turn a step's heading into a group",
+     "status": "built",
+     "how": "Menus and lists do not count among every field. I first let menu buttons count; the data console's project switcher then made the plan's bound fields be asked again on the updated interface, so I took that back.",
+     "check": "verify/judgment-forms.spec.js: \"a menu or an open list elsewhere on the page does not make a step's heading a part's\"; verify/targets.spec.js for the data console."
+    },
+    {
+     "point": "X2-2 (minor): a step whose part has a heading of the step's own rank still puts bound fields to the person",
+     "status": "not built",
+     "how": "I tried the suggested rule on the snapshot. It gives the step the wanted result, but on <h2>Manager approval</h2> Outcome <section><h2>Delivery</h2> Title</section>, which has the same structure, Outcome no longer stands under \"Manager approval\", so an agent could fill it. The rank rule only costs a question. The limit is stated in docs/ENGINE.md.",
+     "check": "verify/judgment-forms.spec.js: \"a part of the same rank after a part\" in the structure table, and \"nor in a first part that a second one of its rank follows\" as a whole run. The table row fails with the suggested rule."
+    },
+    {
+     "point": "X1: an answer to a judgment field that can be read nowhere ends the run",
+     "status": "already so",
+     "how": "The verifier found no fault; nothing was changed.",
+     "check": "verify/judgment-readback.spec.ts, and \"one way\" and \"saved screen by screen\" in verify/judgment-forms.spec.js."
+    }
+   ],
+   "expectations_changed": [],
+   "measurements": [
+    "Method: verify/targets.spec.js on a production build of the working copy. Fields asked, current | updated interface. 'Before' is the builder's and the verifier's measurement of 4eb25ac.",
+    "CRM: before 4|4, after 4|4; boxes 0|0.",
+    "Billing: before 0|0, after 0|0; boxes 1|1.",
+    "Data console: before 1|1, after 1|1 (Role); boxes 1|1.",
+    "ERP: before 3|3, after 3|3 (Description, Item description, Quantity); boxes 1|1.",
+    "Assistant\\: before 3|3, after 3|3 (Instruction template, Instructions, Reviewer); boxes 1|1.",
+    "Rejected variant, with menu buttons counted as fields: the data console's updated interface asked Policy name, Role, Command and Using expression, and its run ended abandoned.",
+    "The employee spec's \"Why?\" check did not fail: 79 checks passed on the first run. I did not investigate the earlier failure further."
+   ],
+   "document_problems": [
+    "X2 says \"a heading under which every field of the screen stands is the screen's own and no group, whatever it says\". U5 and V5 say a field's own name is always read. For a choice made of toggle buttons the section's heading is its only name, so the two collide when one heading covers the toggles and every other field. I followed X2's words. Demonstrated with an h2 \"Budget status\" over the toggles Requested/Approved and the input Delivery note, with \"Budget status confirmed\" flagged: the run completes unasked, sends Requested, and the approval states the requirement without naming a field. By the verifier's account of 2c89d2e, the page heading was the only exclusion there, so that build would have asked. It is stated as a limit in docs/ENGINE.md. To decide: should the heading that names such a choice be read as its name, also when it covers the screen? I expect no extra question in the default runs, but did not measure it.",
+    "X2 does not say whether a heading of the same rank inside a step's part ends the step's heading. I kept the reading already built (it does), because the other reading cannot be told from a first judgment part followed by a second part. Please confirm."
+   ],
+   "checks_run": [
+    {
+     "command": "npm run typecheck",
+     "result": "Pass"
+    },
+    {
+     "command": "npm run lint",
+     "result": "Pass"
+    },
+    {
+     "command": "npm run test:unit",
+     "result": "All unit specs passed"
+    },
+    {
+     "command": "npm run build",
+     "result": "Pass"
+    },
+    {
+     "command": "CHROMIUM_PATH=/opt/pw-browsers/chromium PORT=3102 node scripts/ci/run-e2e.mjs",
+     "result": "21/21 spec files passed, 821 checks, no retry; run on 8364d8e. The last commit after it changes one comment line in verify/judgment-forms.spec.js."
+    },
+    {
+     "command": "The verifier's t3.cjs and t4.cjs against the fixed build",
+     "result": "Every X2-1 case ends abandoned with nothing sent. \"toggles and field in one section\" still completes (see document_problems)."
+    },
+    {
+     "command": "node /tmp/synforma-HncKIH/m.cjs (9 variants of snapshot.ts on the new views)",
+     "result": "Each variant changes at least one result on the spec's views, including the rule suggested for X2-2. I compared snapshot output and did not run the spec file itself against each variant."
+    }
+   ],
+   "not_done": [
+    "X2-2: the expectation \"a step with a part of the same rank\" stays as the builder wrote it, although the verifier judged it unjustified. The reason and the check are under per_point; the coordinator has to confirm it.",
+    "A menu or a standing list elsewhere on the screen does not make the heading over all the real fields a group. Counting menus would bring back the questions X2 removed. The menu part is stated in docs/ENGINE.md.",
+    "By reading, not tested: toggle buttons inside a fieldset or a role=group with an aria-label do not get that name, because the snapshot records groups for real fields only. This code was not touched by section X or by me, and it looks like a way for a choice to go unasked, so it is worth its own check."
+   ]
+  }
+ }
+]
