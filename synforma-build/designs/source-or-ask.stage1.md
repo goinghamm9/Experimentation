@@ -88,6 +88,10 @@ Two more conditions, both of which only add care: when two fields of the screen 
 requirement names a value for neither; and a flagged requirement, or a field whose own words ask for a judgment,
 never has a source of this kind.
 
+"The requirement's own text" is text a person wrote or accepted. Where the objective has no list of its own, a
+reader's list is a proposed reading until the person accepts it (the ensemble's wiring, its points 21 to 25), and
+nothing is planned from it before. After that its words are the person's and are read like any others.
+
 One function decides all of this from the requirement's text and the live field, and it is the only place that
 makes a source of the kind `objective`. Of the five default objectives it names a value twice, by the coordinator's
 reading, to be confirmed by running it: "The material group Office equipment selected" and "Row level security

@@ -385,7 +385,28 @@ say what may happen and refuse the rest), and against the code as it is now.
   that a dialog covers is still read before a consequential click; discovery's care with menu items is stated as
   a limit until the shield exists.
 
-**The order from here.** Running: the wiring's repair, and the vocabulary pass (second builder). When both have
+**18:05 to 18:15, the wiring's second attack read, its repair stopped and redirected.** Check-in at 18:05: the
+same machine, both workflows alive. The wiring's first repair had ended at `e182d34` (30 of 31 fixed, one partly;
+25 of 25 browser spec files, 977 checks; report in `review/ensemble-wiring-fix-1.json`), and the second attack was
+in: 29 findings, five rated critical, fifteen unclear sentences of the briefs (`review/ensemble-wiring-attack-2.json`).
+They come down to three things the briefs had left open: a list of requirements that models wrote was in force
+like the objective's own (where the objective has no list, one model's list chose the form, up to a plan that
+ends on "Close account" with no question; and a model that words the list differently at the next plan made a
+person's "I do this myself" and a reader's flag fall away); what a person ruled on was found by its words in one
+place and by its number in another (a line added above lost or overwrote rulings); and a model's reading of what
+a requirement accepts was merged into the rules' reading ("not Prospecting" supported accepting Prospecting).
+The second repair had run for twenty minutes and was closing these by recognising more cases (a question only
+where an end "destroys or sends"), so it was stopped (TaskStop) and the briefs were amended: stage 2 now begins
+with points 21 to 38 (a list no person wrote is a proposed reading that a person accepts before anything is
+planned from it, for one model as for several; the list of an unchanged objective is kept; one key for what a
+person decided, the requirement's exact words; a model's reading of what a requirement accepts is compared as a
+whole and merged into nothing; a model's name reaches a browser only when it has the form of a name and is part
+of no other variable of the server; one source for every sentence on the page). Stage 1 has "Changed by the
+wiring's second review". The repair's prompt for round 2 gained one paragraph; a journal replay shows every
+earlier prompt unchanged. Resumed with the same arguments.
+
+**The order from here.** Running: the wiring's second repair (resumed 18:15), and the vocabulary pass (second
+builder). When both have
 landed on `claude/enhanced` (each through the staging branch with a full check), the fleet and source or ask
 start as the second pair, each with `stopAfterAttack`; both briefs name that base and tell their first agent to
 stop if a part is missing. Section Y of the judgment rule (a choice of buttons has a name) is built after the

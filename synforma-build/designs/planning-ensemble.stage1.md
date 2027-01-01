@@ -128,6 +128,23 @@ Three sentences of this brief are changed by the amendment at the top of the sta
 - **No reader sees another's answer**: within one job. Where the rules found no list, the list in force, which one
   reader wrote, is in the second job's request to every reader, and the report and the page say so.
 
+## Changed by the wiring's second review, 1 January 18:10 UTC
+
+The second review of the wired product showed what two more sentences of this brief allow. The amendment at the top
+of the stage 2 brief (its points 21 to 31) changes them:
+
+- **"When the rules found no requirement at all, a list the models wrote"** is in the parse no longer. Where the
+  rules read no list out of the objective, a reader's list is a proposed reading that a person accepts before
+  anything is planned from it. Nothing is joined from several readers' lists. "The same list", in the plan of
+  reference and in property 1, is a list that a person wrote or accepted, and no other. The sentence of 14:50
+  about the second job ("the list in force, which one reader wrote") now means the accepted reading.
+- **The objective job, step 1, and the sentence of 14:50 about the expectation**: what a requirement accepts,
+  rejects and limits is the rules' own reading of the objective's text. A reader's reading of the same is compared
+  with it as a whole and is merged into nothing: when any part differs, the requirement becomes a judgment
+  requirement. A model's reading can add care and never a value.
+- **The list of an unchanged objective is kept**: the core is not asked to read an objective into a list again
+  while the text is the one the program's list was read from or accepted for.
+
 ## After the merge with the judgment rule, 1 January 10:20 UTC: what was settled
 
 Points 29 to 34 are built on the merged line (`d1ba39a`, which is `claude/enhanced` now). One agent made the four

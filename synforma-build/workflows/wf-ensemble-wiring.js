@@ -22,6 +22,8 @@ const SHOTS = A.shots || '/home/user/synforma-wt/shots'
 const NOTES = A.notes ? String(A.notes) : ''
 // In no prompt, so that a run stopped here can be resumed without it and keep every finished agent.
 const STOP_AFTER_ATTACK = A.stopAfterAttack === true
+// The time written on the stage 2 brief's amendment after the second attack; only the second repair's prompt holds it.
+const AMENDED_R2 = '18:10'
 
 const COMMON = `
 You are working on Synforma, a Next.js 16 / React 19 / TypeScript application (repository goinghamm9/synforma, a personal product repository).
@@ -199,7 +201,9 @@ const fixer = (round, found) => `${COMMON}
 YOUR TASK: repair what three reviewers demonstrated in round ${round} against the planning ensemble as wired into the product on this branch.
 
 THE BRIEFS MAY HAVE BEEN AMENDED by the coordinator after the reviewers of this round read them. If a brief has a first section that says what was amended, the amended text decides, also against the suggested fix of a finding, and it decides the sentences the reviewers list as unclear.
-
+${round === 2 ? `
+THIS REPAIR WAS STARTED ONCE AND STOPPED by the coordinator after twenty minutes. The findings of this round come down to three things the briefs had left open, and the first attempt was closing them by recognising more cases, which is what the next round goes around. The stage 2 brief now begins with a section "Amended on 1 January at ${AMENDED_R2} UTC, after the second attack" (points 21 to 38), and the stage 1 brief has "Changed by the wiring's second review". Read both before anything else: they decide the three causes, and the fifteen sentences the reviewers found unclear, also against the suggested fixes below. Point 38 says what to do with the two commits and the uncommitted changes the first attempt left in the working copy.
+` : ''}
 FIRST write their findings into the repository, so that they survive this machine: docs/review/ensemble-wiring-round-${round}.md, one short entry per finding (id, severity, title, the cause, the steps that show it), then the rules no spec held, then what they found sound. Commit and push that file before you change any code.
 
 The findings: ${JSON.stringify(found)}

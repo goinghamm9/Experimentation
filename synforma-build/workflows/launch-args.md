@@ -46,6 +46,13 @@ sides, one call changed, five ensemble checks failing and listed in `docs/review
 20 of the amendment hands them to the repair). Resumed at 15:26 without `stopAfterAttack`, the other arguments
 unchanged (task `wayp5e847`).
 
+**1 January 18:07, stopped again (TaskStop) twenty minutes into the second repair.** The first repair ended at
+`e182d34` (30 of 31 fixed, 25 of 25 browser spec files). The second attack found 29 things, five rated critical
+(`review/ensemble-wiring-attack-2.json`), and the second repair was closing them by recognising more cases. The
+stage 2 brief now begins with the amendment of 18:10 (points 21 to 38), stage 1 has "Changed by the wiring's second
+review", and the repair's prompt for round 2 has one more paragraph (a journal replay shows every earlier prompt
+unchanged). Resumed with the same arguments as at 15:26.
+
 Arguments, as JSON (resume without `stopAfterAttack` after the first attack has been read and the briefs amended):
 
 ```json

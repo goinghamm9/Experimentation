@@ -10,6 +10,143 @@ hints and wording of the target behaviour out of the parse, reports judgment fla
 another form, and leaves the question of where a plan ends to this stage. Section 0 is new; sections 3, 5 and 6 and the
 tests gained the lines marked "(1 January)".
 
+## Amended on 1 January at 18:10 UTC, after the second attack (its repair was started once and stopped)
+
+The second round found 29 things in the repaired product (`docs/review/ensemble-wiring-round-2.md` has them), five
+rated critical, and listed fifteen sentences of the briefs that can be read two ways. Nearly all of it comes down
+to three things the briefs had left open, and each is a place where something a person did not write or decide was
+treated as theirs:
+
+- a list of requirements that models wrote was in force like the objective's own (safety-r2-1, rules-r2-2,
+  rules-r2-4, honesty-r2-4, honesty-r2-13);
+- what a person ruled on was found again by two different keys, its words and its number (rules-r2-1, rules-r2-3,
+  honesty-r2-5, safety-r2-5);
+- a model's reading of what a requirement accepts was merged into the rules' reading (safety-r2-3, safety-r2-4).
+
+The first attempt at this repair answered with recognition once more: a question only where a plan's end
+"destroys or sends", a value counted out when the objective "excludes" it, one list joined from all models. That
+is the kind of repair the next round goes around. This section closes the three the other way round: it says what
+is the person's, and everything else is a proposal. Where it differs from the sections below, from stage 1, or from
+the suggested fix of a finding, it decides. It replaces points 5, 9, 10, 11, 13, 14 and 16 of the section after
+this one where the points here say so.
+
+**F. A list that no person wrote is a proposal until a person accepts it.**
+
+21. Where the rules read no requirement out of the objective's own text, a reader's list is a *proposed reading*.
+    It is not the program's list, whichever planner it came from: the ensemble, or one model without the ensemble.
+    (This changes on purpose what one model does for an objective without a list. For an objective with a list of
+    its own, nothing changes without the ensemble, as "Must not change" says.)
+22. While a program has a proposed reading and no accepted one, it has no plan in force. No step of any run is
+    performed by an agent (the stop is about the workflow, through the one door of point 3), nothing of the
+    proposal is shown as the objective's own or as agreed, and no ruling can be given on it.
+23. The page shows the proposal as one question of its own, "Is this what you mean?":
+    - the list as one named reader wrote it: the first participant, in the order the server names them, that
+      answered with a list. Nothing is joined from several lists and nothing is counted;
+    - for each requirement of it, what that reader says it accepts, rejects or limits, and whether the reader
+      called it a judgment;
+    - where a plan that the rules make from this list ends: the form, and the control that commits it; or that
+      the rules can make no plan from it, in which case accepting it leads to the question of where the plan
+      ends, as section 0.3 has it;
+    - how many other readers wrote another list, each to be opened and shown in the same way.
+
+    The person can **accept** one reading, or **edit the objective** and write the list themselves. A reading
+    whose plan ends on a control that the reader of control names does not class as a plain commit (a destructive
+    one, an external one, one it does not know) has no button to accept it: it is shown with the reason, and a
+    person who wants it writes it into the objective. That is the rule of point 11, and point 11 now reads: "the
+    rules' own plan" is the plan the rules make from a list that a person wrote or accepted, and from nothing
+    else.
+24. An accepted reading is the program's list from then on, stored with who accepted it, when, and whose reading
+    it was. It is shown as the person's list ("your list, as <reader> read your objective; accepted on <date>"),
+    never as "stated in the objective". In an imported program it is not this person's: it is shown as accepted
+    in the imported file, is open like an imported ruling (point 8), and can be accepted again.
+25. **The list of an unchanged objective is kept.** While the objective's text is the one the list was read from
+    or accepted for, every later plan is made from the program's own list, whoever plans. No reader is asked to
+    read the objective into a list again, and a list in a reader's reply is not used. Readers are still asked
+    where the requirements go. The person can ask for a new reading ("Read my objective again"); the page says
+    before it happens that the accepted list, its rulings and its flags end.
+
+**G. One key for what a person decided: the requirement's own words.**
+
+26. A ruling, a take-on ("I do this myself") and a reader's flag belong to a requirement by its exact words,
+    within the objective text they were made for. Never by its number in the list, never by an entry of a report,
+    never by likeness. The number is the handle of the plan in front of the person; it is stored to be shown and is
+    no key.
+    - Storing a ruling replaces an earlier one only when both are about the same words, or both are about the
+      destination.
+    - A planner is handed each ruling under the present number of the requirement that has its words.
+    - Whether a plan follows a ruling is read from the workflow alone: where the plan enters that requirement, and
+      where it ends. Never from a report's own word.
+27. When the person edits the objective, a requirement whose words are unchanged keeps what was decided about it,
+    wherever it stands in the list now. One whose words changed, or that is gone, loses it, and the edit page
+    names each loss before the person saves. That list and what happens afterwards come from one function. This
+    replaces points 5 and 9 where they say "rewords": only the person's own edit of those words ends a ruling, a
+    take-on or a flag. A model can no longer reword a requirement (point 25).
+28. A stored ruling, take-on or flag whose words no requirement of the program's list has, while the objective's
+    text is the one it was made for, cannot come about after points 25 to 27. Where one is found all the same (a
+    file that was edited, a damaged store), no step of any run is performed by an agent until the person removes
+    or renews it: nobody can say which step it is about. This is the reading of point 2 that holds.
+29. A reader's flag is kept for every planner, as point 5 says of a take-on, and the page says where a kept flag
+    comes from, also when the rules plan ("called a judgment by <reader> on <date>, kept"). "Nothing in the
+    product changes without the ensemble" holds for a program that no reader ever flagged.
+
+**H. A model's reading of what a requirement accepts never lets a value in.**
+
+30. For a requirement of a list a person wrote, what it accepts, rejects and limits is the rules' own reading of
+    the objective's text, and only that is used when a value is planned. Each reader's reading of the same is
+    compared with it as a whole: the accepted values, the rejected values and each of the three limits of days.
+    When every reader that answered says what the rules say, nothing happens. When any part differs, or a reader
+    reads something where the rules read nothing, the requirement becomes a judgment requirement, with a note that
+    names the readers and what each said. Nothing of a model's reading is merged in: not a value that "the
+    objective's text holds", not a limit in a field the rules left empty. Point 10 is replaced by this.
+31. For a requirement of an accepted reading, what it accepts is what the person saw and accepted (point 23).
+    Another reader's list is a different list and is compared with nothing.
+
+**I. A name that goes to a browser has the form of a name.**
+
+32. Point 13 is replaced. The status gives a model's name only when it passes one check of form, applied to every
+    name from every variable and every list: letters, digits and `. - _ : /`, at most 100 characters, no `://`, no
+    `@`, no space, no quotation mark. Besides, it is neither equal to, nor part of, nor does it contain the value
+    of any other variable of the server's environment that is eight characters or longer, leaving out the
+    variables whose purpose is to name models. A name that fails is given as configured with its name withheld,
+    and a warning names its position only. No list of known key or address variables decides this; such a list may
+    refuse more.
+33. Error text from an upstream server is withheld for every endpoint, a vendor's own base address included.
+
+**J. One source for every sentence.**
+
+34. Who is asked when a button plans again is computed by the function that the button calls, and the page shows
+    that function's answer beside every button that plans again, also for an imported ruling and for "Plan again".
+    What is open is computed by the one function that stops runs, and every count and every "nothing needs your
+    ruling" on a page is that function's answer for the program as it is stored now. A check holds both with
+    readers that record their calls: for every button that plans again the names shown are the calls made, and no
+    state of the block says that nothing is open while a run would stop.
+35. Point 14 is completed: "agree" needs at least two readers that each answered every item and gave the same
+    answer for each. A reading of the objective is never agreement. The reader whose accepted reading is in force
+    is named as the one who read the list. Point 16 holds on every page: the requirements list, the evidence (a
+    requirement a model wrote has the source "planner inference" until it is accepted and "accepted by you"
+    after), and the heading.
+36. The line about the budget counts every model call made for the plan, the decision model's included.
+37. A stored report whose parts contradict each other or the program is unreadable as a whole, and so open
+    (point 1). What a program stores of readers' texts has one limit for the whole program, and what is cut is
+    said.
+
+**K. What the first attempt left.**
+
+38. The first attempt at this repair was stopped after twenty minutes. It left two commits (`dbec92b`, `966a819`)
+    and changes that are not committed: see `git log` and `git status` in the working copy. Keep what these points
+    keep: a ruling found by its words, one source for who is asked, the check of a name's form. Take out what they
+    replace: the list joined from all models, each model's list as "a way to a form", the question that is asked
+    only where an end destroys or sends, and the reading of "excludes". Say in the report what was kept and what
+    was taken out.
+
+Checks these points need, besides one per finding: an objective without a list with one reader, with two readers
+whose lists differ, and with a reading whose plan ends on "Close account"; accepting, then planning again with a
+reader that words the list differently (the list does not move); a take-on, a ruling for a field and a flag, each
+through a line inserted above, a line reworded, and "Read my objective again"; an imported accepted reading; a
+reader that accepts the value the objective excludes, and two readers whose limits cannot both hold; every model
+variable holding an address, a key that is in no variable, a key with a character missing, a key in quotation
+marks; and the two checks of point 34.
+
 ## Amended on 1 January at 14:50 UTC, after the first attack and before its repair
 
 Three reviewers found 31 things in the wired product (`docs/review/ensemble-wiring-round-1.md` has them), five

@@ -1,0 +1,351 @@
+{
+ "summary": "All 31 findings of round 1 are repaired (30 fixed, 1 partly: honesty-14 has no check of its own for its sentence). They came down to nine causes. I also repaired the five checks that failed after the judgment merge. Typecheck, lint, 28 unit spec files and the build pass.\n\nThe full browser run passed 25 of 25 files. The new spec ensemble-open was not yet in the runner's manifest at that moment, so it ran separately through the same runner on the same build: 34 checks, pass. The last commit changes only the manifest and one table in OPERATIONS.md.\n\nMain effects:\n- Whatever is open about a plan stops the step that commits, in every kind of run, through one function (`runProgram`).\n- \"I do this myself\" holds in every later plan, whoever makes it. Any other ruling that the plan does not follow is an open question.\n- A ruling cannot be given when it could not take effect.\n- The page's sentences are derived from what is stored.\n\nIn three places I read the briefs further than their letter; they are listed under behaviour_changes and not_done for the coordinator to confirm.",
+ "commit": "e182d34d4ba4bdd93d3e9ed46c2f5144c56f04dd",
+ "pushed": true,
+ "causes": [
+  {
+   "cause": "The stop depended on a step that holds the requirement, on a caller remembering to pass the disputes, and on the report being readable and about the current workflow.",
+   "findings": [
+    "rules-1",
+    "safety-1",
+    "rules-2",
+    "safety-2",
+    "safety-3",
+    "safety-9"
+   ],
+   "fix": "lib/synforma/engine/disputes.ts gives one reading of what is open: open, unmet, unfollowed, imported, unfounded, unreadable, replaced. trust.ts lets any open question stop the step that commits. lib/synforma/engine/run-program.ts (runProgram) is the only way to the runner and derives the stops from the program itself.",
+   "check": "verify/ensemble-disputes.spec.ts: neverCommits for every kind of run over an unplaced requirement, 12 damaged reports and a demonstrated workflow; oneDoor scans components/, app/ and lib/. Browser: verify/ensemble-open.spec.js parts unplaced, guide, storage."
+  },
+  {
+   "cause": "A ruling had effect only while an ensemble asked the same question again.",
+   "findings": [
+    "rules-3"
+   ],
+   "fix": "A ruling with no answer fits whatever is on offer and is applied as a judgment flag before every plan, by the requirement's words (requirement.takenOn says who and when). Any other ruling that the plan does not follow is an open question. Readers' flags are kept per objective (program.flagged).",
+   "check": "ensemble-disputes.spec.ts section whatIsOpen; ensemble.spec.ts 'rules-3'; ensemble-open.spec.js parts laterPlans and otherForm."
+  },
+  {
+   "cause": "A ruling could be given when it could not take effect, and the names of who would be asked came from configuration instead of from the planner that would be used.",
+   "findings": [
+    "rules-4",
+    "rules-5",
+    "honesty-4"
+   ],
+   "fix": "components/demo/session/can-rule.ts (whyNoRuling, asksAgain): the buttons are disabled with the reason while the status is unknown or a reader that answered cannot be asked. The stored plan and its questions stay. rule() applies the same test.",
+   "check": "ensemble-disputes.spec.ts whenToRule; ensemble-open.spec.js parts afterReload, whoDidIt, onlyRules."
+  },
+  {
+   "cause": "Lines, labels and sentences described the design or the counted answers only, not what happened in the stored plan.",
+   "findings": [
+    "rules-6",
+    "rules-7",
+    "safety-10",
+    "honesty-1",
+    "honesty-2",
+    "honesty-3",
+    "honesty-5",
+    "honesty-6",
+    "honesty-7",
+    "honesty-8",
+    "honesty-11",
+    "honesty-12",
+    "honesty-13",
+    "honesty-14"
+   ],
+   "fix": "words.ts counts what became of each item and says 'agree' only when every answer is the same and in force. The plan's kind reads both jobs. Settings and documents name the decision model. The Readers section says whose list was passed on. The core reports which way a requirement would move on the commit step. A label comes from the answer. The version history has a reason for each case.",
+   "check": "verify/ensemble-interface.spec.ts; ensemble-disputes.spec.ts (honesty-3, honesty-7, honesty-11, safety-10); ensemble-open.spec.js parts whoDidIt and modelsList."
+  },
+  {
+   "cause": "In the core one member could decide for the others through a shared budget or by being first, or could bring up a destructive end.",
+   "findings": [
+    "safety-4",
+    "safety-5",
+    "safety-7"
+   ],
+   "fix": "Each asked model has an equal share of the tokens, and its own count is cut to what its texts can hold. What a requirement accepts is what the models gave and the objective says; what cannot hold together makes it a judgment requirement with a note. A destination that classifyControl calls destructive is listed without a button unless the rules' own plan ends there.",
+   "check": "verify/ensemble.spec.ts checks 'budget: one that used up its share', 'safety-5', 'safety-7'; the examination's budget and objective-union cases were changed to the amended brief."
+  },
+  {
+   "cause": "A model's words for a requirement were shown as the neutral question.",
+   "findings": [
+    "safety-6"
+   ],
+   "fix": "The block and the claim ask with the objective's own text, and quote the model's words with its name.",
+   "check": "ensemble-interface.spec.ts and ensemble-disputes.spec.ts 'safety-6'; ensemble-open.spec.js part modelsList."
+  },
+  {
+   "cause": "The check for a key or a host in place of a model held for named endpoints only.",
+   "findings": [
+    "safety-8"
+   ],
+   "fix": "registry.ts compares every model id, for every provider, with every API key and endpoint address of the server. This covers participants, job routes and the vendors' own model variables.",
+   "check": "verify/ensemble-wiring.spec.ts 'safety-8': nine entries, the status text, the warnings, and the route answering 400."
+  },
+  {
+   "cause": "Focus was moved to an element that disappears in the same change, and one button did not name its requirement.",
+   "findings": [
+    "honesty-9",
+    "honesty-10"
+   ],
+   "fix": "When the block goes, the focus goes to the evidence heading. A question keeps its block before and after a ruling, and gets the focus back after one is taken back. The button's name contains the requirement.",
+   "check": "ensemble-open.spec.js part otherForm; ensemble-rulings.spec.js part keyboard; ensemble-interface.spec.ts 'honesty-10'."
+  },
+  {
+   "cause": "Merge drift: the rules' planner now sets a switch with the value of the requirement that holds it, and a field's groups come from the snapshot.",
+   "findings": [
+    "the five failing checks named in docs/review/ensemble-wiring-merge.md"
+   ],
+   "fix": "plan-guard.ts asks discovery what stands behind a switch (Positions.isBehind). The checks of 0.8 build their fields as the snapshot does.",
+   "check": "ensemble.spec.ts checks 18, 0.5 and 0.8."
+  }
+ ],
+ "per_finding": [
+  {
+   "id": "rules-1",
+   "status": "fixed",
+   "how": "Any open question stops the step that commits.",
+   "test": "ensemble-open.spec.js part unplaced; ensemble-disputes.spec.ts 'rules-1, safety-1'"
+  },
+  {
+   "id": "rules-2",
+   "status": "fixed",
+   "how": "Get It Done and the single step go through runProgram.",
+   "test": "ensemble-open.spec.js part guide (both ways, in the browser); oneDoor in ensemble-disputes.spec.ts"
+  },
+  {
+   "id": "rules-3",
+   "status": "fixed",
+   "how": "What a person took on is applied to every plan; any other ruling that is not followed is open, and the Simple view says so.",
+   "test": "ensemble-open.spec.js parts laterPlans and otherForm; ensemble-disputes.spec.ts 'rules-3'"
+  },
+  {
+   "id": "rules-4",
+   "status": "fixed",
+   "how": "While the status is unknown the buttons are disabled and the block says why.",
+   "test": "ensemble-open.spec.js part afterReload; ensemble-disputes.spec.ts whenToRule"
+  },
+  {
+   "id": "rules-5",
+   "status": "fixed",
+   "how": "Without a reader that answered no ruling can be given; plan and question stay.",
+   "test": "ensemble-open.spec.js part afterReload; ensemble-disputes.spec.ts whenToRule"
+  },
+  {
+   "id": "rules-6",
+   "status": "fixed",
+   "how": "'Agree' needs the same answer from everybody on every item, and that answer in force; otherwise counts are shown.",
+   "test": "ensemble-interface.spec.ts 'rules-6, honesty-1' (eight cases)"
+  },
+  {
+   "id": "rules-7",
+   "status": "fixed",
+   "how": "The sentence for the empty destination is 'The program stays without a plan.'",
+   "test": "ensemble-interface.spec.ts 'rules-7'"
+  },
+  {
+   "id": "safety-1",
+   "status": "fixed",
+   "how": "As rules-1; the page's sentence now says what is true.",
+   "test": "ensemble-open.spec.js part unplaced"
+  },
+  {
+   "id": "safety-2",
+   "status": "fixed",
+   "how": "As rules-2.",
+   "test": "ensemble-open.spec.js part guide"
+  },
+  {
+   "id": "safety-3",
+   "status": "fixed",
+   "how": "What is there and cannot be read is an open question and stops every step or the commit.",
+   "test": "ensemble-disputes.spec.ts 'safety-3' (12 damaged shapes, every kind of run); ensemble-open.spec.js part storage"
+  },
+  {
+   "id": "safety-4",
+   "status": "fixed",
+   "how": "Shares per member, and a reported count is cut to the size of the request and the answer.",
+   "test": "ensemble.spec.ts 'budget: one that used up its share is dropped alone' and 'a count is cut'; not repeated through the running route"
+  },
+  {
+   "id": "safety-5",
+   "status": "fixed",
+   "how": "An option flagged destructive has no button, and a ruling for it does not fit.",
+   "test": "ensemble.spec.ts 'safety-5' (six names, and the rules' own end)"
+  },
+  {
+   "id": "safety-6",
+   "status": "fixed",
+   "how": "The objective's words stand above, and the model's words are quoted with its name.",
+   "test": "ensemble-interface.spec.ts and ensemble-open.spec.js part modelsList"
+  },
+  {
+   "id": "safety-7",
+   "status": "fixed",
+   "how": "No value of the first member is taken; conflicting values make it a judgment requirement with a note naming both.",
+   "test": "ensemble.spec.ts 'safety-7' (five checks)"
+  },
+  {
+   "id": "safety-8",
+   "status": "fixed",
+   "how": "Every provider's model id is checked against every key and endpoint address.",
+   "test": "ensemble-wiring.spec.ts 'safety-8'"
+  },
+  {
+   "id": "safety-9",
+   "status": "fixed",
+   "how": "The report carries its workflow's id. Another workflow leaves the plan open until the person keeps it or plans again.",
+   "test": "ensemble-disputes.spec.ts 'safety-9' (the adoption was not clicked through in a browser)"
+  },
+  {
+   "id": "safety-10",
+   "status": "fixed",
+   "how": "The label comes from the answer; an impossible or future time makes the ruling unreadable; imported rulings are marked as imported.",
+   "test": "ensemble-disputes.spec.ts 'safety-10' and 'rulings are read one by one'; ensemble-wiring.spec.ts section 7"
+  },
+  {
+   "id": "honesty-1",
+   "status": "fixed",
+   "how": "As rules-6. Readers that said nothing, or that the budget kept out, are not counted as having planned.",
+   "test": "ensemble-interface.spec.ts section 1"
+  },
+  {
+   "id": "honesty-2",
+   "status": "fixed",
+   "how": "A plan is the ensemble's when either job's result differs from the rules'.",
+   "test": "ensemble-open.spec.js part whoDidIt"
+  },
+  {
+   "id": "honesty-3",
+   "status": "fixed",
+   "how": "Settings, labels and OPERATIONS.md name the decision model and what it gets.",
+   "test": "ensemble-interface.spec.ts 'honesty-3'; ensemble-open.spec.js part whoDidIt"
+  },
+  {
+   "id": "honesty-4",
+   "status": "fixed",
+   "how": "The decision model is named only when it can be asked; an unknown status disables the buttons.",
+   "test": "ensemble-disputes.spec.ts whenToRule; ensemble-open.spec.js parts whoDidIt and afterReload"
+  },
+  {
+   "id": "honesty-5",
+   "status": "fixed",
+   "how": "The section says whose list all readers matched; Settings, ENGINE.md and OPERATIONS.md say it too.",
+   "test": "ensemble-interface.spec.ts and ensemble-open.spec.js part modelsList"
+  },
+  {
+   "id": "honesty-6",
+   "status": "fixed",
+   "how": "The guard reports onto, off or within the commit step, and the sentence follows it.",
+   "test": "ensemble.spec.ts 'honesty-6'; ensemble-interface.spec.ts 'honesty-6'"
+  },
+  {
+   "id": "honesty-7",
+   "status": "fixed",
+   "how": "The decision model is credited only where its answer is why the field is in force; a ruled field says 'ruled by you'.",
+   "test": "ensemble-disputes.spec.ts 'honesty-7'; ensemble-open.spec.js part whoDidIt"
+  },
+  {
+   "id": "honesty-8",
+   "status": "fixed",
+   "how": "The status line names the ruling that the plan could not follow.",
+   "test": "ensemble-interface.spec.ts 'honesty-8'; ensemble-rulings.spec.js part disagree"
+  },
+  {
+   "id": "honesty-9",
+   "status": "fixed",
+   "how": "The focus goes to the evidence heading.",
+   "test": "ensemble-open.spec.js part otherForm"
+  },
+  {
+   "id": "honesty-10",
+   "status": "fixed",
+   "how": "The button's accessible name contains the requirement.",
+   "test": "ensemble-interface.spec.ts 'honesty-10'"
+  },
+  {
+   "id": "honesty-11",
+   "status": "fixed",
+   "how": "Separate reasons for given and taken back, and for who was asked.",
+   "test": "ensemble-disputes.spec.ts 'honesty-11'; ensemble-open.spec.js part whoDidIt"
+  },
+  {
+   "id": "honesty-12",
+   "status": "fixed",
+   "how": "An unfounded question is counted apart, has a 'Plan again' button, and the rules' plan sentence appears only with questions to rule on.",
+   "test": "ensemble-interface.spec.ts 'a plan that follows a ruling nobody can show'"
+  },
+  {
+   "id": "honesty-13",
+   "status": "fixed",
+   "how": "'No field', 'One answer counted', and a mark on wording that is not used.",
+   "test": "ensemble-interface.spec.ts 'honesty-13'"
+  },
+  {
+   "id": "honesty-14",
+   "status": "partly fixed",
+   "how": "The sentence counts the models that are asked, ten calls at most.",
+   "test": "Only its opening words are checked, in ensemble-rulings.spec.js part keyboard; no case with six participants reads this sentence"
+  }
+ ],
+ "gaps_closed": [
+  "A new discovery that drops the rulings: ensemble-open.spec.js part laterPlans.",
+  "The last plan used for another objective, program or workflow: ensemble-disputes.spec.ts whenToRule; both mutations are caught.",
+  "A dispute without inForce in front of a run: unit and browser.",
+  "A program with rulings planned again after a reader failed, with the ensemble off, and under Heuristic only: browser.",
+  "A run handed only the stored claims: runProgram derives them, and oneDoor holds that nothing else calls the runner.",
+  "An old report kept after a plan of one planner: part laterPlans checks that it is gone.",
+  "Heuristic only after a reload asking the models all the same: part onlyRules counts zero requests.",
+  "A stored dispute of a wrong shape still stops a run.",
+  "One member using up the others' tokens: in the core's spec, not through the route.",
+  "The order of options with the planned one not first, and no option in a heavier weight: unit checks.",
+  "'Agree' with a lowered mode or another wording: unit checks.",
+  "The Settings text and the labels with a decision model configured and switched off.",
+  "19 mutations of the new rules were tried in a private copy. One was missed at first, its check was strengthened, and then all 19 were caught."
+ ],
+ "behaviour_changes": [
+  "Expectations changed on purpose in ensemble.spec.ts and ensemble-exam.spec.ts: the token budget cases (shares, and counts cut to text size), the field hint when two models name different fields (the requirement's own words are used), and a section 'Review' over part of a screen now asks for a judgment.",
+  "Expectations changed on purpose in the interface, disputes and rulings specs: the line's wording, 'One answer counted', unreadable reports are open instead of ignored, and the focus and point names.",
+  "The default data objective with the rules alone no longer reads '3 readers planned this and agree'. It now gives counts, and two readers are counted as having planned.",
+  "The Autonomy evidence on the page is read from the program at that moment, so it follows a ruling or an import at once.",
+  "An imported program with rulings does not commit until each ruling is renewed or removed.",
+  "A report without a workflow id counts as being about another workflow.",
+  "New buttons: Make it my ruling, Remove this ruling, Keep this plan, Plan again.",
+  "A vendor whose model variable holds a key or an endpoint address is now left out as a provider, with a warning.",
+  "Beyond the letter of point 10: two models that accept entirely different values, or give two different numbers of days, also make the requirement a judgment requirement."
+ ],
+ "checks_run": [
+  {
+   "command": "npm run typecheck",
+   "result": "pass"
+  },
+  {
+   "command": "npm run lint",
+   "result": "pass, no output"
+  },
+  {
+   "command": "npm run test:unit",
+   "result": "all 28 unit spec files pass (run on the final tree, before the last commit)"
+  },
+  {
+   "command": "npm run build",
+   "result": "pass"
+  },
+  {
+   "command": "CHROMIUM_PATH=/opt/pw-browsers/chromium PORT=3107 node scripts/ci/run-e2e.mjs",
+   "result": "25/25 spec files, 977 checks, 44 min; ensemble-open was not in the manifest then"
+  },
+  {
+   "command": "CHROMIUM_PATH=/opt/pw-browsers/chromium PORT=3107 node scripts/ci/run-e2e.mjs --only ensemble-open",
+   "result": "1/1, 34 checks, 8 min, same build"
+  }
+ ],
+ "not_done": [
+  "No single browser run had all 26 files in it: ensemble-open ran separately, on the same build.",
+  "The refusal of a ruling inside the session hook while a run or a discovery is under way still has no check of its own. The browser check covers the disabled buttons only.",
+  "safety-4 was checked in the core with played replies, not with a hostile model through the running route. safety-9 was checked with a built workflow, not by adopting a demonstration in the browser.",
+  "The number of calls and the tokens of the decision model are not recorded anywhere, so its row in the activity table says 'not recorded'.",
+  "The Readers table can show fewer tokens than the activity table, because only the first is cut to text size; the page says so.",
+  "Where models disagree about a requirement's kind, it is treated as a field without a question. The brief does not decide this.",
+  "'Keep this plan' (setting the readers' report aside after a demonstration) is my addition, because otherwise a demonstrated plan could never commit. The coordinator should confirm it."
+ ]
+}
