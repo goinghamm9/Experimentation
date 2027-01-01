@@ -241,6 +241,20 @@ fast-forward `claude/enhanced`, and the wiring.
 - Then: fast-forward `claude/enhanced` to the staging branch when the ensemble fix is in and the browser run has
   passed; launch the vocabulary pass and the wiring from there.
 
+**09:18 to 09:25, the judgment rule's fourth attack read and its repair started.** 41 findings (1 critical, 23
+major, 17 minor); counts per round are 26, 29, 38, 41, so the number is not falling, but the kind changed: for the
+first time no reviewer got a rule to choose a value on the earlier rounds' forms, and the renamed-field variants
+hold. The findings are the other places where something is recognised before a value goes in (whether a form needs
+a judgment, whether an entry is bound, whether a box is a statement, whether a heading counts), plus the critical
+one: an intermediate "Save and continue" ended the record and the person's answers with it, and the final
+submission went out with another value. Section V of `review/z-judgment-repair.md` (09:22) removes those places:
+the rule of U2 holds on every form, with no form-level test; bound is said of one action and the field the runner
+found for it now; no box is ticked for its words; answers stand until the run's last commit. This brings forward
+the part of source or ask that was "the guard holds for every form"; the source-or-ask brief and script are to be
+brought in line when the repair reports. Repair: task `w1b0eurwn`, same run. Stages that must wait for it because
+they touch the same code: the vocabulary pass (reading of groups and words), the fleet (the one resolving function
+of runner and driver), source or ask. The ensemble's wiring does not and can start when the merge fix is in.
+
 The swarm's second stage is briefed and scripted (`designs/swarm-fleet.stage2.md`, `workflows/wf-swarm-fleet.js`):
 to launch on a working copy `fleet`, branch `claude/swarm-fleet`, from `claude/enhanced` once the judgment rule is
 merged (it changes the driver, the store and the session code the fleet touches).
