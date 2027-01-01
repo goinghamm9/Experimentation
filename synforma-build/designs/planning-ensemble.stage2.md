@@ -10,6 +10,89 @@ hints and wording of the target behaviour out of the parse, reports judgment fla
 another form, and leaves the question of where a plan ends to this stage. Section 0 is new; sections 3, 5 and 6 and the
 tests gained the lines marked "(1 January)".
 
+## Amended on 1 January at 14:50 UTC, after the first attack and before its repair
+
+Three reviewers found 31 things in the wired product (`docs/review/ensemble-wiring-round-1.md` has them), five
+rated critical, which are three: an open question about a requirement the plan places nowhere stopped no run; the
+employee guide's two ways of running went past a disputed step; and a ruling was silently given up at a later
+plan. They also listed 18 sentences of the briefs that can be read two ways. This section decides them. Where it
+differs from the text below, from stage 1, or from the suggested fix of a finding, it decides.
+
+**A. A program has open questions, or it has none. While it has one, no agent commits.**
+
+1. An *open question* is any of: a dispute of the stored report, about a placement or about the destination; a
+   ruling on record that the plan in force does not follow, for whatever reason (the plan could not follow it, its
+   options changed, the readers were not asked, the plan was made by another planner); a stored report or a stored
+   ruling that cannot be read; a report that was made for another workflow than the one the program has now (a
+   demonstration that was adopted, for instance). What cannot be read is open, never absent.
+2. While a program has an open question, no agent performs the commit step of its workflow, in any kind of run,
+   and no agent performs a step that enters the requirement a placement question is about. With an open question
+   about the destination no step runs by itself, as before. So a question about a requirement that the plan places
+   nowhere stops the record from being submitted.
+3. **One door.** This stop is not an argument a caller can leave out. Everything that runs a program's workflow
+   (Mission Control's run, a single step, "Do this step for me", Get It Done, the simulated users, the dev page)
+   goes through one function that takes the program and derives the stops from its claims. A check holds that
+   nothing under `components/` or `app/` calls `runWorkflow` any other way. `components/employee/**` is the
+   repair's to change for this.
+4. No sentence on any page says that nothing needs a ruling, that a run stops, or that a plan follows a ruling,
+   unless that is so for the program as it is stored now.
+
+**B. What a person decided stands until the person changes it.**
+
+5. "None of these: I do this myself" is about the person, not about the options. It makes the requirement a
+   judgment requirement in the program itself, with who and when, and that flag is applied before every plan,
+   whoever plans (the ensemble, one model, the rules), until the person takes it back or rewords that requirement.
+6. Every other ruling on record that the plan in force does not follow is an open question (point 1) until the
+   person removes or renews it, and the page says which ruling and why it is not followed.
+7. A ruling can be given only when it can take effect. When a reader behind an option cannot be asked (the
+   ensemble is off, the status is not known yet, a participant is gone) and the last plan is not in memory, the
+   buttons are disabled and the block says why. The stored report and plan stay; nothing replaces them with a plan
+   that contradicts a ruling.
+8. Rulings in an imported program are not this person's. They are shown as made in the imported file, count as
+   open questions, and each can be renewed.
+9. Planning again with the same objective keeps flags and rulings. Only a changed wording of the objective resets
+   them, and the page says so before it happens.
+
+**C. Synforma does not choose between readers, also in what a requirement accepts.**
+
+10. For a requirement the rules did not list, nothing is taken from "the first member" but its wording, for
+    display. Its expectation is what members gave, each accepted value, rejected value or number of days kept only
+    when the objective's own text holds it (the same words, any case). A value one member accepts and another
+    rejects makes the requirement a judgment requirement, with a note that names both. Stage 1's sentence "wording
+    and expectation are the first member's" is withdrawn for the expectation.
+11. No destination is offered with a button when its commit control is one the shared vocabulary calls
+    destructive (`classifyControl`), whoever named it, unless the rules' own plan ends there. It is listed as text
+    with the reason.
+12. The budget is shared by shares. Each member asked in a job has `maxTokens` divided by the number of members
+    asked; a member over its share is dropped from the later calls of that job and nobody else is. A count a member
+    reports about itself is cut to what its request and its reply could hold. Stage 1's sentence that a job starts
+    no call once the sum is reached is read per member.
+13. The check that a model's name is not a key or a host holds for every provider, in `PLANNER_ENSEMBLE` and in
+    the job routes alike: such an entry is left out, with the warning that names its position only. A key never
+    reaches the status.
+
+**D. What the page says is what happened.**
+
+14. "Agree" is said only when every reader that answered gave the same answer for every item and no reader alone
+    changed the plan. Otherwise the line gives counts: items where the readers said the same, where one reader's
+    answer was used, where they differed and the rules' plan stands, and how many need a ruling. A reader that said
+    nothing, or that the budget kept out of a job, did not plan and is not counted as if it had.
+15. A plan is the ensemble's when any item of either job has something in force that the rules did not say: a
+    model's wording, title, constraint, list, flag or placement. "The other readers changed nothing" is said only
+    when nothing of that kind is in force.
+16. A model's words are shown as a model's. Where a model worded a requirement, the block asks with the objective's
+    own sentence and shows the model's wording set apart, with who wrote it. "Each read alone" is true within one
+    job: where the rules found no list, every reader was given the list one reader wrote, and the page and both
+    documents say that where it happened.
+17. Every sentence about who receives the objective counts every reader that receives it: the participants and the
+    decision model.
+18. No option of a question carries a mark the others lack. Where the plan has the requirement now is one line
+    under the options, for every question.
+19. The sentence above a question that needs a person is read from the core's note by its reason and says what
+    happened, in the direction it happened. A placement is credited to the decision model only when that is why it
+    is in force; a ruled one says "ruled by you". The activity table has a row for the decision model; the rule
+    readers make no calls and have none, and a line says so.
+
 ## Goal
 
 A program can be planned by several readers. Where they agree, the plan is what it would have been. Where they

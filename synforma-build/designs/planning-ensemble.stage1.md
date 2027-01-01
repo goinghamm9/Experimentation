@@ -115,6 +115,19 @@ The closed list of point 18 stands. It is read on these plans as follows:
     expectation changes to what the rules do now, and each such change is listed with the point above that makes it
     right. No other expectation changes.
 
+## Changed by the wiring's first review, 1 January 14:50 UTC
+
+Three sentences of this brief are changed by the amendment at the top of the stage 2 brief (its points 10, 12 and
+16), because the wired product showed what they allow:
+
+- **The objective job, step 1**: for a requirement the rules did not list, only the wording is the first member's.
+  The expectation is what members gave and the objective's own text holds; a value one member accepts and another
+  rejects makes the requirement a judgment requirement.
+- **Budget**: each member asked in a job has its share of `maxTokens`; a member over its share is dropped, and
+  nobody else is.
+- **No reader sees another's answer**: within one job. Where the rules found no list, the list in force, which one
+  reader wrote, is in the second job's request to every reader, and the report and the page say so.
+
 ## After the merge with the judgment rule, 1 January 10:20 UTC: what was settled
 
 Points 29 to 34 are built on the merged line (`d1ba39a`, which is `claude/enhanced` now). One agent made the four

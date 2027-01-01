@@ -298,6 +298,31 @@ questions, answered in section X (11:57):
 already built. Then: merge the judgment branch into `claude/enhanced` through the staging branch with a full
 check, and launch the vocabulary pass and the fleet.
 
+**14:45 to 14:55, the wiring's first attack read, the briefs amended.** The four builders finished (`bd67c77`):
+the server names participants (`PLANNER_ENSEMBLE`), the browser asks each, disputes are contested claims, a
+person rules in Mission Control, Settings offers "Several readers"; the core's nine additions are in, and the
+single-model planner uses the shared guard (`lib/synforma/planner/plan-guard.ts`). Full browser run by the fourth
+builder: 25 of 25 spec files, 910 checks. The attack (stopped after it, as asked): 31 findings, five rated critical
+which are three: a question about a requirement the plan places nowhere stopped no run; the employee guide's two
+ways of running went past a disputed step (the builders had said so: that folder was closed to them); a ruling was
+silently given up at a later plan. 18 sentences of the briefs could be read two ways. The amendment (stage 2,
+points 1 to 19) decides them: a program has open questions or none, and while it has one no agent commits; one
+door for every run; what a person decided stands until the person changes it; Synforma does not choose between
+readers in what a requirement accepts either; the page says what happened.
+
+In parallel the judgment rule's point fix (section X) was built; its independent check found a critical regression
+in the second point (a section that holds only a choice built from toggle buttons or a menu lost its heading, so
+the choice was no longer a judgment field and the application's value went out unasked), and the repair for that
+is in its browser run. Measured by both agents after section X, fields asked first | second interface version:
+CRM 4|4, billing 0|0, data 1|1, ERP 3|3, assistant 3|3, and one box in the approval for each application that
+has one.
+
+Order from here: when the point fix ends, merge the judgment branch into a staging line of `claude/enhanced`,
+check it in full, move `claude/enhanced` forward; merge that into `claude/ensemble-wiring` and repair what the
+two break for each other (one type error is known: the shared guard calls `asksForJudgment` with the heading the
+point fix removed); then resume the wiring without `stopAfterAttack`. The vocabulary pass and the fleet start
+from `claude/enhanced` as soon as it has the judgment rule's final state.
+
 The swarm's second stage is briefed and scripted (`designs/swarm-fleet.stage2.md`, `workflows/wf-swarm-fleet.js`):
 to launch on a working copy `fleet`, branch `claude/swarm-fleet`, from `claude/enhanced` once the judgment rule is
 merged (it changes the driver, the store and the session code the fleet touches).
