@@ -255,6 +255,12 @@ brought in line when the repair reports. Repair: task `w1b0eurwn`, same run. Sta
 they touch the same code: the vocabulary pass (reading of groups and words), the fleet (the one resolving function
 of runner and driver), source or ask. The ensemble's wiring does not and can start when the merge fix is in.
 
+**09:34, the staging merge passed in the browser.** `claude/enhanced-judgment` at `f8eed50` (the integration line
+plus the judgment rule as of its third repair): typecheck, lint and build pass, and the full browser run passed 23
+of 23 spec files, 840 checks, in 32 minutes, in a working copy of its own (`stagecheck`). The unit step fails only
+on the four known ensemble checks, which the merge fix is repairing. When that fix is in and touches nothing the
+application imports, `claude/enhanced` is fast-forwarded to the staging branch.
+
 The swarm's second stage is briefed and scripted (`designs/swarm-fleet.stage2.md`, `workflows/wf-swarm-fleet.js`):
 to launch on a working copy `fleet`, branch `claude/swarm-fleet`, from `claude/enhanced` once the judgment rule is
 merged (it changes the driver, the store and the session code the fleet touches).
