@@ -277,6 +277,25 @@ After the judgment repair: merge it into `claude/enhanced` (through the staging 
 bring the source-or-ask brief and script in line with what section V already built, then launch the vocabulary
 pass and the fleet.
 
+**11:55 to 12:00, the judgment rule's fourth repair landed; two points decided and being built.** The repair
+(`2c89d2e` on `claude/judgment-fix`) built section V: all 41 findings fixed, a new spec
+`verify/judgment-anyform.spec.ts`, 1,887 unit checks in 16 spec files, the full browser run passing with one retry
+of the employee spec (a panel that did not open once). Fields asked in the default runs, first | second interface
+version, after it: CRM 4|4 and no box; billing 0|1 and one box; data 1|4 and one box; ERP 3|4 and one box;
+assistant 4|5 and one box. That is more than the coordinator estimated, for two reasons it named: section V read a
+wizard step called "Review" as a group, and the ERP form does not mark two fields as required. It asked two
+questions, answered in section X (11:57):
+
+- an answer to a judgment field that cannot be read back before the commit stops an agent run again (section V's
+  wording had dropped that stop, which let the fourth round's critical case through with a note);
+- a heading every field of the screen stands under is the screen's own and no group; a legend or a labelled group
+  always is one.
+
+`workflows/wf-point-fix.js` (build, independent check, repair) builds section X on the judgment branch: task
+`wend0gmg7`, run `wf_8f543871-92d`. The source-or-ask brief and script now start from what sections V and X
+already built. Then: merge the judgment branch into `claude/enhanced` through the staging branch with a full
+check, and launch the vocabulary pass and the fleet.
+
 The swarm's second stage is briefed and scripted (`designs/swarm-fleet.stage2.md`, `workflows/wf-swarm-fleet.js`):
 to launch on a working copy `fleet`, branch `claude/swarm-fleet`, from `claude/enhanced` once the judgment rule is
 merged (it changes the driver, the store and the session code the fleet touches).
