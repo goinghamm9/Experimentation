@@ -162,4 +162,4 @@ own models and fuzzers, run again by the repair, show no difference. The coordin
 `e4fc376` pass. Merged into `claude/enhanced`.
 
 Findings per round: 29 (1 critical), 18 (3 critical), 11 (none above minor). The full reports are in
-`core-round-3-partial.json` until the ensemble's part of that run has ended.
+`core-round-3-result.json`.

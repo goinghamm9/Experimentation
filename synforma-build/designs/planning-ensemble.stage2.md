@@ -118,6 +118,20 @@ requirement of the rules' list that this member's list aligned no line to is a j
 requirement; it may be this one"`, and the outcome is counted as that member flagging it. No id and no position is
 read for this. Asking a person once too often is the cheap mistake.
 
+**0.7 A switch turned only to reach the field a requirement leaves.** The closed list has no entry for it, so a
+requirement behind a switch can be moved by nobody, not even by a ruling, unless another field behind that switch
+still needs it. Add it to the list: a switch the plan before turned on only to reach the field `r` leaves is no
+longer turned on, and the item's note says so (`"; <label> is no longer switched on"`). Not turning a switch is
+never an entry. A switch that holds a requirement's own value, or that another field still needs, stays as it is.
+
+**0.8 Rule 8 reads a field as the judgment rule does.** The core reads a field's region as its group, so a section
+called "Review" makes every field in it ask for a judgment. The judgment rule has one function for what a field's
+own words are (`asksForJudgment`, with the screen's own heading and a heading that names the screen's task left
+out). Rule 8 calls that function, so that the planner and the runner cannot disagree about one field.
+
+**0.9 A rationale is cut when it is read.** A mapping's rationale and a step mode's are only shown. They are cut to
+500 characters when a reply is read, and never compared.
+
 ## 1. Server
 
 - **`PLANNER_ENSEMBLE`**: unset, empty or `off` means off. Otherwise a comma-separated list of models in the form the

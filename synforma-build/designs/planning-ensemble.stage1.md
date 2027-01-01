@@ -81,6 +81,42 @@ decides:
     job (The injected call, Size).
 28. Point 17 stands except where 18 to 27 say otherwise. The plans of point 24 count towards the thirty.
 
+## After the third review round, 1 January 07:45 UTC: what was settled
+
+The third repair (`28920dd`, `docs/review/ensemble-core-round-3.md`) built points 18 to 28: one list of everything a
+plan does (`lib/synforma/ensemble/changes.ts`) and the closed comparison over it. Of 24 findings 22 are fixed, one is
+what the amended brief asks for, one is half open (below). 477 checks and 281 examination cases; 124 of the checks
+fail on the code before the repair. A generated check of the closed list found a case no reviewer had (in a ring of
+rulings, one took a field whose option the other's text names), and that is fixed too. The repair had to read a few
+sentences one way or the other. These readings are the text now:
+
+- **Notes of rule 7.** Something of the plan before that is gone: where another requirement loses it, the note the
+  second repair gave a value that is pushed out; else `"given up: it would take away what the rules do: <action>"`.
+  A changed order: `"given up: it would change the order of what the plan does"`; where openings and switches stand
+  in the order is not compared, since they stand before the first field that needs them. A switch in front of `F`
+  that the plan already turns and no requirement holds: rule 7's note, not rule 4's.
+- **`r`'s own value** includes an option the rules had entered in `F` because `r`'s text names it: it gives way to
+  `r` itself.
+- **Rule 8.** The field's region is read as its group, and for a box its description as well. A hint whose date
+  would go into a field that asks for a judgment needs a person too. A ruling makes the requirement a judgment
+  requirement by the field it names, not by its date field.
+- **Rulings that free each other.** A ruling is not planned again when nothing was kept since its last try. A
+  ruling last tried in a ring has the note of the ring's plan. Of several requirements in a ruling's way, those in
+  the field itself come before those in the date field. Two rulings that hold only together while one is stopped
+  by rule 7 stay unmet, each with a note that says what is in the way: only rule 4 makes a ring.
+- **Size.** The ratio of 40 holds: 10 to 13 in the spec and up to 23 in the repair's own runs for the largest
+  joined list; 22 to 33 for a five-line objective with 2,000 mappings and 2,000 step modes from each of five
+  models.
+- **Four examination cases changed** because the brief changed: two that counted on places in a model's list (point
+  23), one that compared positions where the field itself is meant (point 19), one that now knows the new reason
+  for a question (point 21).
+
+Left for the stage after this one, as additions to the core (the wiring brief, 0.5 to 0.9): `RemotePlanner` takes
+the closed list; a flag is never lost; a switch turned only to reach the field a requirement leaves; rule 8 reads a
+field as the judgment rule does; a rationale's length. The half-open finding (an option of a dispute that the plan
+cannot tell from another field of the same name) is closed by the wiring's point 0.4, which lets a ruling name its
+field exactly.
+
 ## Goal
 
 Today one reader plans: the rules, or the rules with one model's answer laid over them. The ensemble puts several

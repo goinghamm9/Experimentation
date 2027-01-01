@@ -178,3 +178,26 @@ Sentences of the brief the repair had to read one way or the other:
   for a person; flags are read by id before position; an empty plan stays empty.
 - **The second repair was not attacked.** The wiring stage begins with additions to the core and ends with its own
   three reviewers; they are told to try the neighbours of the second round's findings.
+
+## Review round 3 (`wf-core-round.js`, run `wf_ce9a710d-8c6`)
+
+The brief's point 16 (two rulings that only hold together) was built first (`5b87712`). Three reviewers then checked
+25 repairs of the second round and attacked the new code. Nine earlier repairs did not hold for a neighbouring case,
+and they found 19 new things, three of them critical and distinct: a hint onto a field behind a switch turned the
+switch on, also when the switch held a judgment requirement; two requirements were written into one field when a
+repeated row shared its position; a model that numbers its own list had its judgment flags credited to other
+requirements, or lost.
+
+The coordinator stopped the repair about twenty minutes in and amended the brief (06:37, points 18 to 28): rules 4
+and 7 had listed harms, and the brief now lists what following a hint or a ruling may change and refuses the rest.
+The repair was resumed with the same arguments.
+
+Repair (`28920dd`): 22 fixed, 1 is what the amended brief asks for, 1 half open and closed by the wiring's point
+0.4. The core makes one list of everything a plan does (`changes.ts`). 477 checks and 281 examination cases; 124 of
+the checks fail on the code before. The coordinator's own typecheck, lint and unit run pass; the shared text
+comparison, which the repair made faster for abbreviations, gives the same score on 300,000 pairs. Merged into
+`claude/enhanced` (`084d550`).
+
+Findings per round: 29 (4 critical), 23 (4 critical), 19 (3 critical). The third repair was not attacked; the
+wiring stage's reviewers attack the core again as part of the product. The full reports are in
+`core-round-3-result.json`.
