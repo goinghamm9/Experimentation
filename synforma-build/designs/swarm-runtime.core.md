@@ -22,6 +22,27 @@ builders built it; where an implementation or a test follows the earlier text, t
    `"failed: "`; a task's context carries the frame's type; a task that never gives up the thread is outside what
    anything here can stop, and the text says so.
 
+## Amended again on 1 January at 04:00 UTC, from the first review round
+
+The reviewers tested the merged winner against the text above. Most of what they found is the earlier amendment not
+yet built (lane events, the limits on what is listed, the order of frame and lane, the grace period on the clock).
+They also showed where that amendment was still open. Decided here, and written into the sections below:
+
+10. **The clock decides, not the timers.** Whether an agent is in time, abandoned, done or stopped is judged against
+    the injected clock at the moment it is looked at, whatever timer did or did not fire. A context call is such a
+    moment: a task that keeps calling its context is held to its deadline and its grace period by those calls,
+    also when it never lets a timer run (Cancelling).
+11. **An agent waits for one thing at a time.** A lane may be asked for only by an agent that holds its frame
+    already or has asked for none, and only one lane; a second request for a lane by an agent that holds or waits
+    for one is misuse (Lanes).
+12. **A wait is an event when it begins, and has an event when it ends without what was waited for** (Frames, Lanes).
+13. **A frame is the pool's only once.** A provider that returns a frame the pool already has, or one it disposed
+    of, has failed to make one (Frames).
+14. **One signal that misbehaves does not stop the others from being told** (Cancelling).
+15. Smaller points: `record.cancelled`; a task's result is the task's own and is not copied; limits on depth and
+    number of agents; other values remembered per observation key; what `canSpawn` and a charge of nothing answer;
+    the handoff's groups are judged one by one and its backlog has no budget set aside.
+
 ## Goal
 
 Several agents work at the same time, each on a narrow job, each with a budget that came out of its parent's, and a
@@ -75,8 +96,10 @@ export const DEFAULT_SWARM_LIMITS: SwarmLimits = {
 };
 ```
 
-- `options.limits` overrides single values, `budget` value by value. A value that is not a whole number, a negative
-  value, and a `concurrency`, `maxAgents` or `wallClockMs` below 1 throw a `RangeError` in the constructor.
+- `options.limits` overrides single values, `budget` value by value. A value that is not a whole number (a safe
+  integer), a negative value, a `concurrency`, `maxAgents` or `wallClockMs` below 1, a `maxDepth` above 16, a
+  `maxAgents` above 256 and a `concurrency` above 64 throw a `RangeError` in the constructor. A root specification
+  that cannot be read rejects `run` before anything is started, and leaves nothing behind.
 
 ## Budgets
 
@@ -94,7 +117,9 @@ Three dimensions are **carved**: `steps`, `modelCalls`, `tokens`. One is a **dea
 - **Charging.** `ctx.step(label)` charges one step. `ctx.charge({ modelCalls, tokens })` charges those. Each returns
   `false`, charges nothing and records one `budget` event for that agent and dimension (the first time only) when
   what is left does not cover it; an amount that is not a whole number or is negative is refused the same way. A role
-  without `models` is refused every `charge`. When `step` returns false the action must not be performed.
+  without `models` is refused every `charge` of more than nothing, with the same one event for each dimension it
+  named. A charge of nothing (`{}` or zeros) succeeds and records nothing. When `step` returns false the action must
+  not be performed.
 - When an agent's deadline passes, its signal is aborted with the reason `"budget: time"`, and it is treated as
   cancelled from then on (below).
 - `spent` is what an agent charged itself, never what its children did. For every carved dimension and at every
@@ -125,7 +150,10 @@ export interface AgentHandle<R> { readonly id: string; readonly __result?: R }
   role may not spawn), `"depth"` (the child would be deeper than `maxDepth`), `"agents"` (the run already has
   `maxAgents`), `"budget"`.
 - `ctx.canSpawn(budget?)` answers the same question without recording anything or changing anything:
-  `{ ok: true } | { ok: false; reason: RefusalReason }`.
+  `{ ok: true } | { ok: false; reason: RefusalReason }`. Without an argument it leaves the budget out of the
+  question; with one it answers exactly as `spawn` would, so `{}` is refused with `"budget"`.
+- A spawn call through a context that is used after the run has ended is a refusal (`"ended"`) in `record()` and an
+  event. It cannot be in the record that `run` has already returned.
 - A spawned agent's task starts at once, in a later microtask. Being allowed to exist is not the same as having a
   frame: frames are the only thing agents queue for.
 - `ctx.join(handles)` resolves with one outcome per handle, in the order given, when all of them have ended. It never
@@ -139,7 +167,14 @@ export type AgentOutcome<R> =
 ```
 
 - **An agent ends** when its task has settled and all its children have ended. Children that were not joined when
-  the task settles are cancelled with the reason `"parent ended"`: nobody would read what they return.
+  the task settles are cancelled with the reason `"parent ended"`: nobody would read what they return. Every
+  descendant of a cancelled agent has that agent's reason.
+- **The clock decides.** An agent whose deadline has passed on the clock when it ends is `stopped` with
+  `"budget: time"`, also when no timer had fired and also when only its last child was late. Of two causes the one
+  that came first on the clock is the reason: a cancel after a deadline that nobody had noticed yet does not
+  replace it.
+- A task's result is the task's own value. The swarm hands it on as it is and does not copy it; what the swarm makes
+  itself (records, events, observations, the outcome object around a result) is given out as copies.
 - Its final status is `done` (the task returned, a value that is not a promise included, and the agent was never
   cancelled), `failed` (the task threw, and the agent was never cancelled; the reason is `"failed: "` and the
   error's message, the whole cut to 200 characters), or
@@ -157,12 +192,27 @@ export type AgentOutcome<R> =
   ends `stopped` with the reason `"no end in time"` (this reason replaces the cause), a frame it holds is revoked
   (disposed of, never handed to another agent), its lane is released, and whatever it returns or throws later is
   ignored and recorded nowhere. The grace period counts from the moment of the cancel or of the deadline on the
-  injected clock, also when a timer fires late. Children are abandoned before their parents: a parent whose task
-  settles as soon as its children have been abandoned is not abandoned for their sake.
-- `run` resolves when the root has ended. No task that gives up the thread, whatever else it does, keeps `run`
-  from resolving later than the root's deadline plus `graceMs`, measured on the injected clock and timers. A task
-  that never gives up the thread (a loop that never awaits) cannot be stopped by anything in the language; that is
-  outside this promise, and the stage after this one gives such work to nothing but code of its own.
+  injected clock, also when a timer fires late: a task that settles after that moment plus `graceMs` (settling
+  exactly at it is in time) is abandoned all the same, with `"no end in time"` and without its result, whenever the
+  swarm next looks. Children are abandoned before their parents. The one exception: a parent that was waiting in a
+  `join` for children that had to be abandoned gets the join's answer and one more turn of the timers (a timer of
+  0 ms) to settle, and is abandoned only if it has not settled by then.
+- **Every context call looks at the clock.** A call made when the agent's deadline has passed treats it as
+  cancelled; a call made when its grace period has passed abandons it at once and is refused. So a task that keeps
+  calling its context cannot hold `run`, even when it only awaits promises that are already settled and never lets
+  a timer run.
+- When the clock moves and neither a timer fires nor a task acts, nothing can wake the swarm; it acts at the next
+  timer or the next call.
+- `record.cancelled` is set by a `cancel` of the whole run or of the root while the root has not ended, also during
+  its grace period, and by nothing else: a deadline is in the root's own reason.
+- Aborting one agent's signal never keeps another's from being aborted: a signal whose abort throws is passed over.
+  A listener that a task puts on its signal must not throw; in some hosts that error reaches the process, and the
+  swarm cannot catch it.
+- `run` resolves when the root has ended. No task that lets timers run or calls its context, whatever else it
+  does, keeps `run` from resolving later than the root's deadline plus `graceMs`, measured on the injected clock and
+  timers. A task that does neither (a loop that never awaits, or one that awaits only settled promises and never
+  calls its context) cannot be stopped by anything in the language; that is outside this promise, and the stage
+  after this one gives such work to nothing but code of its own.
 - Abandoning ends an agent, not its code. Code of an abandoned task may still run for a while; what it can still
   reach is a frame that has been disposed of.
 
@@ -190,8 +240,17 @@ export interface FrameProvider<F> {
   waits for a frame; `join` while it holds or waits for a frame or a lane, and `withFrame` or `exclusive` while a
   `join` of its own is pending (a parent that waits for a child while holding what the child needs would never
   end); `join` with a handle that is not one of its own children; and the two under Lanes.
-- Each wait and each use is an event: `frame_wait` when an agent has to queue, `frame` when it gets one (with the
-  time it waited), `frame_released`.
+- Each wait and each use is an event: `frame_wait` when an agent does not get a frame at once (also while one is
+  being made for it), `frame` when it gets one (with the time it waited), `frame_released`, and `frame_failed` when
+  the wait ends without a frame (data: `cancelled` or `not made`).
+- A frame is the pool's only once: a creation that returns a frame the pool already has, or one it has disposed of,
+  counts as failed (`"the same frame twice"`), and that frame is not handed to anybody.
+- A frame is gone when `dispose` was called for it. The swarm does not wait for what `dispose` returns, so a
+  `dispose` that never settles holds nothing. The core waits for a creation as long as the agent it was started for
+  waits; when that agent leaves, the place stays taken until the creation settles, and the frame then goes to the
+  next in the queue or is disposed of. A provider limits its own time.
+- When a task settles while a function it left running still has its frame or its lane, both are taken back at
+  once: the frame is disposed of and the lane is free.
 
 ## Lanes
 
@@ -199,11 +258,12 @@ export interface FrameProvider<F> {
 For the few things that must not happen twice at once, such as a control that changes what every frame of an
 application sees. A lane is released when `fn` settles, and when its agent is abandoned.
 
-- **One order.** An agent takes a frame first and a lane inside it, and one lane at a time. `withFrame` inside a
-  lane and `exclusive` inside a lane are misuse. So an agent inside a lane waits for nothing, and two agents cannot
-  wait for each other.
+- **One order, one wait.** An agent takes a frame first and a lane inside it, and one lane at a time. Misuse:
+  `withFrame` while it holds or waits for a lane; `exclusive` while it waits for a frame; `exclusive` while it holds
+  or waits for a lane. So an agent waits for one thing at a time, an agent inside a lane waits for nothing, and two
+  agents cannot wait for each other.
 - Each wait and each use is an event: `lane_wait` when an agent has to queue, `lane` when it is inside (with the time
-  it waited), `lane_released`. The label is the lane's name.
+  it waited), `lane_released`, and `lane_failed` when the wait ends without the lane. The label is the lane's name.
 
 ## Observations
 
@@ -228,8 +288,9 @@ export interface SwarmConflict {
   nowhere. So is an observation by an agent that was cancelled or has ended, and a new key once the board holds
   2,000.
 - The record lists the first 200 conflicts and the first 200 refusals; what comes after is counted
-  (`conflictsNotListed`, `refusalsNotListed`) and still has its event. A task that asks in a loop cannot make the
-  record grow without end.
+  (`conflictsNotListed`, `refusalsNotListed`) and still has its event. For one key the board remembers up to 20
+  other values; a further different value for that key is a conflict that is counted and not listed. A task that
+  asks in a loop cannot make the record or the board grow without end.
 
 ## The handoff rule
 
@@ -272,10 +333,14 @@ export function planHandoff(input: HandoffInput): HandoffPlan;
    1.5, rounded up; what is left for the agent after all gifts so far must still cover its own kept estimates times
    1.5, rounded up. `modelCalls` and `tokens` are the agent's remaining amounts times the group's share of the
    agent's remaining steps, rounded down. `wallClockMs` is the agent's remaining time.
-4. A group that is not given goes to the backlog, with its items in order.
+4. A group that is not given goes to the backlog, with its items in order. Each group is judged by itself, in
+   order: a later group may be given after an earlier one went to the backlog. Nothing is set aside for the backlog;
+   the agent does it with what it has left, or plans again. A group's share, for `modelCalls` and `tokens`, is its
+   `steps` over the agent's remaining steps.
 5. `why` is `"split"` when something was given, else the first reason nothing was: `"no budget for a split"` or
    `"nothing worth an agent of its own"`. (`"agent limit"` is rule 1's; it cannot be the reason here.)
-6. The same input gives the same plan. An estimate that is not a whole number of at least 0 throws a `RangeError`.
+6. The same input gives the same plan. An estimate, a remaining amount, a depth, a count of agents or a
+   `minStepsPerAgent` that is not a whole number of at least 0 throws a `RangeError`.
 
 ## What the swarm reports
 
@@ -301,8 +366,8 @@ export interface AgentRecord {
 }
 
 export type AgentEventKind =
-  | "spawned" | "refused" | "step" | "budget" | "frame_wait" | "frame" | "frame_released"
-  | "lane_wait" | "lane" | "lane_released" | "conflict" | "ended";
+  | "spawned" | "refused" | "step" | "budget" | "frame_wait" | "frame" | "frame_released" | "frame_failed"
+  | "lane_wait" | "lane" | "lane_released" | "lane_failed" | "conflict" | "ended";
 
 export interface AgentEvent {
   /** 1, 2, 3, … over the whole run. */
