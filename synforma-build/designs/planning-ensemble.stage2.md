@@ -5,6 +5,11 @@ the server route and the browser, turns disputes into contested claims that a pe
 in Mission Control. Written before the core was finished: where the judge of the core competition reports an open
 point, the coordinator's note at launch decides it.
 
+Amended on 1 January, after the core's first review round changed the core's brief. The core now keeps every model's
+hints and wording of the target behaviour out of the parse, reports judgment flags, unmet rulings and options on
+another form, and leaves the question of where a plan ends to this stage. Section 0 is new; sections 3, 5 and 6 and the
+tests gained the lines marked "(1 January)".
+
 ## Goal
 
 A program can be planned by several readers. Where they agree, the plan is what it would have been. Where they
@@ -13,6 +18,58 @@ follows the ruling from then on. Without any model key the same works with the t
 prototype can show it.
 
 Off by default. With `PLANNER_ENSEMBLE` unset and the planner preference untouched, nothing in the product changes.
+
+## 0. Additions to the core (built first, with the core's own specs extended)
+
+Three additions to `lib/synforma/ensemble/`, each with cases in `verify/ensemble.spec.ts`, and none of them changing
+what the core does when they are not used.
+
+**0.1 A delegate for the two other jobs.** `EnsembleOptions.delegate?: Planner`: `diagnose` and `composeAssistance`
+go to it (to the rules without one), and `takeCalls` and `kindFor` include the delegate's for those two jobs.
+
+**0.2 Planning again without asking anyone.** A person who rules must not wait for the models again, must not pay
+for them again, and must not find that a model answered differently the second time, so that the ruling just made
+no longer fits.
+
+```ts
+/** The mapping job again, from the answers this planner already has, with these rulings in place of the earlier ones. */
+replan(input: InferWorkflowInput, rulings: Ruling[]): Promise<Workflow>;
+```
+
+- It uses the members' answers, the decision model's choices and flags, and the readings of the last mapping job of
+  this planner. It asks nobody, spends nothing of the budget, adds no call record and does not call `onWait`. Every
+  member's status stays what it was.
+- The report's items, disputes, `rulingsApplied`, `rulingsIgnored`, `rulingsUnmet` and `judgment` are made again.
+- When this planner has done no mapping job, or the input is not that job's input (the requirements of
+  `input.parsed` and the ids and routes of `input.states`, value for value), it does the mapping job in full, as
+  `inferWorkflow` with these rulings would.
+- The same answers and the same rulings give the same plan and the same report as the first time.
+
+**0.3 Where the plan ends.** The core keeps a model's object hints out of the parse: they decide which form wins. So
+a model that reads a sentence such as "get returned goods booked the day they arrive" and knows it is about returns
+has no effect yet. It gets one here, through a person.
+
+- The *destination* of a plan is `<route of its commit step>::<key of the commit control>`, with the words
+  "<name of the control> on <label of the state>" for a person. A plan without a commit step has the destination
+  `<route of its last step>::` and the words "<label of the state>, nothing is submitted". An empty plan has none.
+- In the mapping job, when this planner did the objective job itself and at least one model gave object hints that
+  differ from the rules', there is one item `destination` (kind `destination`, job `mapFields`):
+  - `rules` answers with the destination of the plan of reference. It always counts.
+  - Each such model answers with the destination of the plan the rules make alone when that model's object hints
+    and entry hints stand in the parse in place of the rules' own. Everything else is as in the plan of reference;
+    the target behaviour stays the rules', so no model's wording can offer a destructive button. It counts unless
+    that plan is empty.
+  - All counted answers name one destination: `agreed`, and nothing changes. Otherwise `disputed`: the plan of
+    reference stands, and `report.disputes` gains an entry with `itemId: "destination"` and `kind: "destination"`.
+    `Dispute` gains `kind: "mapping" | "destination"`; `requirementId` is empty for a destination.
+- A ruling fits when `itemId` is `"destination"`, `among` holds exactly the destinations on offer and `answer` is one
+  of them (`answer: null` does not fit: there is no "none of these" for a form). It makes the chosen plan the plan of
+  reference: the rules plan with the hints of the first member, in member order, behind the chosen option, or with
+  their own when `rules` is behind it. Outcome `ruled`. Everything else in the mapping job then works against that
+  plan. The members' positions were given for the same states, so they hold for either form.
+- Without a ruling the plan ends where the rules alone end it: property 1 of the core is unchanged. With one, the
+  report says who ruled and what.
+- `kindFor("mapFields")` is `"ensemble"` when the destination item is `disputed` or `ruled`.
 
 ## 1. Server
 
@@ -44,8 +101,7 @@ Off by default. With `PLANNER_ENSEMBLE` unset and the planner preference untouch
   only when the server names participants. `"heuristic"` and `"llm"` are as before.
 - `createPlanner("ensemble", status, { decider, rulings })` builds an `EnsemblePlanner`. The other two jobs
   (`diagnose`, `composeAssistance`) go to the planner the status gives those jobs, as before: the ensemble planner
-  takes that planner as a delegate for them, and its `takeCalls` and `kindFor` include the delegate's. This is the
-  one addition to the core's contract.
+  takes that planner as its delegate (section 0.1).
 - `resolvePlannerKind` and `programPlannerKind` know the new kind: a program planned by the ensemble is planned
   again by the ensemble while it is available, and by what the preference gives otherwise.
 - Labels: "Ensemble planner · 3 readers" where a planner is named; the vendor map gains the kind.
@@ -57,7 +113,14 @@ In `components/demo/session/use-discovery.ts` (`plan`) and `app/dev/engine/page.
 - With an ensemble planner the decision model is handed to the planner and `decidePlan` is not called apart from it:
   the decision model is a member. The graph's decision marks come from the report.
 - After planning, `planner.takeEnsemble()` is stored with the program (`program.ensemble`), next to the planner calls.
+- (1 January) The program's requirements take their judgment flags from `report.judgment`: a requirement in that
+  list is stored with `judgment: true`, whoever flagged it, before anything can run. The engine's guard for judgment
+  fields reads the program's requirements, and a commit step carries no flag of its own. A flag is never taken away
+  by a later plan unless the objective is read again.
 - The program keeps the person's rulings (`program.rulings`) and passes them at every plan.
+- (1 January) The planner of the last plan is kept in memory for the program while the page is open. A ruling plans
+  again with `replan` (section 0.2): nobody is asked. After a reload there is no such planner, and a ruling plans in
+  full.
 - The discovery log gets one line in plain words: how many readers, how many items agreed, how many disputes.
 - Stored programs can have been imported: the report and the rulings are read through a schema, and anything that
   does not fit is ignored, never trusted.
@@ -76,6 +139,12 @@ In `components/demo/session/use-discovery.ts` (`plan`) and `app/dev/engine/page.
 A settled dispute gives a claim with predicate `placement_ruled`, status `validated`, validated by the person, with
 the time.
 
+(1 January) A dispute whose ruling could not be followed (`rulingsUnmet`) stays a contested claim; its statement adds
+what was ruled and why the plan could not follow. A destination dispute gives a claim with subject `workflow`,
+predicate `destination_disputed`, status `contested`: while it stands, no step of the workflow runs by itself, in any
+kind of run, because every step depends on which form the objective is about. Ruled, it is `destination_ruled`,
+`validated` by the person.
+
 ## 5. Ruling
 
 In the Understand phase, where contested claims are listed, each dispute gets a block:
@@ -86,8 +155,16 @@ In the Understand phase, where contested claims are listed, each dispute gets a 
 - no option is preselected, the order is by the field's label and never by the number of readers, and nothing
   recommends;
 - a model's own words (a rationale) are not shown here.
+- (1 January) an option marked `elsewhere` is listed with its readers and the words "on another form: this plan
+  cannot fill it", and has no button. It is still part of what the ruling was made among.
+- (1 January) a destination dispute has a block of its own, above the others: "Which form is this objective about?",
+  each option with the button's name, the screen, and the readers behind it, one button per option ("Use this
+  form"), no "none of these". The same rules: nothing preselected, ordered by label, nothing recommended.
+- (1 January) a ruling the plan could not follow is shown with the core's note ("ruled, but …"), and the dispute is
+  still open.
 
-Choosing stores a `Ruling` (`itemId`, `answer`, `among`, `by`, `at`), writes an audit entry and plans again. The plan
+Choosing stores a `Ruling` (`itemId`, `answer`, `among`, `by`, `at`), writes an audit entry and plans again (without
+asking the readers again while the planner of the last plan is in memory). The plan
 then holds the ruling, and the block shows what was ruled, when, with "Change my ruling", which removes it and plans
 again. A ruling whose options changed is shown as "no longer fits" and is not applied.
 
@@ -95,7 +172,8 @@ again. A ruling whose options changed is shown as "no longer fits" and is not ap
 
 - **Advanced view, Understand phase: "Readers".** Members with what each did per job (answered, failed and why,
   not asked and why), time and tokens where reported. Items by kind with each reader's answer, whether it counted,
-  the outcome and what is in force. One line of counts and one of the budget used. Every number is a count from the
+  the outcome and what is in force. (1 January) All kinds are shown: requirements only models listed, the words a
+  model gave, a model's readings that were not used with the reason, the destination, and every "given up" note. One line of counts and one of the budget used. Every number is a count from the
   stored report.
 - **Simple view:** one line: "3 readers planned this and agree", or "1 disagreement needs your ruling" linking to it.
 - **Waiting:** the planning wait line says how many readers are awaited (`onWait` with kind "ensemble").
@@ -120,12 +198,19 @@ Browser, with a mock planner server that plays two models:
 - one model fails or hangs: its row says so, the plan is made from the others, the wait ends on time;
 - no model at all, preference "Several readers": the three rule readers plan each of the five default objectives;
   report what they disagree about, if anything;
+- (1 January) a sentence objective without a list, on an application with two forms, and two models of which one
+  names the other form: the destination block appears, no step runs by itself, the person rules, the plan ends on
+  the ruled form, and the ruling needed no second call to any model (count the requests);
+- (1 January) a model flags a requirement that the commit step fills: the program's requirement is a judgment
+  requirement after planning, and an agent run does not enter its value;
+- (1 January) the CRM's default objective with the rule readers alone: the one dispute has an option on another
+  form, which is listed without a button;
 - the waiting line, the Settings section and the activity table;
 - without the variable and with the default preference: no request carries `member`, and the pages show no ensemble.
 
 ## Must not change
 
-- The core's rules (stage 1), except the delegate for the two other jobs.
+- The core's rules (stage 1), except the three additions of section 0.
 - What a plan is without the ensemble.
 - The judgment rule: a judgment requirement moves only by a ruling.
 - Keys stay on the server. The browser learns `{ configured, provider, model }` and nothing else about a model.

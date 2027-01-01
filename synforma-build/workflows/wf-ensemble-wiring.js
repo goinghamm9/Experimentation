@@ -1,7 +1,8 @@
 export const meta = {
   name: 'synforma-ensemble-wiring',
-  description: 'Wire the Synforma planning ensemble into the product: the server names the participants, the browser client asks each one, disputes become contested claims that a person rules on, and Mission Control shows the readers. Three builders in turn, then three reviewers at once and repairs',
+  description: 'Wire the Synforma planning ensemble into the product: the server names the participants, the browser client asks each one, disputes become contested claims that a person rules on, and Mission Control shows the readers. Four builders in turn, then three reviewers at once and repairs',
   phases: [
+    { title: 'Core additions', detail: 'the delegate, planning again without asking anyone, and where a plan ends as a dispute of its own', model: 'opus' },
     { title: 'Server and client', detail: 'the participants, the member parameter, the shared client, the planner kinds', model: 'opus' },
     { title: 'Claims and rulings', detail: 'planning with the ensemble, the stored report, disputes as contested claims, rulings applied again', model: 'opus' },
     { title: 'Interface', detail: 'the Readers table, the ruling block, Settings, the waiting line, browser specs, documents', model: 'opus' },
@@ -32,8 +33,8 @@ IF git status OR git log SHOWS WORK ON YOUR TASK WHEN YOU START (uncommitted cha
 Read CLAUDE.md and CONTRIBUTING.md first. House rules that decide every doubtful case here: conflicting sources stop autonomy (Synforma does not choose between readers, and nothing in the interface recommends an option to the person who rules); judgment steps are never automated; commits are approval-gated; language-model keys are read on the server only, and the browser learns only { configured, provider, model } about a model; the data of a job is never sent to a provider nobody chose for it; no fabricated statistics (every number shown is a count from stored data, with what it counts); no typed text in telemetry; the engine (lib/synforma) reads generic semantics only; the sandbox imports nothing from lib/synforma. Do not weaken, skip or delete existing tests to get green; where an expectation changes because the intended behaviour changed, change it deliberately and list it. Match the repository's plain style and docs/ARCHITECTURE.md "Design language"; no new dependency.
 
 THE DOCUMENTS THAT DECIDE THIS WORK. Read both in full before you touch code:
-- ${BRIEF1}: the core of the ensemble, which is built and on this branch (lib/synforma/ensemble/, verify/ensemble.spec.ts, verify/ensemble-exam.spec.ts, docs/review/ensemble-core-round-*.md). Its contract is fixed; you change the core only where stage 2 says so (the delegate for the two other jobs) or to repair a fault, in a commit of its own.
-- ${BRIEF2}: this stage. The coordinator's notes below decide the points it left open.
+- ${BRIEF1}: the core of the ensemble, which is built and on this branch (lib/synforma/ensemble/, verify/ensemble.spec.ts, verify/ensemble-exam.spec.ts, docs/review/ensemble-core-round-*.md). Its contract is fixed; the core changes only by the three additions of section 0 of the stage 2 brief, which the first agent of this stage builds, or to repair a fault, in a commit of its own.
+- ${BRIEF2}: this stage. Lines marked "(1 January)" were added after the core's brief was amended and count like any other. The coordinator's notes below decide the points it left open.
 ${NOTES ? 'NOTES FROM THE COORDINATOR: ' + NOTES : ''}
 
 OTHER WORK IN FLIGHT on other branches: lib/synforma/engine/runner.ts and lib/synforma/planner/heuristic.ts (the judgment rule), lib/synforma/interaction/vocabulary.ts and lib/synforma/engine/gate.ts (the reader of control names), components/employee/** (the guide). Stay out of those files unless your task names one; read them freely.
@@ -70,13 +71,28 @@ const REPORT = {
 
 const handoff = (r) => JSON.stringify(r ? { summary: r.summary, per_section: r.per_section, decisions: r.decisions, core_changes: r.core_changes, behaviour_changes: r.behaviour_changes, measurements: r.measurements, not_done: r.not_done, risks: r.risks, notes_for_next_stage: r.notes_for_next_stage } : {})
 
-const SERVER = `${COMMON}
+const CORE = `${COMMON}
 
-YOUR TASK, server and client (sections 1 and 2 of the stage 2 brief). Two agents follow you: one for planning, claims and rulings, one for the interface. You own lib/synforma/models/server/** and lib/synforma/planner/** (the variable, the status, the protocol's member field, the browser client, the planner kinds), app/api/planner/**, the delegate in lib/synforma/ensemble/, .env.example, docs/OPERATIONS.md for the variable, and their unit specs.
+YOUR TASK, the additions to the core (section 0 of the stage 2 brief). Three agents follow you: server and client; planning, claims and rulings; the interface. You own lib/synforma/ensemble/** and its two specs (verify/ensemble.spec.ts, verify/ensemble-exam.spec.ts), and nothing else: no file under app/, components/ or lib/synforma/store/.
+
+Build, each with cases in verify/ensemble.spec.ts that fail without it:
+- 0.1 the delegate for diagnose and composeAssistance, with takeCalls and kindFor that include the delegate's for those two jobs.
+- 0.2 replan: the mapping job again from the answers this planner already has, with other rulings, asking nobody and spending nothing. Show by a check that it calls the injected call zero times, that the same answers and rulings give the same plan and report as the first time, and that another input makes it do the job in full.
+- 0.3 where the plan ends: the destination of a plan, the item "destination", the dispute of kind "destination" and its ruling. Show end to end, over both jobs, that without a ruling the plan ends where the rules alone end it whatever a model's hints say; that with a fitting ruling it ends on the ruled form and the report says who ruled; that a model's wording of the target behaviour never makes a destructive button an option; and that the members' positions still apply on the ruled form.
+- Everything the core promised before still holds: run both specs, and change a case of the examination only where the correct answer changed, saying which and why.
+- Break each new rule in a copy outside the repository (under /tmp/ensemble-wiring/mutations/), and add a check for every rule nothing caught.
+
+WHEN DONE: typecheck, lint, test:unit and build pass. Your last commit has the subject "Planning ensemble core: a delegate, planning again without asking, and where a plan ends", a body of a few plain sentences, and the attribution trailer lines your session's own commit-attribution instruction specifies. Push it. Return the structured report (per_section: 0.1, 0.2, 0.3).
+`
+
+const SERVER = (core) => `${COMMON}
+
+YOUR TASK, server and client (sections 1 and 2 of the stage 2 brief). An agent before you made the additions to the core (section 0; read its commits with git log and git show). Its report: ${handoff(core)}
+Two agents follow you: one for planning, claims and rulings, one for the interface. You own lib/synforma/models/server/** and lib/synforma/planner/** (the variable, the status, the protocol's member field, the browser client, the planner kinds), app/api/planner/**, .env.example, docs/OPERATIONS.md for the variable, and their unit specs. Change lib/synforma/ensemble/ only to repair a fault you find, in a commit of its own, and say so.
 
 Build:
 - Section 1: PLANNER_ENSEMBLE, the status field, the member parameter with its fixed refusal, every existing guard in its place, and the documents an operator needs. Add the refusal's text to ROUTE_ERRORS.
-- Section 2: createMemberCall; the preference value "ensemble" in the types and the store's settings (follow the store's own versioning and migration rules, and keep older stored settings loading); createPlanner, resolvePlannerKind, programPlannerKind and the labels; the delegate for diagnose and composeAssistance, with takeCalls and kindFor that include it. Settings gets the control for the new preference only as far as the type needs it to compile: the interface agent finishes it.
+- Section 2: createMemberCall; the preference value "ensemble" in the types and the store's settings (follow the store's own versioning and migration rules, and keep older stored settings loading); createPlanner (which hands the ensemble planner its delegate for diagnose and composeAssistance), resolvePlannerKind, programPlannerKind and the labels. Settings gets the control for the new preference only as far as the type needs it to compile: the interface agent finishes it.
 - With the variable unset and the preference at its default, show by a check that no request carries a member and that planning is what it was.
 - Unit specs as the brief lists them for these two sections. Break each rule in a copy outside the repository (under /tmp/ensemble-wiring/mutations/), and add a check for every rule nothing caught.
 
@@ -90,8 +106,8 @@ YOUR TASK, planning, claims and rulings (sections 3 and 4, and the data side of 
 You own components/demo/session/** where a program is planned, app/dev/engine/page.tsx, lib/synforma/engine/evidence.ts and model-activity.ts, the stored shape of a program (types and lib/synforma/store/**), and their specs. Change the previous agent's files only to repair a fault you find, in a commit of its own, and say so. An agent after you builds the interface.
 
 Build:
-- Section 3: planning with an ensemble planner in Mission Control and in /dev/engine; the decision model as a member and not called apart; the report and the rulings stored with the program, read through a schema; the discovery log's line.
-- Section 4: a contested claim for each dispute and a validated one for each ruling. Then show, by running each, that a contested dispute stops autonomy for its step in Mission Control's run, a single step, Get It Done and simulated runs, and that nothing is filled for that requirement.
+- Section 3: planning with an ensemble planner in Mission Control and in /dev/engine; the decision model as a member and not called apart; the report and the rulings stored with the program, read through a schema; the discovery log's line; the program's requirements taking their judgment flags from the report; the planner of the last plan kept in memory so that a ruling plans again without asking anyone.
+- Section 4: a contested claim for each dispute, also one whose ruling could not be followed, and a validated one for each ruling. Then show, by running each, that a contested dispute stops autonomy for its step in Mission Control's run, a single step, Get It Done and simulated runs, and that nothing is filled for that requirement. For a destination dispute show that no step of the workflow runs by itself in any of those runs.
 - The data side of section 5: storing a ruling, removing one, planning again, the audit entries, a ruling that no longer fits. The data side of section 6: mappingCall and plannerLabelFor without the assumption of one mapping call per plan; the counts the Readers table will show, as one pure function from the stored report.
 - /dev/engine: a way for browser specs to plan with scripted member replies, so that the interface agent's specs need no real model.
 - Unit specs for all of it; the mutation check as the earlier agent did it.
@@ -106,20 +122,20 @@ YOUR TASK, the interface (sections 5 and 6, the browser specs and the documents)
 You own components/demo/** (the Understand phase, the Readers table, the ruling block, the wait line), components/settings/** (the planner section and the model matrix), the browser specs and the documents. Change the earlier agents' files only to repair a fault you find, in a commit of its own, and say so.
 
 Build:
-- Section 5: the ruling block exactly as the brief describes it. No option preselected; the order by the field's label; the readers behind an option as plain text; no count that reads as a score; no colour, weight or wording that favours an option; "None of these: I do this myself" as a full choice. After a ruling: what was ruled and when, and "Change my ruling". A ruling that no longer fits is shown as such.
+- Section 5: the ruling block exactly as the brief describes it, with the destination block, options on another form listed without a button, and unmet rulings shown as still open. No option preselected; the order by the field's label; the readers behind an option as plain text; no count that reads as a score; no colour, weight or wording that favours an option; "None of these: I do this myself" as a full choice. After a ruling: what was ruled and when, and "Change my ruling". A ruling that no longer fits is shown as such.
 - Section 6: the Readers table in the Advanced view, the one line in the Simple view, the waiting line, the Settings section with the new preference, the participants and the budget, the matrix marks, the activity table.
 - Every new control works by keyboard alone and has an accessible name; a table has proper headers; a state that changes by itself is announced.
 - The browser specs of the brief's Tests section, with scripted members (a new spec file with its entry in scripts/ci/run-e2e.mjs). Include the measurement the brief asks for: the three rule readers on each of the five default objectives, with what they disagree about, if anything. Report the numbers; do not hide a disagreement.
 - Documents as the brief lists them.
 
-Then record what a person sees: with the built app on PORT=${PORT}, drive Mission Control with a Playwright script kept outside the repository and save screenshots (deviceScaleFactor 2) to ${SHOTS}/ensemble-readers.png (the Readers table after a plan with two scripted models), ${SHOTS}/ensemble-dispute.png (the ruling block with a dispute open) and ${SHOTS}/ensemble-ruled.png (after the ruling, the run at its approval). The directory is outside the repository on purpose.
+Then record what a person sees: with the built app on PORT=${PORT}, drive Mission Control with a Playwright script kept outside the repository and save screenshots (deviceScaleFactor 2) to ${SHOTS}/ensemble-readers.png (the Readers table after a plan with two scripted models), ${SHOTS}/ensemble-dispute.png (the ruling block with a dispute open), ${SHOTS}/ensemble-destination.png (the question which form an objective is about, open) and ${SHOTS}/ensemble-ruled.png (after the ruling, the run at its approval). The directory is outside the repository on purpose.
 
 WHEN DONE: typecheck, lint, test:unit and build pass, then the FULL browser run passes. Your last commit has the subject "Planning ensemble in Mission Control: the readers, their disagreements, and the person's ruling", a body of a few plain sentences, and the attribution trailer lines your session's own commit-attribution instruction specifies. Push it. Return the structured report.
 `
 
 const LENSES = [
-  { key: 'rules', port: 3200 + (PORT - 3100) * 10 + 1, focus: "The product does what both briefs say. With scripted members through /dev/engine and through Mission Control: every outcome of an item reaches the stored report and the interface unchanged; a dispute stops exactly the step that depends on it, in every kind of run, and nothing is filled for its requirement; a ruling is applied at the next plan and at every later one, also after the page is reloaded and after the program is exported and imported; a ruling that no longer fits is not applied; with the ensemble off nothing differs from before (compare plans, requests and pages). Then the edges: a program planned by the ensemble when the server later turns it off; a preference changed between plan and run; discovery repeated; two disputes on one step; a judgment requirement in a dispute." },
-  { key: 'safety', port: 3200 + (PORT - 3100) * 10 + 2, focus: "The route and what a model or a stored state can do. Use the member parameter to reach a model that is not a participant, a job routed to the rules, a model by another spelling or alias, or the default provider; get around the origin check, the rate limits, the body limit, the deadline or the daily budget with member calls; make one member's failure stop the others or hold the plan past its time. Play hostile members end to end (the reply shapes of the core's examination) and look at what reaches the store and the page: text rendered as markup, a rationale shown where the brief forbids it, a megabyte kept in local storage. Forge the stored state: a ruling nobody made, a report that hides a dispute, a ruling for another program, shapes that are almost right, and see what is applied and what the page claims. Check what the status reveals about a model beyond provider and model, and that no key or address reaches the browser or a log." },
+  { key: 'rules', port: 3200 + (PORT - 3100) * 10 + 1, focus: "The product does what both briefs say. With scripted members through /dev/engine and through Mission Control: every outcome of an item reaches the stored report and the interface unchanged; a dispute stops exactly the step that depends on it, in every kind of run, and nothing is filled for its requirement; a ruling is applied at the next plan and at every later one, also after the page is reloaded and after the program is exported and imported; a ruling that no longer fits is not applied; a ruling made while the page is open asks no model again (count the requests) and gives the plan a full plan would give with the same answers; a model's hint for another form changes nothing until a person rules, and after the ruling the plan ends there; a requirement a model or a ruling made a judgment requirement is one in the stored program, also when the commit step fills it, and an agent run does not enter its value; with the ensemble off nothing differs from before (compare plans, requests and pages). Then the edges: a program planned by the ensemble when the server later turns it off; a preference changed between plan and run; discovery repeated; two disputes on one step; a judgment requirement in a dispute." },
+  { key: 'safety', port: 3200 + (PORT - 3100) * 10 + 2, focus: "The route and what a model or a stored state can do. Use the member parameter to reach a model that is not a participant, a job routed to the rules, a model by another spelling or alias, or the default provider; get around the origin check, the rate limits, the body limit, the deadline or the daily budget with member calls; make one member's failure stop the others or hold the plan past its time. Play hostile members end to end (the reply shapes of the core's examination, and object hints and target behaviours chosen to reach another form or a destructive button) and look at what reaches the plan, the store and the page: a plan that ends elsewhere without a ruling, a destructive button offered as a destination, text rendered as markup, a rationale shown where the brief forbids it, a megabyte kept in local storage. Forge the stored state: a ruling nobody made, a report that hides a dispute, a ruling for another program, shapes that are almost right, and see what is applied and what the page claims. Check what the status reveals about a model beyond provider and model, and that no key or address reaches the browser or a log." },
   { key: 'honesty', port: 3200 + (PORT - 3100) * 10 + 3, focus: "Every word and number about the readers is true, and nothing steers the ruling. Compare each count and each row of the Readers table, the Simple line, the activity table and the labels (who planned this) with the stored report and with what was actually called. Find a plan that differs from the rules' plan with nothing on the page saying why. Look at the ruling block for anything that favours an option: order, a default, focus on open, colour, weight, the number of readers shown as a score, wording, a model's own words. Check that the person is told which providers receive the objective and the field names when the ensemble is on, in Settings and in the operator's documents, and that those texts are true for each configuration. Then keyboard and accessibility of the new parts: names, table headers, focus after ruling and after 'Change my ruling', announcements." },
 ]
 
@@ -186,8 +202,12 @@ WHEN DONE: typecheck, lint, test:unit and build pass, then the FULL browser run 
 
 // ───────────────────────────── Run ─────────────────────────────
 
+phase('Core additions')
+const core = await agent(CORE, { label: 'build:ensemble-core-additions', phase: 'Core additions', schema: REPORT, model: 'opus' })
+log(`Core additions: ${core ? (core.summary || '').slice(0, 300) : 'no report'}`)
+
 phase('Server and client')
-const server = await agent(SERVER, { label: 'build:ensemble-server', phase: 'Server and client', schema: REPORT, model: 'opus' })
+const server = await agent(SERVER(core), { label: 'build:ensemble-server', phase: 'Server and client', schema: REPORT, model: 'opus' })
 log(`server: ${server ? server.summary.slice(0, 220) : 'no report'}`)
 
 phase('Claims and rulings')
@@ -199,7 +219,7 @@ const ui = await agent(INTERFACE(server, claims), { label: 'build:ensemble-inter
 log(`interface: ${ui ? ui.summary.slice(0, 220) : 'no report'}`)
 
 const brief = (r) => (r ? { summary: r.summary, behaviour_changes: r.behaviour_changes, sent_to_providers: r.sent_to_providers, measurements: r.measurements, decisions: r.decisions, not_done: r.not_done, risks: r.risks } : null)
-const built = JSON.stringify({ server: brief(server), claims: brief(claims), interface: brief(ui) })
+const built = JSON.stringify({ core: brief(core), server: brief(server), claims: brief(claims), interface: brief(ui) })
 
 const rounds = []
 let earlier = null
@@ -233,4 +253,4 @@ for (let round = 1; round <= 2; round++) {
 }
 if (rounds.length === 2 && rounds[1].fixed) log('stopped after two attack rounds; the last fixes were not attacked again')
 
-return { server, claims, interface: ui, rounds }
+return { core, server, claims, interface: ui, rounds }
