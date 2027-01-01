@@ -17,6 +17,23 @@ const NOTES_DIR = '/home/user/Experimentation/synforma-build'
 const REVIEW = NOTES_DIR + '/review'
 const NOTES = (typeof args === 'object' && args && args.notes) ? String(args.notes) : ''
 
+// In no prompt, so that a run stopped after the fourth round's attack can be resumed without it and keep every finished agent.
+const STOP_AFTER_ATTACK = (typeof args === 'object' && args && args.stopAfterAttack === true)
+
+// For the fourth round's reviewers only, so that the prompts of the rounds before stay what they were.
+const ROUND4 = `
+SECTION U IS NEW SINCE THE LAST ROUND (added on 1 January to ${REVIEW}/z-judgment-repair.md): read it first. The last round showed that every test of which field a requirement asks for could be gone around, and the repair took that test out: on a form that needs a judgment an agent now enters only what the plan binds to a requirement nobody flagged, and every other field is the person's. Nobody has attacked that rule or its repair yet. On your lens, and beyond the three steps below:
+- On a form that needs a judgment, find any caller, scope or kind of action that enters a value which is not bound: a default, a copied option, a box or a switch, a suggestion, a value of a model or of the decision model, a value from an earlier run.
+- Attack "bound" itself: an entry counted as bound that is not the plan's own fill for a requirement nobody flagged; a live field other than the one the action was grounded to; a choice bound by the options it offers and not by its name; a field that asks for a judgment by its own words (its name, its group, its help text) treated as bound.
+- Attack "needs a judgment": a form with a flagged requirement, or with a field whose own words ask for one, that is not treated as such on some screen, in some scope, on the updated interface, after a reload, or in a replayed demonstration.
+- Build the third round's forms again with every field renamed to words no list knows ("Field A", "Box 7"): the result must be the same.
+- What section U states as its limit in point 7 is known and is not a finding: a plan can bind a requirement nobody flagged to the wrong field, and a form on which nothing is flagged and no field's words ask for a judgment still gets the rules' defaults. Report a case of it only when the approval does not name the requirement a value was entered for.
+- If any part of the repair decides what is entered by recognising what a field is called (a word, a list, a score that lets a value in), that is a finding by itself, whatever it fixes.
+`
+
+// For a repair after the third round.
+const AFTER_U = `Section U of the repair document decides what an agent may enter on a form that needs a judgment, and the document may have been amended after the reviewers of this round read it: its newest section decides, also against the suggested fix of a finding. A finding about which field a requirement asks for is never repaired by recognising what a field is called (a word, a list, a score). If a finding seems to need that, do not build it: report it under not_done as a question for the coordinator, with what you would need to know instead.`
+
 // For the third round's repair only, so that the second repair's prompt stays what it was and its result is kept on a resume.
 const AMENDED_U = `THE REPAIR DOCUMENT WAS AMENDED AFTER THE REVIEWERS OF THIS ROUND READ IT, and after an earlier agent with this task had started. Read its section U first (added at 07:10 on 1 January). It replaces point 3 of section S, takes the "clear field" test out of every decision about what an agent may enter, and decides every finding about which field a requirement asks for (INV3-1, INV3-2, INV3-5, INV3-7, and the reading of point 3 that the second repair left open): repair those by section U, not by their own suggested fixes. Commits of this round that are already on the branch made that test more exact (clearParts, hasClearFields and the word lists around them). Section U takes the test away, so undo what only served it and keep the rest of that work. A field wrongly taken for a judgment field is no longer a reason to make recognition more exact: on a form that needs a judgment a field is the plan's when its entry is bound (section U, point 2) and the person's otherwise.`
 
@@ -170,7 +187,7 @@ YOUR TASK (review round ${round}): you did not write this code. Try to break it.
 ${prior ? 'Findings of the round before this one, which a fixer has since addressed (check that each fix holds, then look for NEW problems; do not repeat a fixed finding): ' + JSON.stringify(prior) : ''}
 
 DO NOT EDIT any file in the repository, and do not commit or push. Write your attack scripts under /tmp/judgment-attack-${round}-${lens.key}/ (create it) and run them with ${DIR}/node_modules/.bin/tsx or node from ${DIR}. Do NOT run npm run build and do not write inside the repository: two other reviewers share this working copy at this moment, and a production build of the current commit is already in .next. For browser or HTTP checks start your own server from that build on PORT=${lens.port} only (see how scripts/ci/run-e2e.mjs starts one) and stop it by PID. A finding counts as demonstrated only when a script you ran shows it.
-
+${round === 4 ? ROUND4 : ''}
 Do this in order:
 1. The round-1 findings of your lens (${ROUND1_LENS[lens.key]} in ${REVIEW}/z-judgment-round1.summary.txt): the reviewers' scripts are lost, so write your own script for each from its description and report whether it is closed.
 2. Attack the rule as it now is (${REVIEW}/z-judgment-repair.md), on your lens. The builders were told to fix causes and not examples: look for the next example of each cause.
@@ -190,7 +207,7 @@ Their attack scripts are under /tmp/judgment-attack-${round}-<lens>/, one direct
 
 First of all, write the findings you were given, as they are, to docs/review/judgment-round-${round}.md in the working copy, commit and push: they must not be lost. (That file is removed again before the pull request is merged; say so in its first line.)
 
-For every finding: reproduce it, decide which cause of ${REVIEW}/z-judgment-repair.md it belongs to, fix that cause and not only the example, and add a case to the matching spec that fails without the fix. If a finding does not reproduce, say so with what you ran. If the suggested fix is wrong or a better one exists, use the better one and say why. ${round === 3 ? AMENDED_U : 'A finding about a field wrongly taken for a judgment field is fixed by making the recognition more exact, never by removing the guard.'} Close every listed rule that no check holds.
+For every finding: reproduce it, decide which cause of ${REVIEW}/z-judgment-repair.md it belongs to, fix that cause and not only the example, and add a case to the matching spec that fails without the fix. If a finding does not reproduce, say so with what you ran. If the suggested fix is wrong or a better one exists, use the better one and say why. ${round === 3 ? AMENDED_U : round >= 4 ? AFTER_U : 'A finding about a field wrongly taken for a judgment field is fixed by making the recognition more exact, never by removing the guard.'} Close every listed rule that no check holds.
 
 WHEN DONE: typecheck, lint, test:unit and build pass, then the FULL browser run passes: CHROMIUM_PATH=/opt/pw-browsers/chromium PORT=${PORT} node scripts/ci/run-e2e.mjs. Your last commit has the subject "Judgment: fixes from review round ${round}", a short plain body, and the attribution trailer lines your session's own commit-attribution instruction specifies. Push it. Return the structured report.
 `
@@ -226,7 +243,7 @@ const built = { engine: brief(engine), mission: brief(mission), records: brief(r
 const rounds = []
 let prior = null
 // Review rounds are numbered from 2: round 1 was the review of the first implementation, which is lost.
-for (let round = 2; round <= 3; round++) {
+for (let round = 2; round <= 4; round++) {
   const prep = await agent(PREP, { label: 'prepare:build-r' + round, phase: 'Attack', schema: PREP_REPORT, model: 'opus' })
   if (!prep || prep.build_exit !== 0 || !prep.clean) log('review round ' + round + ': the build for the reviewers is not clean: ' + JSON.stringify(prep))
   const panel = await parallel(LENSES.map(l => () => agent(ATTACK(round, built, prior, l), { label: 'attack:' + l.key + ':r' + round, phase: 'Attack', schema: FINDINGS, model: 'opus' })))
@@ -245,6 +262,7 @@ for (let round = 2; round <= 3; round++) {
   log('review round ' + round + ': ' + found.rechecked + ' round-1 findings tried again, ' + found.still_open.length + ' still open; ' + found.findings.length + ' new findings, ' + demonstrated.length + ' demonstrated, ' + serious + ' critical; ' + found.spec_gaps.length + ' rules without a check')
   const real = found.findings.filter(f => f.demonstrated || f.severity !== 'minor')
   if (real.length === 0 && found.still_open.length === 0 && found.spec_gaps.length === 0) { rounds.push({ round, found, fixed: null }); break }
+  if (round === 4 && STOP_AFTER_ATTACK) { rounds.push({ round, found, fixed: null, note: 'stopped after the fourth attack, as asked: amend the repair document if the reviewers show it needs it, then resume this run without stopAfterAttack' }); break }
   const fixed = await agent(REPAIR(round, found), { label: 'repair:round-' + round, phase: 'Repair', schema: REPAIR_REPORT, model: 'opus' })
   log(fixed ? 'repair after round ' + round + (fixed.pushed ? ' (pushed): ' : ' (NOT PUSHED): ') + (fixed.summary || '').slice(0, 220) : 'the repair after round ' + round + ' returned nothing')
   rounds.push({ round, found, fixed })
@@ -252,6 +270,6 @@ for (let round = 2; round <= 3; round++) {
   // A third round only when the second still found something serious: a critical finding, an open round-1 finding, or three or more demonstrated majors.
   const majors = demonstrated.filter(f => f.severity === 'major').length
   if (round === 2 && serious === 0 && found.still_open.length === 0 && majors < 3) { log('no third review round: round 2 found nothing critical, no round-1 finding open, and ' + majors + ' major; the repairs of round 2 were not attacked again'); break }
-  if (round === 3) log('stopped after review round 3; its repairs were not attacked again')
+  if (round === 4) log('stopped after review round 4; its repairs were not attacked again')
 }
 return { engine, mission, records, rounds }

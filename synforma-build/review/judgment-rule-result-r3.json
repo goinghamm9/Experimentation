@@ -2526,5 +2526,320 @@
     "No document says that a person's choice made through a tab or a toggle button cannot be put back by Undo."
    ]
   }
+ },
+ {
+  "label": "repair:round-3",
+  "result": {
+   "summary": "The round-3 findings are repaired, decided by section U of the repair document, and pushed. The work continues an earlier agent's commits on the branch.\n\n**The rule now.** A form needs a judgment when the objective has a flagged requirement, or when a field asks for one by its own words. On such a form an agent enters only what the plan binds to a requirement nobody flagged. Every other field the form requires, or the plan would fill, is put to the person. The clear-field test and its word lists are gone.\n\n**Rest of the repair**\n- Every screen is read before the run leaves it.\n- A review screen that shows something else than an answer has the last word.\n- Fields with similar names (\"1 of 2\", \"2 of 2\") are separate fields.\n- An accepted record takes its answers with it.\n- Approvals given in Get It Done show what the form holds now and count only for those values.\n- Nothing a person typed is stored in an event, a record or an export.\n\n**Fields asked in the default runs, v1 / v2.** The \"before\" figures are from the reviewers' runs; \"after\" is measured here.\n\n| Application | Before | After |\n|---|---|---|\n| CRM | 2 / 2 | 5 / 5 |\n| Assistant | 0 / 0 | 3 / 3 (template, instructions, reviewer) |\n| Billing, data, ERP | 0 / 0 | 0 / 0 |\n\nWhen the assistant runs a second time on the same data it asks one more field, because its project name is already taken.\n\n**Evidence.** Typecheck, lint, unit specs and build pass. The last full browser run passed 21 of 21 spec files on the final code; only documentation changed after it. I ran about 110 one-line mutations against six unit specs. Four survive: three only repeat a check made elsewhere, and one was replaced by a new case.\n\n**Readings to check**\n- Section U lets a requirement count as answered when the person \"knowingly left\" a field. I kept point G and the dialog's own text: a field that is left still stops an agent run.\n- A field the application has already filled but no requirement covers (Opportunity name) is asked about, as section U's own count expects. The dialog has one click to keep what the form holds.\n\nScreenshots are in /home/user/synforma-wt/shots/. docs/review/judgment-round-3.md, and the round-2 file still beside it, have to be removed before the merge.",
+   "commit": "55a191c851e8557dcd68f191f96300bf8ccc951a",
+   "pushed": true,
+   "per_finding": [
+    {
+     "id": "INV-2 / invention-INV3-1",
+     "status": "fixed",
+     "what_changed": "Cause W/S, by section U. The clear-field exclusion is gone; 'Approver' is put to the person with the other fields in one question, and Get It Done leaves it.",
+     "test": "judgment-bound.spec.ts (form as written and with names no list knows); judgment-forms.spec.js views 'approver' and 'approver, renamed'"
+    },
+    {
+     "id": "invention-INV3-2",
+     "status": "fixed",
+     "what_changed": "Section U points 1 and 2: whether an agent may enter a value rests on the plan's binding (boundTo in runner.ts), not on any field's name.",
+     "test": "judgment-bound.spec.ts: the seven requirements in eight forms, each twice (original and neutral names); judgment-forms.spec.js 'buyer segment'"
+    },
+    {
+     "id": "invention-INV3-3",
+     "status": "fixed",
+     "what_changed": "The snapshot carries the group of every field. asksForJudgment reads group, section and help text for every field, without a list of generic names. Two things count as the screen's own heading: the page heading, and a wizard heading such as 'Review and create'.",
+     "test": "judgment-bound.spec.ts, judgment-rules.spec.ts, judgment-forms.spec.js (fieldset, fieldset of text, aria-labelledby, aria-label, section)"
+    },
+    {
+     "id": "invention-INV3-4",
+     "status": "fixed",
+     "what_changed": "JUDGMENT_WORDS has one entry per stem, in every ending. No new words were added.",
+     "test": "judgment-rules.spec.ts: one check per stem and a list of words that must stay routine"
+    },
+    {
+     "id": "invention-INV3-5",
+     "status": "fixed",
+     "what_changed": "Section U: a literal in the plan binds nothing. A choice copied from a requirement's text is asked about.",
+     "test": "judgment-bound.spec.ts [INV3-5]"
+    },
+    {
+     "id": "invention-INV3-6",
+     "status": "fixed",
+     "what_changed": "A planned field that was already found on an earlier screen is not looked for again. An expected-later entry is dropped when the field turns up.",
+     "test": "judgment-bound.spec.ts [INV3-6]; judgment-screens.spec.ts 'two fields of one requirement'"
+    },
+    {
+     "id": "invention-INV3-7",
+     "status": "fixed",
+     "what_changed": "Section U: spelling no longer makes another field doubtful; bound entries are the plan's. Fields no requirement asks for are asked about by design.",
+     "test": "judgment-bound.spec.ts [INV3-7]; measured on the five applications with each requirement flagged alone"
+    },
+    {
+     "id": "invention-INV3-8",
+     "status": "fixed",
+     "what_changed": "A ticked box resolves to 'true' with source 'rule'.",
+     "test": "judgment-bound.spec.ts [INV3-8]"
+    },
+    {
+     "id": "invention-INV3-9",
+     "status": "fixed",
+     "what_changed": "Any click, expand or check on a switch counts as an entry and passes the write guard.",
+     "test": "judgment-bound.spec.ts [INV3-9]"
+    },
+    {
+     "id": "invention-INV3-10",
+     "status": "fixed",
+     "what_changed": "A person's entry goes only into the field whose exact name it has; anything looser is asked about.",
+     "test": "judgment-bound.spec.ts [INV3-10]"
+    },
+    {
+     "id": "invention-INV3-11",
+     "status": "fixed",
+     "what_changed": "Each of the four rules now has a case. Rule 2 (a field asked about in doubt) no longer exists under section U.",
+     "test": "judgment-bound.spec.ts, judgment-rules.spec.ts and judgment-screens.spec.ts [INV3-11]"
+    },
+    {
+     "id": "commit-R3-C1",
+     "status": "fixed",
+     "what_changed": "Cause G. Fields are noted before every action, so also before an expand, a look behind a tab and a fill. An answer for a screen already left is entered through the form's Back.",
+     "test": "judgment-screens.spec.ts [R3-C1 a to e]; judgment-forms.spec.js 'a tab that is left'"
+    },
+    {
+     "id": "commit-R3-C2",
+     "status": "fixed",
+     "what_changed": "A field counts as part of the form unless the screen says otherwise; fields of passed lists are named at the approval.",
+     "test": "judgment-screens.spec.ts [R3-C2]; judgment-forms.spec.js 'a screen with a table'"
+    },
+    {
+     "id": "commit-R3-C3",
+     "status": "fixed",
+     "what_changed": "The snapshot reads an input with role switch and every choice of a multiple list. A box without a known state holds neither answer.",
+     "test": "judgment-forms.spec.js [R3-C3]"
+    },
+    {
+     "id": "commit-R3-C4",
+     "status": "fixed",
+     "what_changed": "A review screen repeats, is silent or contradicts, and a contradiction ends the run. Under the name of a ticked box, the value of another field (data console: 'Primary key: id') counts as silent.",
+     "test": "judgment-screens.spec.ts [R3-C4]"
+    },
+    {
+     "id": "commit-R3-C5",
+     "status": "partly fixed",
+     "what_changed": "'(1 of 2)' and '(2 of 2)', and fields that gain or lose a section on the next screen, are separate fields. A later field with the same name, section and key but another value still ends the run with 'no longer holds your answer'. That is safe, and stated in ENGINE.md.",
+     "test": "judgment-screens.spec.ts [R3-C5]; judgment-rules.spec.ts"
+    },
+    {
+     "id": "commit-R3-C6",
+     "status": "fixed",
+     "what_changed": "Disabled fieldsets and read-only fields are marked in the snapshot, not offered in a question, and refused by the driver.",
+     "test": "judgment-forms.spec.js and judgment-screens.spec.ts [R3-C6]"
+    },
+    {
+     "id": "commit-R3-C7",
+     "status": "fixed",
+     "what_changed": "Any click that can submit ends the record. Where the message is unclear, the requirements are asked about or stated again.",
+     "test": "judgment-screens.spec.ts [R3-C7]"
+    },
+    {
+     "id": "commit-R3-C8",
+     "status": "fixed",
+     "what_changed": "No limit on tabs. Tabs nobody opened are looked behind even when every requirement has a field.",
+     "test": "judgment-screens.spec.ts [R3-C8]"
+    },
+    {
+     "id": "commit-R3-C9",
+     "status": "fixed",
+     "what_changed": "Radio buttons hidden behind labels, and groups of custom role=radio buttons, are read as one field and can be answered.",
+     "test": "judgment-forms.spec.js [R3-C9]"
+    },
+    {
+     "id": "commit-R3-C10",
+     "status": "fixed",
+     "what_changed": "What the run's own look one step back empties is entered again, with its source.",
+     "test": "judgment-screens.spec.ts [R3-C10]"
+    },
+    {
+     "id": "commit-R3-C11",
+     "status": "fixed",
+     "what_changed": "The application's own sign for an empty entry decides; otherwise only an unmistakable instruction counts as a placeholder.",
+     "test": "judgment-screens.spec.ts and judgment-rules.spec.ts [R3-C11]"
+    },
+    {
+     "id": "commit-R3-C12",
+     "status": "fixed",
+     "what_changed": "A judgment field nobody can change is named in the approval with what it holds.",
+     "test": "judgment-screens.spec.ts [R3-C12]"
+    },
+    {
+     "id": "commit-R3-C13",
+     "status": "fixed",
+     "what_changed": "One case each for 1 to 11 and 13 to 16. Clause 12 (later versus missing) was not mutated on its own; cases for INV3-6 and R3-C1 cover it.",
+     "test": "judgment-screens.spec.ts, the numbered clause cases"
+    },
+    {
+     "id": "records-R3-1",
+     "status": "fixed",
+     "what_changed": "asHeldNow reads the review screen. A value that is not shown is marked as unread once time has passed.",
+     "test": "judgment-stored.spec.ts; employee-guide.spec.js (edit, then reopen on Review)"
+    },
+    {
+     "id": "records-R3-2",
+     "status": "fixed",
+     "what_changed": "Shown as 'Changed since Synforma filled it'; the value is stored in no event and no approval record.",
+     "test": "judgment-stored.spec.ts; employee-guide.spec.js"
+    },
+    {
+     "id": "records-R3-3",
+     "status": "fixed",
+     "what_changed": "A choice built from tabs or buttons is recorded as its field, with the choices before and after; the export leaves them out.",
+     "test": "judgment-stored.spec.ts [records-R3-3]"
+    },
+    {
+     "id": "records-R3-4",
+     "status": "fixed",
+     "what_changed": "The guide notes judgment fields on every screen, with the same test as the runner. The store generalises every address.",
+     "test": "judgment-stored.spec.ts; employee-guide.spec.js (a complaint that repeats the choice)"
+    },
+    {
+     "id": "records-R3-5",
+     "status": "fixed",
+     "what_changed": "Required first-person boxes are planned and shown as statements.",
+     "test": "judgment-bound.spec.ts [records-R3-5]"
+    },
+    {
+     "id": "records-R3-6",
+     "status": "fixed",
+     "what_changed": "The routine run returns the requirements without a field; the Get It Done request states them and names what was left.",
+     "test": "judgment-stored.spec.ts [records-R3-6] covers the run's result. The dialog itself was not opened in a browser for this case."
+    },
+    {
+     "id": "records-R3-7",
+     "status": "fixed",
+     "what_changed": "Such a button gets its own reason ('choose it yourself in the application') and is listed as left.",
+     "test": "judgment-stored.spec.ts [records-R3-7]"
+    },
+    {
+     "id": "records-R3-8",
+     "status": "fixed",
+     "what_changed": "The ledger of the guided run is passed on, so a made-up value keeps its source.",
+     "test": "judgment-stored.spec.ts [records-R3-8]"
+    },
+    {
+     "id": "records-R3-9",
+     "status": "fixed",
+     "what_changed": "Capitals do not matter in the application's text, in keys or in addresses. What remains is listed in OPERATIONS.md.",
+     "test": "judgment-stored.spec.ts [records-R3-9]"
+    },
+    {
+     "id": "records-R3-10",
+     "status": "fixed",
+     "what_changed": "A single step whose last click the application refused ends as failed, with the application's message.",
+     "test": "judgment-stored.spec.ts [records-R3-10]"
+    },
+    {
+     "id": "records-R3-11",
+     "status": "fixed",
+     "what_changed": "The result keeps the reason apart from what was performed.",
+     "test": "judgment-stored.spec.ts [records-R3-11]"
+    },
+    {
+     "id": "records-R3-12",
+     "status": "fixed",
+     "what_changed": "Step titles and requirement texts known before the answer are left as they are.",
+     "test": "judgment-stored.spec.ts [records-R3-12]"
+    },
+    {
+     "id": "records-R3-13",
+     "status": "fixed",
+     "what_changed": "The shown values are passed with the approved control; another value is shown before the click.",
+     "test": "judgment-stored.spec.ts [records-R3-13]"
+    },
+    {
+     "id": "records-R3-14",
+     "status": "fixed",
+     "what_changed": "A case for each of the thirteen, and browser checks for the guide's wiring.",
+     "test": "judgment-stored.spec.ts 14.1 to 14.13; employee-guide.spec.js"
+    }
+   ],
+   "gaps_closed": [
+    "The forms of INV3-1 and INV3-2 with the wrong field beside the real one, also with names no list knows",
+    "The second example of INV-2, in the fake application and in a real document",
+    "Groups and sections of a select or text field in a real document",
+    "A judgment field the updated interface shows on an earlier screen than the plan",
+    "Each requirement flagged alone on the five applications: measured here with 80 runs, not kept as a spec",
+    "One check per judgment stem",
+    "The approval's source for a ticked box, and the requirement for every value an agent entered",
+    "ENGINE.md says when a screen counts as met, what a contradicting review screen means, and which clicks end a record",
+    "With approvals off, a first-person box is asked about",
+    "A person's whole run that left fields names them in the approval",
+    "ENGINE.md and OPERATIONS.md say which writings of a date count, how a typed-over value is treated, when a typed value becomes the person's, the limits of the filter, and that Undo puts no tab choice back",
+    "A disabled field that is a judgment only by its own words is named in the approval",
+    "An answer shown in another writing is no longer said to be refused",
+    "Found while repairing: an answer on a second tab was lost when the run stepped back; an approval on the way to the form stated requirements too early; a field was shown under another field's old name; the words of a next step were put into its date"
+   ],
+   "checks_run": [
+    {
+     "command": "npm run typecheck",
+     "result": "passes"
+    },
+    {
+     "command": "npm run lint",
+     "result": "passes, no warnings"
+    },
+    {
+     "command": "npm run test:unit",
+     "result": "all unit specs pass, including the new judgment-bound (137 checks), judgment-screens and judgment-stored"
+    },
+    {
+     "command": "npm run build",
+     "result": "passes"
+    },
+    {
+     "command": "CHROMIUM_PATH=/opt/pw-browsers/chromium PORT=3102 node scripts/ci/run-e2e.mjs (first full run)",
+     "result": "20 of 21 spec files. decider-browser failed: a list the decision model had placed is now asked about, and the spec's person had no answer for it. The spec was changed."
+    },
+    {
+     "command": "CHROMIUM_PATH=/opt/pw-browsers/chromium PORT=3102 node scripts/ci/run-e2e.mjs (second full run, final code)",
+     "result": "21 of 21 spec files, 754 checks, 28 min. Only docs/OPERATIONS.md changed after it."
+    },
+    {
+     "command": "80 runs over the five applications: both versions, default flags, none, each requirement flagged alone, all flagged",
+     "result": "All complete except the data console. There it stopped with requirement 2 or all five flagged on v1, and with any requirement flagged on v2. Both causes were fixed and have unit cases, but the 80 runs were not repeated afterwards."
+    },
+    {
+     "command": "About 110 one-line mutations against six unit specs",
+     "result": "Four survive: three repeat a check made elsewhere, one only orders a read. One of them (the last-moment Stop) was not singled out. The browser specs were not run against mutants."
+    },
+    {
+     "command": "The reviewers' scripts invention b, c, d, inv and commit a1, a2, a3",
+     "result": "No value of the rules is submitted for a field nobody was asked about"
+    }
+   ],
+   "not_done": [
+    "A flagged requirement whose planned field cannot be found under its new name still stops the run ('not found on the form'), even when the person has answered every other field. I followed point G here.",
+    "A form that moves on by itself and has no Next button cannot be gone through a second time: a field on a screen it has left is named and the run ends.",
+    "A tab that brings up fields is taken for a way to look around, also where the application counts it as a choice. Stated in ENGINE.md.",
+    "A link named like an accepted value is treated as navigation and clicked without a question. That belongs to the vocabulary task.",
+    "The 80 flagged runs on the five applications were not repeated after the last fixes.",
+    "docs/review/judgment-round-2.md and judgment-round-3.md are still in the branch and have to be removed before the merge."
+   ],
+   "specs_changed_by_design": [
+    "judgment.spec.ts and judgment-rules.spec.ts: routine fields on a form that needs a judgment are now bound to a requirement, or expected to be asked about. Checks of the clear-field test were replaced by section U checks.",
+    "judgment-rules.spec.ts: a value the form already holds in a field no requirement asks for is asked about (before: no question)",
+    "judgment-rules.spec.ts: judgmentAnsweredBy reads each field alone, so the expected lists for the data console and the assistant are wider",
+    "fixtures/judgment.js: the CRM person also gives name, amount, close date and, for a recorded workflow, the stage. A person for the assistant is new.",
+    "targets.spec.js: fields per question are 3,2 for the CRM, 2,1 and 1,2,1 for the assistant, none for the other three",
+    "engine.spec.js: without a person the run ends on the first screen; with that screen answered it stops in front of the commit. With every requirement flagged there are two questions (3 and 9 fields).",
+    "epics.spec.js: the person answers the first screen, also in the contested run. Get It Done gets the person's own entries.",
+    "demo-judgment, demo-advanced and demo-trust specs: a question for the first screen and five values decided by the person",
+    "demo-judgment.spec.js, requirement without a field: the decision timeline is bound to its requirement and no longer asked about",
+    "decider-browser.spec.js: the renamed field is filled for a requirement, and the list the model placed is answered by the person",
+    "employee.spec.js and employee-guide.spec.js: 'Do this step for me' and Get It Done leave the amount and the date. The person fills them first, and five fields are left instead of two.",
+    "judgment-forms.spec.js: the field behind the third tab is answered by the person",
+    "run-e2e.mjs: expected minutes of demo-judgment and judgment-forms raised, for the CI shards"
+   ]
+  }
  }
 ]
