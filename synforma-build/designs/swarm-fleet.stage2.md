@@ -1,8 +1,9 @@
 # Stage 2: the fleet
 
 Written on 1 January 2027. Follows `swarm.md` (the direction) and `swarm-runtime.core.md` (the runtime, built and
-reviewed three times, on `claude/swarm-runtime` and merged into the integration line). Base: the integration line with
-the judgment rule and the planning ensemble's wiring merged. (That means through section X of
+reviewed three times, on `claude/swarm-runtime` and merged into the integration line) and `discovery-shield.md` (the
+shield, which is the first part of this stage). Base: the integration line with the judgment rule, the planning
+ensemble's wiring and the vocabulary pass (the reader of control names) merged. (That means through section X of
 `review/z-judgment-repair.md`: on every form an agent enters only what the plan binds, a default run has a person in
 it, and a box on the commit screen is ticked by the person in the approval. And it means the one function through
 which every run of a program's workflow goes, and a program that has open questions from its readers or none.)
@@ -26,7 +27,17 @@ After this stage:
 - the person sees the agents while they work, what each spent and what was refused, and a comparison of two stored
   runs that states times and counts and nothing else.
 
-Everything works with no model keys. No agent of a swarm submits anything.
+Everything works with no model keys. No agent of a swarm submits anything, and that no longer rests on reading
+names: while an agent explores, the application in its frame can write nothing that outlives the exploration
+(`discovery-shield.md`).
+
+## 0. The shield comes first
+
+Built by the first agent of this stage, from `discovery-shield.md`: storage kept in the page, requests that are
+not reads refused, the application's stored state compared before and after, and what a tried control did
+recorded on the map, where it adds care to a run. Mission Control's own discovery runs behind it too. Everything
+below builds on it: every frame of the pool is shielded from the moment it exists, and an explorer never works in
+a frame that is not.
 
 ## 1. A plan is checked against a fresh map, not performed
 
@@ -94,13 +105,11 @@ export function checkPlan(input: { programId: string; workflow: Workflow; states
   title. It gives each creation 15 seconds and fails it after that, never returns a frame twice, and removes a frame
   on `dispose`.
 - While a swarm runs, focus that lands in a pool frame is put back where it was.
-- A driver for an agent of a swarm is closed the other way round from a list of what is dangerous. It performs a
-  click only on a control that the reader of control names, as it is on the base, puts in a class discovery may
-  try (a step forward, a way out, an opening). Every other click is refused before it happens: a commit, a
-  destructive control, an agreement in a dialog, and a control the reader does not know, alike. It turns no switch
-  and ticks no box outside a form (one takes effect at once in every frame of that application). Discovery already
-  tries only what the reader allows; this is the same word asked a second time, in the driver, for code that may
-  come later, and it gets stricter by itself when the reader does.
+- A driver for an agent of a swarm asks the reader a second time, and it is closed the other way round from a
+  list of what is dangerous. It performs a click only on a control that discovery itself may try by the reader of
+  control names as it is on the base; every other click is refused before it happens. It turns no switch and
+  ticks no box outside a form. The shield is what keeps an application from being changed; this is the driver's
+  own word on top of it, for code that may come later, and it gets stricter by itself when the reader does.
 
 ## 3. The agents
 
@@ -236,7 +245,7 @@ Browser:
 - The runtime's rules (`swarm-runtime.core.md`).
 - The engine stays free of the practice applications' names; the practice applications import nothing from it.
 
-## What was changed on 1 January at 17:17 UTC, before the build
+## What was changed on 1 January at 17:17 UTC, before the build, and at 17:24
 
 1. **The second barrier was a list of what is dangerous** (a commit, a switch outside a form). A control named
    like a step forward that submits is on no such list. It now says what an agent's driver may click, in the
@@ -247,9 +256,15 @@ Browser:
    now says what is kept and that no value is.
 4. **A missing control and a dispute between readers are different things** with the same status. The brief says
    which is which, and the list shows both.
+5. **(17:24) "No agent of a swarm submits anything" rested on reading names.** The first builder of the vocabulary
+   pass measured what discovery tries: menu items are tried unless their name holds a known word for a commit or
+   something destructive, so "Rotate key" and "Mark as nurturing" are tried, and only the way the practice
+   applications are built keeps that harmless. Before this stage sends several agents to discover at once, discovery
+   goes behind a shield (`discovery-shield.md`, section 0). The stage has four builders now, the shield first, and
+   its base includes the vocabulary pass.
 
 ## Documents
 
-docs/ENGINE.md (the plan check, the fleet, what a check leaves behind), docs/ARCHITECTURE.md (frames in the
+docs/ENGINE.md (the shield and what it does not cover, the plan check, the fleet, what a check leaves behind), docs/ARCHITECTURE.md (frames in the
 background; the new page), docs/OPERATIONS.md (the specs; what a hidden tab does to timers and why a run in one is
 marked as not comparable), README.

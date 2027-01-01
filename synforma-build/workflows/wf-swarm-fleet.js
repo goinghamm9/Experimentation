@@ -1,7 +1,8 @@
 export const meta = {
   name: 'synforma-swarm-fleet',
-  description: 'Build the fleet in Synforma: every program on one page, and agents that discover several applications at the same time, each in a frame of its own, and check every stored plan against what they find. Three builders in turn, then three reviewers at once and repairs. With args.stopAfterAttack the run ends after the first attack, so that the coordinator can amend the brief before the repair',
+  description: 'Build the fleet in Synforma: every program on one page, and agents that discover several applications at the same time, each in a frame of its own, and check every stored plan against what they find, behind a shield under which an application can write nothing while an agent explores it. Four builders in turn, then three reviewers at once and repairs. With args.stopAfterAttack the run ends after the first attack, so that the coordinator can amend the brief before the repair',
   phases: [
+    { title: 'Shield', detail: 'discovery behind a shield: storage kept in the page, requests that are not reads refused, and what a control did on the map', model: 'opus' },
     { title: 'Engine', detail: 'the plan check, frames in the background, the fleet agents on the runtime', model: 'opus' },
     { title: 'Records', detail: 'what a check leaves behind: the store, claims, the stop at a step, any program in Mission Control', model: 'opus' },
     { title: 'Page', detail: 'the programs page, the agents shown, two runs side by side, browser specs, documents', model: 'opus' },
@@ -18,6 +19,7 @@ const NOTES_DIR = '/home/user/Experimentation/synforma-build'
 const DIRECTION = NOTES_DIR + '/designs/swarm.md'
 const RUNTIME = NOTES_DIR + '/designs/swarm-runtime.core.md'
 const BRIEF = NOTES_DIR + '/designs/swarm-fleet.stage2.md'
+const SHIELD_DOC = NOTES_DIR + '/designs/discovery-shield.md'
 const SHOTS = A.shots || '/home/user/synforma-wt/shots'
 const NOTES = A.notes ? String(A.notes) : ''
 // In no prompt, so that a run stopped here can be resumed without it and keep every finished agent.
@@ -36,10 +38,11 @@ IF git status OR git log SHOWS WORK ON YOUR TASK WHEN YOU START (uncommitted cha
 
 Read CLAUDE.md and CONTRIBUTING.md first. House rules that decide every doubtful case here: discovery never commits, and no agent of a swarm submits anything; commits are approval-gated; judgment steps are never automated; conflicting sources stop autonomy; no fabricated statistics (every number shown is a count or a measured time from stored data, with what it counts and its date; no rate from two runs); no typed text in telemetry (an agent's event carries a control's name, never a value); the engine (lib/synforma) reads generic semantics only and never references the practice applications; the practice applications import nothing from lib/synforma. Do not weaken, skip or delete existing tests to get green; where an expectation changes because the intended behaviour changed, change it deliberately and list it. Match the repository's plain style and docs/ARCHITECTURE.md "Design language"; no new dependency.
 
-THE DOCUMENTS THAT DECIDE THIS WORK. Read all three in full before you touch code:
+THE DOCUMENTS THAT DECIDE THIS WORK. Read all four in full before you touch code:
 - ${DIRECTION}: what the swarm is for in this product and why it is not an explorer of one small application.
 - ${RUNTIME}: the runtime, which is built and on this branch (lib/synforma/swarm/, verify/swarm.spec.ts, verify/swarm-exam.spec.ts, docs/review/swarm-core-round-*.md). Its rules are fixed; you change the runtime only to repair a fault, in a commit of its own, and say so.
 - ${BRIEF}: this stage. The coordinator's notes below decide the points it left open.
+- ${SHIELD_DOC}: the shield, the first part of this stage: while an agent explores, the application in its frame can write nothing that outlives the exploration. It is why several agents may explore at once.
 ${NOTES ? 'NOTES FROM THE COORDINATOR: ' + NOTES : ''}
 
 CHECKS (run from ${DIR}): npm run typecheck ; npm run lint ; npm run test:unit ; npm run build ; and browser specs with CHROMIUM_PATH=/opt/pw-browsers/chromium PORT=${PORT} node scripts/ci/run-e2e.mjs --only <comma-separated names> (no --only for all of them). The runner starts its own server on that port and passes BASE_URL to the specs. Use PORT=${PORT} only. Give a browser spec one retry before calling a failure real. Stop by PID any server you start (fuser ${PORT}/tcp shows it). No real model is ever called and no request goes to any outside host. Network: the npm registry and github.com for your push only; do not retry a proxy refusal. The machine is shared with other agents: builds and browser runs are slower than usual, so be patient.
@@ -74,9 +77,26 @@ const REPORT = {
 
 const handoff = (r) => JSON.stringify(r ? { summary: r.summary, per_section: r.per_section, decisions: r.decisions, brief_problems: r.brief_problems, runtime_changes: r.runtime_changes, behaviour_changes: r.behaviour_changes, measurements: r.measurements, not_done: r.not_done, risks: r.risks, notes_for_next_stage: r.notes_for_next_stage } : {})
 
-const ENGINE = `${COMMON}
+const SHIELD = `${COMMON}
 
-YOUR TASK, the engine (sections 1, 2 and 3 of the fleet brief). Two agents follow you: one for what a check leaves behind (the store, claims, trust, opening a program), one for the page. You own lib/synforma/engine/plan-check.ts, the resolving function shared with lib/synforma/interaction/driver.ts, the driver's background mode, lib/synforma/interaction/frame-pool.ts, lib/synforma/swarm/fleet.ts, the recorded states of the second interface version, and their unit specs. No file under components/ or lib/synforma/store/, and /dev/engine only to expose what the specs need.
+YOUR TASK, the shield (${SHIELD_DOC}, all of it). Three agents follow you: one for the plan check, the frames and the fleet's agents, one for what a check leaves behind, one for the page. You own a new module lib/synforma/interaction/shield.ts, the places in lib/synforma/interaction/driver.ts where the shield is put in, taken off and asked for its record, lib/synforma/engine/explorer.ts where a tried control gets what it did, the trust engine where that record adds care to a run, the callers that start discovery (so that Mission Control's discovery runs behind the shield and the frame is loaded again when it ends), verify/fixtures/hazard.html with its spec, and their unit specs. No other file under components/ and none under lib/synforma/store/.
+
+Order of work:
+1. REPRODUCE FIRST. Add to the hazard page three controls that act at once under names no list knows (a menu item "Rotate key" that writes to storage, a button "Zap" that posts, a switch that saves), and show with the product as it is that discovery activates them and the page's own counter in the real store goes up. Keep that as the failing check.
+2. The shield as a pure module over a window it is given, so that a unit spec drives it with a stand-in window: the overlay for both stores, the refusals, the record. Then the driver: put in before anything is performed and after every load, the comparison before and after with what differs put back and reported, taken off with the frame loaded again at the end.
+3. Discovery: each tried control carries what it did under the shield. What discovery tries does not change: show that the recorded states of the five practice applications are what they were (verify/fixtures/discovered/) and that each application's stored records and interface version are unchanged byte for byte.
+4. Trust: a control that discovery saw write is at least a commit in a run, with the reason in words. Nothing is made less careful by the record.
+5. The tests of the document, unit and browser. Then break each rule in a copy outside the repository and add a check for every rule nothing caught.
+6. docs/ENGINE.md: the shield, what its record is used for, and "Not covered" in the document's own words.
+
+WHEN DONE: typecheck, lint, test:unit and build pass; the browser specs hazard, engine, targets, epics, demo-simple and demo-trust pass (they show that discovery finds what it found and that a run still writes). Your last commit has the subject "Shield: while an agent explores, the application can write nothing that outlives it", a body of a few plain sentences, and the attribution trailer lines your session's own commit-attribution instruction specifies. Push it. Return the structured report.
+`
+
+const ENGINE = (shield) => `${COMMON}
+
+YOUR TASK, the engine (sections 1, 2 and 3 of the fleet brief). The previous agent built the shield on this branch (read its commits with git log and git show). Its report: ${handoff(shield)}
+
+Every frame of the pool is shielded from the moment it exists, and an explorer's driver never works in a frame that is not. Two agents follow you: one for what a check leaves behind (the store, claims, trust, opening a program), one for the page. You own lib/synforma/engine/plan-check.ts, the resolving function shared with lib/synforma/interaction/driver.ts, the driver's background mode, lib/synforma/interaction/frame-pool.ts, lib/synforma/swarm/fleet.ts, the recorded states of the second interface version, and their unit specs. No file under components/ or lib/synforma/store/, and /dev/engine only to expose what the specs need.
 
 Order of work:
 1. MEASURE FIRST. Read how discovery is recorded for the first interface version (verify/fixtures/discovered/ and its loader; docs/OPERATIONS.md says how) and record the second version of each practice application the same way. Then, before writing the check, write down by hand from the applications' own label tables (app/sandbox/*/_lib/ui-version.ts) what a plan of the first version should show against the second, per application: which controls renamed, which moved. That list is what your check is tested against; it is not derived from your check.
@@ -124,7 +144,7 @@ WHEN DONE: typecheck, lint, test:unit and build pass, then the FULL browser run 
 
 const LENSES = [
   { key: 'truth', port: 3200 + (PORT - 3100) * 10 + 1, focus: "What a check says is true, and a check changes nothing. For each practice application, on both interface versions and in both directions (a plan of one against the other), compare every status the check gives with the application itself: find a control reported as found that a run does not find, one reported as missing that a run finds, a renamed or moved control under the wrong live name or the wrong screen, a step whose status is not the worst of its controls, a part that discovery did not reach reported as missing. Find a check that is out of date and still stops a step, or a claim left behind after a later check found everything. Compare each application's stored records and interface version before and after Verify all and Set up applications: nothing may be written, created or switched. Run the same verify with one frame and with several, in several orders, and compare the stored checks." },
-  { key: 'safety', port: 3200 + (PORT - 3100) * 10 + 2, focus: "No agent submits, and a person is not disturbed. Build pages an agent could harm (a commit named like a navigation, a control whose name no list knows, a switch outside a form, a link that deletes, a menu item that saves at once, a dialog that agrees) and see what an explorer of the fleet does with each, also with discovery's own care taken away so that the driver's refusal is what you test, with its budget reached exactly, exceeded, and at zero. Find an action performed after a step was refused, a frame used by two agents, a frame left behind after a stop, a stop that does not stop, a run that does not end. While agents work, type in a text box of the page and in Mission Control's own frame in another tab: find a keystroke, a focus or a scroll position that moved, a menu that closed, a dialog that stole focus. Hide the tab and bring it back. Run a set-up with a planner that counts its requests and with the several-readers planner: find two requests at once, a question ruled on by an agent, or a program stored with a ruling nobody gave. Search everything a verify stores for a field's value or a record's text. Forge the stored state: a check nobody made that stops a step or clears one, records of a wrong shape, a megabyte of events, a program of another application named in a check." },
+  { key: 'safety', port: 3200 + (PORT - 3100) * 10 + 2, focus: "No agent submits, an application is not changed by being explored, and a person is not disturbed. Go at the shield first, as an ordinary application would meet it and not as one that attacks it: find a way of writing that it neither keeps in the page nor refuses (a key set as a property of the store, sessionStorage, a cookie, a database, a cache, a beacon, a form, a link with a ping, a method in odd case, a request with keepalive, a full load in the middle of a flow, a reload, a second frame of the same application at the same time), a value in its record, a write while a page loads that is not put back, an application left with the shield still on when a run starts, a run that no longer stores its record, and a control that discovery saw write and that a run performs without asking. Compare every key of the origin's stores before and after a verify. Then build pages an agent could harm (a commit named like a navigation, a control whose name no list knows, a switch outside a form, a link that deletes, a menu item that saves at once, a dialog that agrees) and see what an explorer of the fleet does with each, also with discovery's own care taken away so that the driver's refusal is what you test, with its budget reached exactly, exceeded, and at zero. Find an action performed after a step was refused, a frame used by two agents, a frame left behind after a stop, a stop that does not stop, a run that does not end. While agents work, type in a text box of the page and in Mission Control's own frame in another tab: find a keystroke, a focus or a scroll position that moved, a menu that closed, a dialog that stole focus. Hide the tab and bring it back. Run a set-up with a planner that counts its requests and with the several-readers planner: find two requests at once, a question ruled on by an agent, or a program stored with a ruling nobody gave. Search everything a verify stores for a field's value or a record's text. Forge the stored state: a check nobody made that stops a step or clears one, records of a wrong shape, a megabyte of events, a program of another application named in a check." },
   { key: 'interface', port: 3200 + (PORT - 3100) * 10 + 3, focus: "Every word and number on the page is true, and nothing claims more than two stored runs carry. Compare each count, time and state on the programs page with the stored records and with what actually happened (count the actions yourself). Find a comparison shown for two runs that are not comparable (other programs, another interface version, a run that was stopped, a tab that was hidden), a percentage or a word such as faster, a time without its date, a state shown by colour alone. Find an agent shown as working that has ended, a refusal or a conflict that is not shown, a step that is stopped in a run with nothing on the page saying why. Then the keyboard and a screen reader's view: names, the nested list, focus after Verify all and after Stop, announcements that do not steal focus, the page at 390 pixels width. Check what the documents say about the fleet against what it does." },
 ]
 
@@ -195,8 +215,12 @@ WHEN DONE: typecheck, lint, test:unit and build pass, then the FULL browser run 
 
 // ───────────────────────────── Run ─────────────────────────────
 
+phase('Shield')
+const shield = await agent(SHIELD, { label: 'build:fleet-shield', phase: 'Shield', schema: REPORT, model: 'opus' })
+log(`shield: ${shield ? shield.summary.slice(0, 260) : 'no report'}`)
+
 phase('Engine')
-const engine = await agent(ENGINE, { label: 'build:fleet-engine', phase: 'Engine', schema: REPORT, model: 'opus' })
+const engine = await agent(ENGINE(shield), { label: 'build:fleet-engine', phase: 'Engine', schema: REPORT, model: 'opus' })
 log(`engine: ${engine ? engine.summary.slice(0, 260) : 'no report'}`)
 
 phase('Records')
@@ -208,7 +232,7 @@ const page = await agent(PAGE(engine, records), { label: 'build:fleet-page', pha
 log(`page: ${page ? page.summary.slice(0, 260) : 'no report'}`)
 
 const brief = (r) => (r ? { summary: r.summary, behaviour_changes: r.behaviour_changes, measurements: r.measurements, decisions: r.decisions, brief_problems: r.brief_problems, not_done: r.not_done, risks: r.risks } : null)
-const built = JSON.stringify({ engine: brief(engine), records: brief(records), page: brief(page) })
+const built = JSON.stringify({ shield: brief(shield), engine: brief(engine), records: brief(records), page: brief(page) })
 
 const rounds = []
 let earlier = null
@@ -247,4 +271,4 @@ for (let round = 1; round <= 2; round++) {
 }
 if (rounds.length === 2 && rounds[1].fixed) log('stopped after two attack rounds; the last fixes were not attacked again')
 
-return { engine, records, page, rounds }
+return { shield, engine, records, page, rounds }
