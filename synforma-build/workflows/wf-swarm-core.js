@@ -32,6 +32,8 @@ WORKING COPY: ${w.dir} (a git worktree on branch ${w.branch}, dependencies insta
 
 COMMIT AND PUSH AS YOU GO. This machine can be replaced without warning, and whatever is not pushed is lost: that has happened once on this very work. Commit a coherent state at least every 30 minutes of work and at every green checkpoint, and after EVERY commit run: git push origin HEAD:refs/heads/${w.branch}. Several commits are fine; the commit named under WHEN DONE is your last one. Push only that branch; never force-push.
 
+THROWAWAY FILES (scripts, private copies, outputs) go into a directory this task names, or into one of your own that you make with mktemp -d /tmp/synforma-XXXXXX and use for everything. Never write into, clean up or delete a directory under /tmp that you did not create, and never use the session's shared scratch directory: other agents work on this machine at the same time, and one of them lost files to another that way.
+
 IF git status OR git log SHOWS WORK ON YOUR TASK WHEN YOU START (uncommitted changes, or commits beyond the base that are marked as work in progress): an earlier agent with this same task was cut off. Read what it left, keep what is sound, and continue from there instead of starting again.
 
 Read CLAUDE.md and CONTRIBUTING.md first. House rules: discovery never commits; commits are approval-gated; judgment steps are never automated; conflicting sources stop autonomy; the engine (lib/synforma) reads generic semantics only and never references sandbox ids or classes; no fabricated statistics; no typed text in telemetry. Do not weaken, skip or delete existing tests to get green. Match the repository's plain style: short comments that say why, no decorative language, no new dependency.

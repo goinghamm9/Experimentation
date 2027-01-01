@@ -32,7 +32,7 @@ Added at 00:55 the same day, after the first repair had started, so these two ar
 10. **An empty plan of reference stays empty.** Where the rules place nothing, no hint is kept in this stage
     ("What is in force").
 
-Added at 01:05, after the first repair reported (`docs/review/ensemble-core-round-1.md` and the repair's commit). It
+Added at 01:00, after the first repair reported (`docs/review/ensemble-core-round-1.md` and the repair's commit). It
 followed the amended text and showed where that text leaves a person without a way forward. For the second round:
 
 11. **What a hint may not do by itself, a person may allow.** A hint that would change what the commit step fills,
