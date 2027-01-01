@@ -39,7 +39,9 @@ First written 31 December 2026, about 20:30 UTC, after the machine was replaced.
   (`wf-ensemble-wiring.js`); (2) the fleet (`wf-swarm-fleet.js`) with source or ask (`wf-source-or-ask.js`, briefed
   in `designs/source-or-ask.stage1.md`); (3) the two-way guide (`wf-adaptive-guide.js`) with self-improvement
   (`wf-self-improvement.js`). Source or ask comes before the guide because the guide shares its question and its
-  list of what a person keeps.
+  list of what a person keeps. Self-improvement comes after source or ask as well: its test set plays a person, and
+  its brief was amended on 1 January for the judgment rule (a person in every task, what an alias may not do, the
+  text module's caches).
 - **Every queued script can stop after its first attack** (`stopAfterAttack: true` in the arguments, in no prompt):
   the coordinator reads the findings and the sentences the reviewers found unclear, amends the brief, and resumes
   without the flag. Launch every stage that way. On the night of 1 January the two running repairs had to be stopped

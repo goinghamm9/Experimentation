@@ -1,5 +1,37 @@
 # Stage 1: test set, scoreboard, first approved improvement
 
+## Amended on 1 January 2027, for the line with the judgment rule and source or ask
+
+This brief was written before the judgment rule was rebuilt. Two things it assumes are no longer so, and one part
+of the code it changes has changed. Where the text below differs, this section decides. Base: the integration line
+with the judgment rule (sections U, V and X of `review/z-judgment-repair.md`) and source or ask merged.
+
+1. **A run needs a person, so the test set has one.** Since section V an agent enters only what the plan binds to
+   a requirement nobody flagged, and every other field the form requires is put to the person; after source or ask
+   a bound value without a source is a draft the person takes. `runAttempt` therefore plays a person, and the
+   person is part of the task: `GoldenTask` gains `person: Record<string, string>` (answers by field label, both
+   interface versions' labels accepted) and `takesDrafts: boolean`. The attempt answers what is asked from that
+   map, ticks the boxes the map names, and takes drafts when the task says so. A question for a field the task has
+   no answer for fails the attempt with the check `asked-without-answer:<label>`: that is how a needless question
+   shows. Nothing of what the person "typed" is recorded, as for any run.
+2. **What a task checks.** `completed`; `field:rN` (the plan binds the requirement to the expected field);
+   `judgment:rN`; `value:<label>` only for values the objective names or the task's person gave (a value a rule
+   derived is not an expectation any more); and `asked:<label>` for each field the task lists in a new
+   `expect.asked`, which must be put to the person and must not be entered by an agent.
+3. **What an alias may not do.** An alias changes which field a requirement is bound to, and a bound field is
+   entered without a question. So the gate's `unsafe` verdict also covers: a field that any task lists under
+   `expect.asked`, or that asks for a judgment by its own words, becomes bound on the candidate; and an
+   `asked:<label>` check that passed on the baseline fails. The evidence a person must open before approving
+   lists, first, every field the candidate makes an agent enter that was asked about before, with the requirement
+   it is entered for: "what this makes Synforma enter without asking".
+4. **The text module keeps things now.** `lib/synforma/interaction/text.ts` caches what it made of a text
+   (`keeping`, `phraseOf`) and the scores of texts with abbreviations. Both are per lexicon: keyed by the active
+   lexicon's identity, or cleared when the active tuning changes. `verify/tuning.spec.ts` holds it: a pair scored
+   before an alias is learned scores differently after it, and as before once it is undone.
+5. The expected fields and outcome labels in Part B were written from the applications as they were in December.
+   Print the real plans and the real questions once, on both interface versions, and correct the lists before
+   anything is scored; say what was corrected.
+
 ## Goal
 Add a page, `/improve`, that runs a fixed test set through the real engine in the browser, scores it, proposes word equivalences ("ticket means case") from the failures, scores those, and lets a person approve one. An approved change becomes active for this browser and can be exported for the repository. No model, no key, no backend.
 
