@@ -1,7 +1,7 @@
 # State of the Synforma enhancement work
 
 First written 31 December 2026, about 20:30 UTC, after the machine was replaced. Brought up to date on 1 January at
-00:45 UTC.
+01:00 UTC.
 
 ## What exists (pushed to goinghamm9/synforma)
 
@@ -11,7 +11,8 @@ First written 31 December 2026, about 20:30 UTC, after the machine was replaced.
 | `claude/planner-routes-trust-fixes` (draft pull request 29) | `d06e8a8` | planner fixes, guarded model routes, trust vocabulary, runner fixes (approval bound to the live control, a check right before the click, evidence with its route, a truthful ledger and Undo), the planner time limit | CI green; 946 unit checks, 19 browser spec files |
 | `claude/model-mesh` (draft pull request 30, based on 29) | `6d1ce90` | a model per planner job, named open-model endpoints, the model matrix in Settings, model activity | CI green; model-mesh.spec has 230 checks |
 | `claude/judgment-fix` (based on 29) | moving | the judgment rule in its second-pass form; three builders in turn, then three reviewers | workflow `wf-judgment-rule.js`, run `wf_002ccbf7-097`. At 00:45 the engine and Mission Control builders had finished (full browser run 20 of 20 files, 670 checks, on `d85c928`) and the records builder was working |
-| `claude/planner-model-reading` (based on 29) | `942b442` | the single-model planner's merge: what the rules plan with stays the rules' own (`review/z-model-reading.md`) | typecheck, lint and all unit specs pass; 15 new checks, 6 of them fail on the old merge; one independent reviewer running |
+| `claude/planner-model-reading` (based on 29) | `b15e4b3` | the single-model planner: what the rules plan with stays the rules' own, and a mapping moves its own requirement and nothing else (`review/z-model-reading.md`) | typecheck, lint and all unit specs pass; 67 checks in the planner spec; reviewed by one independent agent, whose six findings are fixed; its generator (36,000 cases) shows only the decided exemption. The full browser run has not been run on it |
+| `claude/swarm-runtime` and `-a`, `-b`, `-c`, `-exam` (based on 30) | `6d1ce90` | nothing yet: working copies for the swarm runtime competition | to be launched with `wf-swarm-core.js` and `stopAfterAttack` when a workflow slot frees |
 | `claude/agent-connections` (based on 29) | `f91b525` | the action gate, an MCP endpoint with three rule-based tools behind a token, the Settings section | two review rounds, 51 demonstrated problems repaired (two partly); the second repair not attacked; see `review/agent-connections-rounds.md` |
 | `claude/planning-ensemble` and `-a`, `-b`, `-c`, `-exam` (based on 30) | moving | the ensemble core: candidate B won a three-way competition (all three passed all 255 hidden cases; the judge wrote 21 more where they differed and grafted 13 changes) | workflow `wf-ensemble-core.js`, run `wf_634ab693-700`. Review round 1 found 29 problems, 5 critical, most of them contradictions in the brief. The brief was amended at 00:20 and the fixer restarted on it at 00:25 (the run was stopped and resumed; finished agents came from the cache) |
 | `claude/snapshots/<working copy>` | moving | safety copies of uncommitted work, pushed every ten minutes; never merged, deleted when the work has landed | |
@@ -32,6 +33,14 @@ First written 31 December 2026, about 20:30 UTC, after the machine was replaced.
   requirement. The engine's write guard (the judgment rule) is what keeps an agent from entering such a value. The
   plan view should say it; to be checked when the judgment rule has landed.
 - **Agent connections has no pull request.** None was asked for. The branch is complete as stage 1.
+- **The swarm was reworked** (`designs/swarm.md`): it verifies stored plans against the applications as they are,
+  by discovering again and grounding every planned action. The runner cannot rehearse a plan without effect, and
+  with the judgment rule an agent cannot pass a required judgment field, so a plan is not verified by performing it.
+- **The "simulated users" submit for real** in the practice application (`commits: "auto"`, no trust gate), and
+  count towards the rate shown as simulation. Known from the source map of 1 January; to be looked at with the
+  adaptive guide and the fleet.
+- **`needsJudgment` does not flag "Approved by" or "A named approver".** For the vocabulary pass and the review of
+  the judgment rule.
 - A snapshot loop cannot run without end: the platform stops a background command after two hours and asks that an
   endless one is not restarted. A run of eleven rounds ends by itself and is started again at each check-in.
 
@@ -119,6 +128,10 @@ First written 31 December 2026, about 20:30 UTC, after the machine was replaced.
   reviewer with a long list. Reviewers must not rebuild; each gets its own port.
 - Reviewers who break one rule at a time in a private copy show which rules no test holds in place.
 - A single builder with a long rule produced 26 holes. A rule has to be turned into a few structural causes first.
+- A fix is attacked by an agent that is given the claim and not the reasoning. The reviewer of the planner merge
+  found that the claim, as worded, was false for the half of the planner the fix had not touched.
+- A workflow that may need the coordinator's decision in the middle takes a flag that is in no prompt
+  (`stopAfterAttack`), ends early, and is resumed without it: every finished agent comes from the cache.
 - A hidden examination written from the brief cannot find a fault of the brief. Reviewers who compare the result
   end to end with the rules alone can. When they report that the brief contradicts itself, the brief is amended
   before the repair starts: a workflow's agents take no messages, so the run is stopped and resumed with
