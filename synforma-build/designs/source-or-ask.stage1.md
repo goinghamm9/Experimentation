@@ -151,7 +151,8 @@ Browser:
 
 - Each default objective on both interface versions runs to its approval with a person who answers what is asked,
   and the approval shows a source for every value.
-- The CRM from a lead: Opportunity name and Amount come from the application and are not asked.
+- The CRM from a lead: Opportunity name comes from the application and is not asked; Amount and Expected close
+  date are.
 - A second run after standing values were set asks fewer fields; removing one makes the next run ask again.
 - Get It Done on each application leaves what has no source and says so; nothing is submitted with a made-up value
   (compare what the application stored with what the run's records say was entered and from where).
