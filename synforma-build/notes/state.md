@@ -355,14 +355,41 @@ workflows:
   `claude/name-reader`, port 3110. Three builders (the reader of control names; the agent gate on it; the judgment
   words, where much is already done), then three reviewers; it stops after the first attack.
 
-Waiting for a slot, in this order: the fleet (after the wiring's repair, because both change how a run is
-started), a short point fix for the two naming limits of the judgment rule (a choice of toggle buttons is named
-by the nearest heading, and takes the name of a fieldset or labelled group it stands in), source or ask, the
-two-way guide, self-improvement.
+Waiting for a slot: see "The order from here" under 17:06 below.
 
-The swarm's second stage is briefed and scripted (`designs/swarm-fleet.stage2.md`, `workflows/wf-swarm-fleet.js`):
-to launch on a working copy `fleet`, branch `claude/swarm-fleet`, from `claude/enhanced` once the judgment rule is
-merged (it changes the driver, the store and the session code the fleet touches).
+**17:06 to 17:25, the next two stages' briefs read once more before they are built, and one thing found.**
+While both workflows ran, the coordinator read the briefs of the fleet and of source or ask against the lesson of
+the judgment rule's four rounds (a rule that lets something happen because a name was recognised is gone around;
+say what may happen and refuse the rest), and against the code as it is now.
+
+- **Source or ask** (`designs/source-or-ask.stage1.md`, rewritten; its last section lists the five changes). A
+  requirement names a value only when every one of its words is accounted for; the record and the examples
+  Synforma seeds in the work context give suggestions and are no source; a standing value is an entry of the
+  work context a person wrote, entered only under the field's exact name (today `contextKeyFor` matches by a
+  share of like words, 0.6: a score that lets a value in); drafts come from three places and no model or rule
+  composes one; the write function takes the source. By the coordinator's reading two values in all five default
+  objectives are then entered by an agent alone on a first run ("The material group Office equipment selected",
+  "Row level security enabled"); the rest is asked, with a draft where there is one.
+- **The fleet** (`designs/swarm-fleet.stage2.md`): an agent's driver says what it may click; a set-up plans one
+  application at a time; a stored check holds no value; a missing control is told apart from a dispute.
+- **Found: "discovery never commits" rests on a list of known harms.** The vocabulary pass's first builder
+  (`e15ddad`, report in `review/name-reader-builder-1.json`) measured what discovery tries. A menu item is tried
+  unless its name holds a known word for a commit or something destructive: "Rotate key", "Mark as nurturing",
+  "Duplicate project" are tried, and only the way the practice applications are built keeps that harmless.
+  Decided: discovery goes behind a shield under which an application can write nothing that outlives the
+  exploration (`designs/discovery-shield.md`): storage kept in the page, requests that are not reads refused, the
+  stored state compared before and after, and what a control did recorded, where it adds care to a run. It is the
+  first of four builders of the fleet stage now.
+- **Four decisions for the vocabulary pass's repair** (`review/z-vocabulary.md`, "Decided on 1 January at
+  17:22"): agreement in a dialog asks whatever the title says; a number with a sign is not a plain number; a form
+  that a dialog covers is still read before a consequential click; discovery's care with menu items is stated as
+  a limit until the shield exists.
+
+**The order from here.** Running: the wiring's repair, and the vocabulary pass (second builder). When both have
+landed on `claude/enhanced` (each through the staging branch with a full check), the fleet and source or ask
+start as the second pair, each with `stopAfterAttack`; both briefs name that base and tell their first agent to
+stop if a part is missing. Section Y of the judgment rule (a choice of buttons has a name) is built after the
+vocabulary pass, as a point fix, when a slot is free. Then the two-way guide and self-improvement.
 
 ## Ports and places
 Builders use one port per working copy (3100 upward); a reviewer panel uses `3200 + (port - 3100) * 10 + 1..3`.
