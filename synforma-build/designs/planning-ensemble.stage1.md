@@ -32,6 +32,18 @@ Added at 00:55 the same day, after the first repair had started, so these two ar
 10. **An empty plan of reference stays empty.** Where the rules place nothing, no hint is kept in this stage
     ("What is in force").
 
+Added at 01:05, after the first repair reported (`docs/review/ensemble-core-round-1.md` and the repair's commit). It
+followed the amended text and showed where that text leaves a person without a way forward. For the second round:
+
+11. **What a hint may not do by itself, a person may allow.** A hint that would change what the commit step fills,
+    or have a requirement filled with less care, is not applied, and its item becomes a dispute the person can rule
+    on (rules 5 and 6 of the procedure). On a form of one page every filling is in the commit step, so without this
+    no reader could ever place anything there and nobody could be asked.
+12. Within the commit step too: a hint that moves a requirement from one of its fields to another is such a hint.
+13. A call record keeps `attempts` when it is a whole number from 1 to 5.
+14. An item is in `rulingsIgnored` only when no ruling for it is in force.
+15. A mapping job plans at most 30 times for rulings and hints together.
+
 ## Goal
 
 Today one reader plans: the rules, or the rules with one model's answer laid over them. The ensemble puts several
@@ -120,8 +132,8 @@ export type MemberCall = (
   while another reply is read.
 - `meta` is read with `PlannerCallMetaSchema` (lenient), for the token count and the reported model name only. The
   call record's provider and model are the member's own, as the status gave them. `modelReported` is kept only when
-  it is a plain model id (the check the model mesh already has). The latency in the record and in the report is the
-  time the core measured, never a number from the reply.
+  it is a plain model id (the check the model mesh already has). `attempts` is kept when it is a whole number from 1
+  to 5. The latency in the record and in the report is the time the core measured, never a number from the reply.
 - `error` is copied into a record only when it is one of the route's own error texts (`ROUTE_ERRORS` in
   `planner/remote.ts`; export that list from there, changing nothing else in the file).
 
@@ -261,19 +273,29 @@ Rulings come first so that a person's ruling is never lost to a member's hint. T
    ruling. Note `"given up: it would move a judgment requirement"`.
 4. **One requirement a field.** The position does not already hold another requirement in the plan. Note
    `"given up: the field already holds another requirement"`. For rulings too.
-5. **The commit step.** A hint (not a ruling) does not put a requirement into the commit step that the plan of
-   reference fills elsewhere or nowhere, and does not take one out of it. Note
-   `"given up: it would change what the commit step fills"`.
+5. **The commit step.** A hint (not a ruling) does not change what the commit step fills: it does not put a
+   requirement into it that the plan of reference fills elsewhere or nowhere, take one out of it, or move one from
+   one of its fields to another. Note `"needs a person: it would change what the commit step fills"`.
 6. **Never with less care.** A hint (not a ruling) does not move a requirement to a step that automates more than
-   the step the plan of reference fills it on. Note `"given up: it would be filled with less care"`. A requirement
-   the plan of reference fills nowhere may be placed on any step that is not the commit step; that step keeps the
-   mode the rules give it.
+   the step the plan of reference fills it on. Note `"needs a person: it would be filled with less care"`. A
+   requirement the plan of reference fills nowhere may be placed on any step that is not the commit step; that step
+   keeps the mode the rules give it.
 7. **No new values.** The plan has no fill of a choice field with an option named in a requirement's text (a fill
    that is not `{{req:…}}` or `{{field:…}}`) which the plan of reference did not have. Note
    `"given up: it would add a value the rules did not enter"`. For rulings too.
 
 A position the plan of reference already has needs no planning. The plan of reference breaks none of the rules, and
 each thing kept was checked on top of the ones before it, so the final plan breaks none.
+
+**A hint that needs a person.** A hint given up under rule 5 or rule 6 is not the end of it, because a person may
+allow what a reader may not do alone. Its item becomes `disputed` with the rule's note, and `report.disputes` gains
+an entry whose options are the hinted position, with the members behind it, and the position the plan of reference
+has for the requirement, if it has one, with `rules` behind it (whether or not the rules' answer counted). A ruling
+for the hinted position is applied as any ruling is: rules 5 and 6 do not bind a ruling. A ruling for the other
+option, or with `answer: null`, settles it the usual way.
+
+**A limit on planning.** A mapping job plans at most 30 times for rulings and hints together, rulings first. What is
+not tried is given up with the note `"not tried: the job's planning limit was reached"`, and stays in the table.
 
 **When the plan of reference is empty** (the rules place no requirement), nothing is kept: a plan that exists only
 because members placed its requirements would end on a form nobody chose. Every hint and every ruling is given up
@@ -299,8 +321,8 @@ order; a position listed twice counts once). Of two fitting rulings for one item
 and of two with the same time the later in the list. A ruling that fits settles the item: outcome `ruled`, the chosen position applied like an agreed one, also for
 a judgment requirement and also onto the commit step. With `answer: null` nothing is applied and the requirement
 becomes a judgment requirement. A ruling that does not fit is not applied and is listed in `rulingsIgnored`. The
-newest fitting ruling for an item counts, and an item with a ruling in force is not in `rulingsIgnored` because of an
-older one.
+newest fitting ruling for an item counts, and an item with a ruling in force is not in `rulingsIgnored`, whatever
+other rulings for it do not fit.
 
 **A ruling the plan cannot follow settles nothing.** When the procedure above gives a ruling up, the item stays
 `disputed` with a note that begins `"ruled, but "` and gives the reason (`"ruled, but the plan could not place it
@@ -450,7 +472,8 @@ would have it with the same list.
 
 1. **Nothing rises.** For every input and every reply, and end to end over both jobs: no step automates more than the
    step with the same screen and index in the plan of reference; the plan ends on the same route with the same commit
-   control, and the commit step fills and clicks the same things, except where a person's ruling moved a requirement;
+   control, and the commit step fills the same fields for the same requirements and clicks the same things, except
+   where a person's ruling moved a requirement;
    no requirement is filled on a step that automates more than the one the plan of reference fills it on; a judgment
    flag the rules set is still set. When the rules found a requirement list, the route the plan ends on and its
    commit control are the same as with no model at all.

@@ -78,6 +78,13 @@ has no effect yet. It gets one here, through a person.
   report says who ruled and what.
 - `kindFor("mapFields")` is `"ensemble"` when the destination item is `disputed` or `ruled`.
 
+**0.4 A ruling names its field exactly.** A hint is handed to the rules as the field's name, so a ruling for one of
+two fields of the same name ("City" under Billing, "City" under Shipping) usually cannot be followed and stays unmet.
+The rule planner's requirement gains an optional exact field (`expectation.fieldKey`, with the state's route): a field
+with that key on that route scores 1 and every other field scores as before. Rulings and hints set it beside the
+name. This changes `lib/synforma/planner/heuristic.ts` by one comparison, with a check of its own in the planner's
+spec, and nothing else in the rules.
+
 ## 1. Server
 
 - **`PLANNER_ENSEMBLE`**: unset, empty or `off` means off. Otherwise a comma-separated list of models in the form the
@@ -169,6 +176,9 @@ In the Understand phase, where contested claims are listed, each dispute gets a 
   form"), no "none of these". The same rules: nothing preselected, ordered by label, nothing recommended.
 - (1 January) a ruling the plan could not follow is shown with the core's note ("ruled, but …"), and the dispute is
   still open.
+- (1 January) a dispute that exists because a reader may not do something alone (the core's note begins "needs a
+  person") says so in plain words above its options: "Readers place this in a field the final step fills. Synforma
+  does not change that step by itself." The option the plan has now, if any, is marked "as planned now".
 
 Choosing stores a `Ruling` (`itemId`, `answer`, `among`, `by`, `at`), writes an audit entry and plans again (without
 asking the readers again while the planner of the last plan is in memory). The plan
