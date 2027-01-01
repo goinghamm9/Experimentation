@@ -1,7 +1,7 @@
 # State of the Synforma enhancement work
 
 First written 31 December 2026, about 20:30 UTC, after the machine was replaced. Brought up to date on 1 January at
-01:10 UTC.
+03:40 UTC.
 
 ## What exists (pushed to goinghamm9/synforma)
 
@@ -145,10 +145,15 @@ First written 31 December 2026, about 20:30 UTC, after the machine was replaced.
   `resumeFromRunId` and the same arguments, and only the agent that had not finished runs again.
 
 ## Check-ins
-The session wakes itself at 04:10 and 06:20 UTC on 1 January (the second is after the usage window resets). Each
+The session wakes itself at 04:10, 06:20 and 08:05 UTC on 1 January. **The usage window resets at 03:00, 08:00,
+13:00 UTC and so on.** The window that ended at 03:00 was spent at about 02:25: both workflows were cut (the judge of
+the swarm competition, and the judgment rule's second repair with the whole third round after it) and were resumed
+at 03:36 with `resumeFromRunId`. A check-in belongs right after each reset. Each
 check-in looks at the machine, resumes a workflow the usage limit cut, starts a bounded snapshot run, and goes on
-with the queue above. At 02:10 the judgment rule was in the repair of its second review round (a third round follows) and the swarm
-competition's three builders and examiner were working; nothing had been cut.
+with the queue above. At 03:40 the judgment rule's second repair was running again (task `w4rp2g37r`; the cut one had pushed its work up
+to `3c54ee7`), and the swarm competition's judge was running again (task `w8i9ovrv0`; candidates A, B and C with
+171, 172 and 140 checks, an examination of 274 cases; the cut judge had begun to merge candidate A). The swarm brief
+was amended at 03:45 from what all four agents reported about it.
 
 ## Ports and places
 Builders use one port per working copy (3100 upward); a reviewer panel uses `3200 + (port - 3100) * 10 + 1..3`.
