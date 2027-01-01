@@ -81,6 +81,40 @@ decides:
     job (The injected call, Size).
 28. Point 17 stands except where 18 to 27 say otherwise. The plans of point 24 count towards the thirty.
 
+## Amended for the merged line, 1 January 07:55 UTC: what a plan looks like after the judgment rule
+
+The core was built beside the judgment rule and reads the rules' plans. The judgment rule changed the rules'
+planner, and a trial merge shows five checks of the two lines failing for each other. On the merged line:
+
+- A flagged requirement can be entered in several fields: the field it is placed in, every required field that
+  answers it (`judgmentAnsweredBy`), and every choice field that offers an option its text names. All of them carry
+  `{{req:r}}`, and all of them are questions for the person, not values of an agent.
+- An option named in a flagged requirement's text is no longer entered by the rules. The field that offers it is
+  asked about instead.
+
+The closed list of point 18 stands. It is read on these plans as follows:
+
+29. **A requirement's own entries** are every fill that carries its value or its date, wherever it is. A requirement
+    nobody flagged has one value entry. A flagged requirement has as many as the rules put to the person for it.
+30. **Placed (rule 1)** means: the field ruled or hinted for holds an entry of the requirement. Its other entries are
+    where the rules put them; when they differ from before, the item's note names them (`"; also asked in
+    <labels>"`, `"; no longer asked in <labels>"`).
+31. **The field a requirement left**, when the form requires it, takes what the rules give a required field no
+    requirement is placed in: the default nobody asks for, or, where the field answers a flagged requirement, that
+    requirement's question. Either is allowed, and the note names it (`"; <label> is required and now takes a
+    default"`, `"; <label> is required and is now asked for requirement <n>"`). A question is never worse than a
+    default.
+32. **Every other change to another requirement's entries is refused as before**, a flagged requirement's further
+    entries included. A hint or a ruling for one requirement that makes the rules ask, or stop asking, for another
+    requirement in a field the moved requirement did not leave is given up under rule 7, and the note names the
+    field.
+33. **A field that holds an entry of a flagged requirement is taken** (rule 4), whichever of that requirement's
+    entries it is.
+34. Where a check of the core's specs or a case of its examination expects what the rules did before the judgment
+    rule (an option entered from a flagged requirement's text; exactly one entry for a flagged requirement), the
+    expectation changes to what the rules do now, and each such change is listed with the point above that makes it
+    right. No other expectation changes.
+
 ## After the third review round, 1 January 07:45 UTC: what was settled
 
 The third repair (`28920dd`, `docs/review/ensemble-core-round-3.md`) built points 18 to 28: one list of everything a
