@@ -2,7 +2,9 @@
 
 Written on 1 January 2027. Follows `swarm.md` (the direction) and `swarm-runtime.core.md` (the runtime, built and
 reviewed three times, on `claude/swarm-runtime` and merged into the integration line). Base: the integration line with
-the judgment rule merged.
+the judgment rule merged. (That means through section X of `review/z-judgment-repair.md`: on every form an agent
+enters only what the plan binds, a default run has a person in it, and a box on the commit screen is ticked by the
+person in the approval.)
 
 ## Goal
 
@@ -65,10 +67,13 @@ export function checkPlan(input: { programId: string; workflow: Workflow; states
   commit control. A navigation is `found` when a fresh state has its route, else `missing`. A wait is `not_checked`.
 - The states to look in are the fresh states with the step's route. A state's id changes when a control is renamed,
   so the step's own screen is found by its place in the form's chain of states, not by id.
-- A control is looked for exactly as a run would look for it: by its key, then by `ground()` with the run's
-  threshold and the run's fallbacks. Take that order out of `IframeDriver.resolve` into one pure function over a page
-  model that the driver and the check both use, without changing what the driver finds (show it with the existing
-  specs and a comparison over the recorded applications).
+- A control is looked for exactly as a run would look for it. Since the judgment rule's fourth round (its section
+  V, point 2) a run finds the field for an entry in the runner (`findField` in `lib/synforma/engine/runner.ts`) and
+  the driver enters only into that element; for a click the driver resolves the control (`IframeDriver.resolve`).
+  The check says "found" exactly when a run would act on the control: build it on those two as they are, or take
+  the order they share out into one pure function over a page model that the runner, the driver and the check all
+  use, without changing what either finds (show it with the existing specs and a comparison over the recorded
+  applications).
 - `found`: by its key, on the step's own screen. `renamed`: on the step's own screen by evidence
   (`groundedByEvidence`), under another name. `moved`: found, by key or by evidence, on another state of the same
   route (behind a tab, on another step of the form). `missing`: anything else, a match by role alone included.
