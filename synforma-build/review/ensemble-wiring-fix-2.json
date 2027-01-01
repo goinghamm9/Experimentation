@@ -1,0 +1,332 @@
+{
+ "summary": "All 29 findings of round 2 are fixed by cause, following points 21 to 38 of the amended wiring brief. The last commit is bfbd712 on claude/ensemble-wiring, pushed. Typecheck, lint, build, all 28 unit spec files and the full browser run (27 of 27 spec files, 1,039 checks) pass.\n\nWhat changed, in short:\n- A plan is made only from a list that a person wrote or accepted.\n- What a person decided belongs to a requirement by its exact words.\n- A reader's view of what a requirement accepts can only ask for a person. It never lets a value in.\n- Who is asked and what is open each come from one function.\n\nFrom the two commits and the uncommitted changes the stopped attempt left (point 38):\n- Kept: rulings found by their words, one source for who is asked, the check of a name's form, the KeptFlag record, and the page texts that still hold.\n- Taken out: the list joined from all models, each model's list as a way to a form, the question asked only where an end destroys or sends, the reading of 'excludes', the number as tie-break between requirements with the same words, and the flags that stood in for reworded lines.\n\nThe findings had already been committed and pushed by the stopped attempt (cd2c081). I added what was done by cause to the same file.",
+ "commit": "bfbd71281e5f328f2657ae5dfa6eb02f5897a96d",
+ "pushed": true,
+ "causes": [
+  {
+   "cause": "A list of requirements that only models wrote was in force like the objective's own (points 21 to 25).",
+   "findings": [
+    "safety-r2-1",
+    "rules-r2-2",
+    "rules-r2-4",
+    "honesty-r2-4",
+    "honesty-r2-13"
+   ],
+   "fix": "lib/synforma/engine/own-list.ts says whose list a plan is made from. Without a person's list there is no plan, one open question stops every step, and each reader's list is a proposal. The Understand phase asks 'Is this what you mean?', with where the rules' plan from the list ends. An end that is no plain commit has no button to accept it. An accepted list is stored with who, when and whose reading, and every later plan is made from it. Nobody reads the objective again until the person asks for it.",
+   "check": "verify/ensemble-disputes.spec.ts (whoseList), verify/ensemble.spec.ts and verify/ensemble-exam.spec.ts (proposals), verify/ensemble-reading.spec.js (proposal, oneModel)"
+  },
+  {
+   "cause": "What a person ruled on was found by its number as well as by its words, and whether a plan follows a ruling was read from the report (points 26 to 29).",
+   "findings": [
+    "rules-r2-1",
+    "rules-r2-3",
+    "honesty-r2-5",
+    "safety-r2-5",
+    "honesty-r2-6"
+   ],
+   "fix": "The exact words are the only key for rulings, take-ons and flags. A planner gets a ruling under the requirement's present number. Following is read from the workflow alone. Something whose words no requirement has stops every step until it is removed. afterEdit says what a new wording ends, for the page and for what is done.",
+   "check": "verify/ensemble-disputes.spec.ts (byTheirWords, contradictions), verify/ensemble-reading.spec.js (moved, flags)"
+  },
+  {
+   "cause": "A model's reading of what a requirement accepts was merged into the rules' reading (points 30 and 31).",
+   "findings": [
+    "safety-r2-3",
+    "safety-r2-4"
+   ],
+   "fix": "The core compares each reader's accepted values, rejected values and three day limits with the rules' as a whole. Any difference makes the requirement a judgment, with a note naming who said what. Nothing is merged.",
+   "check": "verify/ensemble.spec.ts, the checks named '30' and safety-r2-3"
+  },
+  {
+   "cause": "Two functions said who would be asked, and the sentence stood beside only some of the buttons (point 34).",
+   "findings": [
+    "rules-r2-5",
+    "rules-r2-6",
+    "honesty-r2-1",
+    "honesty-r2-2"
+   ],
+   "fix": "planningFor in components/demo/session/can-rule.ts is what the buttons act on and what the page names people from. The sentence, or the reason for a disabled button, stands wherever a button would plan again, and beside the buttons of the objective.",
+   "check": "verify/ensemble-disputes.spec.ts (whoIsAsked): over 1,152 states of server, settings, program and button the names shown are the calls made"
+  },
+  {
+   "cause": "A sentence was made from a part of what is stored (points 34 to 37).",
+   "findings": [
+    "honesty-r2-3",
+    "honesty-r2-7",
+    "honesty-r2-8",
+    "honesty-r2-9",
+    "honesty-r2-10",
+    "honesty-r2-12",
+    "safety-r2-6",
+    "rules-r2-7"
+   ],
+   "fix": "What is open and what is counted come from the function that stops runs. 'Agree' needs two readers that each answered every item. The budget line counts the decision model's calls. A report that contradicts itself, the program or the workflow is unreadable as a whole. A plan that stays until the next one keeps its planner, objective and rulings.",
+   "check": "verify/ensemble-disputes.spec.ts (saidAndDone, contradictions), verify/ensemble-interface.spec.ts, verify/ensemble-reading.spec.js (interrupted, without, calls)"
+  },
+  {
+   "cause": "What may reach a browser was decided by lists of what may not (points 32 and 33).",
+   "findings": [
+    "safety-r2-2",
+    "safety-r2-8"
+   ],
+   "fix": "A model's name is shown only when it has the form of one and is part of no other setting. Otherwise the model is given as configured with its name withheld, in the status and in every answer. No error text of an upstream server is passed on, for any provider or the decision model.",
+   "check": "verify/ensemble-wiring.spec.ts (32, safety-8, safety-r2-2, safety-r2-8), verify/planner-route.spec.ts, verify/decider.spec.ts"
+  },
+  {
+   "cause": "Single gaps.",
+   "findings": [
+    "safety-r2-7",
+    "honesty-r2-11",
+    "honesty-r2-14"
+   ],
+   "fix": "One limit of 40,000 characters for what a program keeps of its readers' texts, with what is left out said. The focus returns to the questions after 'Plan again'. The decision model is in both sentences about who gets the objective.",
+   "check": "verify/ensemble-disputes.spec.ts (37), verify/ensemble-reading.spec.js (again); the two document sentences have no check"
+  }
+ ],
+ "per_finding": [
+  {
+   "id": "rules-r2-1",
+   "status": "fixed",
+   "how": "A ruling replaces an earlier one only when both are about the same words, or both about the form.",
+   "test": "ensemble-disputes: rules-r2-1"
+  },
+  {
+   "id": "rules-r2-2",
+   "status": "fixed",
+   "how": "A model can no longer reword a requirement: the accepted list stays. A ruling whose words are gone stops every step.",
+   "test": "ensemble-disputes: 25, rules-r2-2, 28; ensemble-reading: proposal"
+  },
+  {
+   "id": "rules-r2-3",
+   "status": "fixed",
+   "how": "Rulings are handed over under the requirement's present number, and an unfollowed one stops that requirement's step.",
+   "test": "ensemble-disputes: rules-r2-3; ensemble-reading: moved"
+  },
+  {
+   "id": "rules-r2-4",
+   "status": "fixed",
+   "how": "The list and its words are kept, so a flag stays on its line whoever plans.",
+   "test": "ensemble-disputes: 25, rules-r2-4, 26; ensemble-reading: proposal, flags"
+  },
+  {
+   "id": "rules-r2-5",
+   "status": "fixed",
+   "how": "The names come from the function the button goes by.",
+   "test": "ensemble-disputes: 34, rules-r2-5"
+  },
+  {
+   "id": "rules-r2-6",
+   "status": "fixed",
+   "how": "The sentence or the reason is shown whenever a listed button would plan again, imported rulings included, and those buttons are disabled.",
+   "test": "ensemble-interface: rules-r2-6"
+  },
+  {
+   "id": "rules-r2-7",
+   "status": "fixed",
+   "how": "A re-plan stores planner, objective and rulings together with the new plan.",
+   "test": "ensemble-reading: interrupted"
+  },
+  {
+   "id": "safety-r2-1",
+   "status": "fixed",
+   "how": "No plan comes from a list nobody accepted. A list that ends on 'Close account' or on a name that says nothing cannot be accepted.",
+   "test": "ensemble-disputes: 21, 23; ensemble-interface: 23, safety-r2-1; ensemble.spec: 11, 21"
+  },
+  {
+   "id": "safety-r2-2",
+   "status": "fixed",
+   "how": "One check of form and of the other settings for every name from every variable and list. What is plainly a key is not called either.",
+   "test": "ensemble-wiring: safety-r2-2 (12 pasted values in 7 variables), 32"
+  },
+  {
+   "id": "safety-r2-3",
+   "status": "fixed",
+   "how": "No reader's limit is taken, the requirement is a judgment, and both readers are named.",
+   "test": "ensemble.spec: safety-r2-3"
+  },
+  {
+   "id": "safety-r2-4",
+   "status": "fixed",
+   "how": "A reader that accepts the excluded value makes the requirement a judgment, and the rules' reading stays.",
+   "test": "ensemble.spec: 30, 'the value the objective excludes'"
+  },
+  {
+   "id": "safety-r2-5",
+   "status": "fixed",
+   "how": "Following is read from the workflow alone, and a renewed ruling that is not followed has the plan made again.",
+   "test": "ensemble-disputes: safety-r2-5"
+  },
+  {
+   "id": "safety-r2-6",
+   "status": "fixed",
+   "how": "A contradicting report cannot be read as a whole and stops every step.",
+   "test": "ensemble-disputes: safety-r2-6"
+  },
+  {
+   "id": "safety-r2-7",
+   "status": "fixed",
+   "how": "One limit for the whole program. A list that does not fit is not offered, and the page says so.",
+   "test": "ensemble-disputes: 37, safety-r2-7"
+  },
+  {
+   "id": "safety-r2-8",
+   "status": "fixed",
+   "how": "Errors give the provider and the HTTP status only.",
+   "test": "ensemble-wiring: safety-r2-8; planner-route"
+  },
+  {
+   "id": "honesty-r2-1",
+   "status": "fixed",
+   "how": "Same as rules-r2-5. A plan of one planner no longer speaks of what the readers said.",
+   "test": "ensemble-disputes: 34"
+  },
+  {
+   "id": "honesty-r2-2",
+   "status": "fixed",
+   "how": "Same as rules-r2-6, and 'Plan again' names whom it asks.",
+   "test": "ensemble-interface: honesty-r2-2"
+  },
+  {
+   "id": "honesty-r2-3",
+   "status": "fixed",
+   "how": "'Nothing needs your ruling' only when nothing is open. 'A person ruled' counts only rulings on record that the plan follows.",
+   "test": "ensemble-interface: honesty-r2-3; ensemble-disputes: 34, honesty-r2-3"
+  },
+  {
+   "id": "honesty-r2-4",
+   "status": "fixed",
+   "how": "Evidence, graph, requirements list and heading say whose list and words they are. An accepted list reads 'your list, as <reader> read your objective'.",
+   "test": "ensemble-disputes: 24, 35, honesty-r2-4; ensemble-interface: honesty-r2-4, 24"
+  },
+  {
+   "id": "honesty-r2-5",
+   "status": "fixed",
+   "how": "The ruling goes with the words, and the note and the plan use one function.",
+   "test": "ensemble-disputes: rules-r2-3, 27; ensemble-reading: moved"
+  },
+  {
+   "id": "honesty-r2-6",
+   "status": "fixed",
+   "how": "A kept flag has who set it and when, and the requirement says so when the rules plan too.",
+   "test": "ensemble-disputes: honesty-r2-6; ensemble-reading: flags"
+  },
+  {
+   "id": "honesty-r2-7",
+   "status": "fixed",
+   "how": "The decision model's calls are counted and named in the budget line, and Settings say they come on top.",
+   "test": "ensemble-interface: 36; ensemble-reading: calls"
+  },
+  {
+   "id": "honesty-r2-8",
+   "status": "fixed",
+   "how": "The Readers section says it is about an earlier plan and drops 'In force', and the label says 'Demonstrated by a person'.",
+   "test": "ensemble-interface: honesty-r2-8"
+  },
+  {
+   "id": "honesty-r2-9",
+   "status": "fixed",
+   "how": "The rules' own flags are no readers' flags, so nothing is said where there were no readers.",
+   "test": "ensemble-disputes: honesty-r2-9; ensemble-reading: without"
+  },
+  {
+   "id": "honesty-r2-10",
+   "status": "fixed",
+   "how": "The sentence is limited to where a requirement goes and which form is meant, and says what holds for the rest.",
+   "test": "ensemble-interface: honesty-r2-10"
+  },
+  {
+   "id": "honesty-r2-11",
+   "status": "fixed",
+   "how": "The focus goes to the questions of the new plan, or to the reading question.",
+   "test": "ensemble-reading: again, proposal"
+  },
+  {
+   "id": "honesty-r2-12",
+   "status": "fixed",
+   "how": "The line and the Readers section count the same items.",
+   "test": "ensemble-interface: honesty-r2-12"
+  },
+  {
+   "id": "honesty-r2-13",
+   "status": "fixed",
+   "how": "A reading of the objective is never agreement, and a proposed list has no count line at all.",
+   "test": "ensemble-interface: honesty-r2-13, 35"
+  },
+  {
+   "id": "honesty-r2-14",
+   "status": "fixed",
+   "how": "README and docs/OPERATIONS.md name the decision model and how to switch it off.",
+   "test": "none: two sentences of the documents, read again"
+  }
+ ],
+ "gaps_closed": [
+  "An imported 'I do this myself' is taken on by nobody here (ensemble-disputes).",
+  "Stale stored copies of readers' claims are dropped at the door (ensemble-disputes).",
+  "A contested claim reaches the step of its own requirement and no other (ensemble-disputes).",
+  "Names shown are the calls made, over 1,152 states and every button (ensemble-disputes).",
+  "Kept flags through the page's own planning, and ended by an edit (ensemble-reading, flags).",
+  "A ruling given, taken back or renewed is stored only when its plan can be made. This is a check on the source of use-discovery.ts (ensemble-disputes).",
+  "A line inserted above a ruled requirement, and the requirement that takes its old number ruled (ensemble-disputes, ensemble-reading).",
+  "An objective without a list planned again with readers that word the list differently (ensemble-disputes, ensemble-reading).",
+  "Report, workflow and program that contradict each other, a missing mapping item and a kind that does not match its id (ensemble-disputes).",
+  "Every open state, not only disputes, against the line, the counts and what a run does (ensemble-disputes, saidAndDone).",
+  "An edit with the ensemble off, the Readers section after a demonstration, and the budget line with a decision model (ensemble-interface, ensemble-reading).",
+  "An address, a token, a key in no variable, a cut key, a key with a character missing inside and a quoted key, in every model variable (ensemble-wiring).",
+  "28 single changes that break these rules were made in a private copy. 26 were caught by the unit specs; the two that survived got a check each and are caught now."
+ ],
+ "behaviour_changes": [
+  "An objective without a list gives no plan until a person accepts a reader's list, also with one model and no ensemble (point 21). With the rules alone nothing changes.",
+  "A later plan of an unchanged objective by several readers asks only where the requirements go. A new discovery or a ruling after a reload makes two calls with two participants where it made four.",
+  "'Read my objective again' is new. It names beforehand that the accepted list, its rulings and its flags end.",
+  "A reader that leaves out what the rules read a requirement to accept counts as differing, and the requirement becomes a judgment.",
+  "A form whose last button is not plainly a commit cannot be ruled for. Before, only destructive ones were barred. A button that discovery saw sending its form counts as a commit.",
+  "Where two requirements have the same words, no field can be ruled for; taking the requirement on still can.",
+  "Names such as @cf/meta/llama are withheld in the status, and a request names that participant by its provider alone. Two participants a browser could not tell apart count as one, with a warning.",
+  "Upstream error text is gone for every vendor and for the decision model, also in the probe in Settings. Operators read it in the provider's own log.",
+  "A line beside the buttons that plan says whom planning asks, only where several readers would plan.",
+  "Expectations changed on purpose: 9 cases of the core's examination (objective-union-*, call-parsed-models-list, compare-union-*) and the matching checks of ensemble.spec.ts follow points 21 to 31.",
+  "Also changed on purpose: ensemble.spec.ts honesty-r3-1 now has the model state what each line accepts (point 30).",
+  "Also changed on purpose: ensemble-rulings.spec.js and ensemble-open.spec.js for request counts, item counts, the budget line, the edit note and its audit entry (points 25, 27, 35, 36). The part 'modelsList' of ensemble-open moved to the new ensemble-reading.spec.js.",
+  "Also changed on purpose: planner-route.spec.ts (no '[redacted]' upstream text, point 33), one safety-8 entry of ensemble-wiring.spec.ts (a host in place of a model is now withheld and not left out, point 32), and the checks of ensemble-disputes and ensemble-interface about model-worded requirements.",
+  "The test harness page takes a list that a spec wrote by hand as its objective's own. Without that, judgment-forms stopped as an unaccepted list."
+ ],
+ "checks_run": [
+  {
+   "command": "npm run typecheck",
+   "result": "passes"
+  },
+  {
+   "command": "npm run lint",
+   "result": "passes, no warning"
+  },
+  {
+   "command": "npm run test:unit",
+   "result": "28 of 28 spec files pass, run on the last commit; the core's spec has 651 checks and its examination 281 cases"
+  },
+  {
+   "command": "npm run build",
+   "result": "passes"
+  },
+  {
+   "command": "CHROMIUM_PATH=/opt/pw-browsers/chromium PORT=3107 node scripts/ci/run-e2e.mjs",
+   "result": "27 of 27 spec files pass, 1,039 checks, 57 min, on the last commit. The full run before it had one real failure, judgment-forms, caused by the harness page and fixed in the last commit."
+  },
+  {
+   "command": "a throwaway script over 3,910 generated programs on the five recorded applications, with random lists, mappings, hints and rulings",
+   "result": "planning again in full gave the same steps, requirements, items and flags as the plan at hand, and no report was wrongly called unreadable"
+  },
+  {
+   "command": "28 single changes in a private copy, against six unit specs",
+   "result": "26 caught at once; 2 survived and are caught after a check was added for each"
+  }
+ ],
+ "not_done": [
+  "Point 32 says a name that fails is given as configured with its name withheld. Where the text is plainly a key or a token of this server, or has a known vendor's key form, the provider or entry is left out instead and not called, because its name would carry the secret to a vendor. I read 'such a list may refuse more' that way; please confirm.",
+  "Also left out, as before this repair: an entry of PLANNER_ENSEMBLE or of a route whose model has the form of an address, and a named endpoint whose model is an address or its own host or key.",
+  "Point 32's 'part of another value' is applied only to names of eight characters or more. Otherwise a model called 'small' would be withheld by chance.",
+  "Point 25 is not applied to one model planning an objective that has its own list: it still sends its objective call at every plan, because point 21 says nothing changes there without the ensemble.",
+  "Once one participant has read an objective, a participant that failed then, or was added later, is not asked to read it until the person presses 'Read my objective again'.",
+  "The one limit on readers' texts covers plans of several readers and the proposals of any planner. What a single model adds to an objective with its own list is stored as before.",
+  "A program stored before this change whose list only a model wrote is shown as not accepted: nothing of it runs until the objective is read again or the list is written into it.",
+  "No real model was asked; every reply came from the stand-ins."
+ ]
+}

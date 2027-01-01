@@ -59,6 +59,13 @@ stage 2 brief now begins with the amendment of 18:10 (points 21 to 38), stage 1 
 review", and the repair's prompt for round 2 has one more paragraph (a journal replay shows every earlier prompt
 unchanged). Resumed at 18:11 with the same arguments as at 15:26 (task `wba1ot3wz`).
 
+**1 January 21:35, a third round of review, ending after its attack.** The second repair ended at `bfbd712` (all
+29 fixed by cause; 28 unit spec files, 27 of 27 browser spec files, 1,039 checks; `review/ensemble-wiring-fix-2.json`).
+The coordinator changed one thing by hand afterwards (`67d42ad`: an at-sign is part of a model's name where a model
+id has one). The script now takes `rounds` and `stopAfterAttackRound`, both in no prompt (a journal replay shows the
+fourteen finished agents' prompts unchanged). Resumed with the arguments of 15:26 plus `"rounds": 3,
+"stopAfterAttackRound": 3`.
+
 Arguments, as JSON (resume without `stopAfterAttack` after the first attack has been read and the briefs amended):
 
 ```json

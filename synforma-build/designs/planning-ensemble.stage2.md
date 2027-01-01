@@ -105,7 +105,10 @@ this one where the points here say so.
 
 32. Point 13 is replaced. The status gives a model's name only when it passes one check of form, applied to every
     name from every variable and every list: letters, digits and `. - _ : /`, at most 100 characters, no `://`, no
-    `@`, no space, no quotation mark. Besides, it is neither equal to, nor part of, nor does it contain the value
+    space, no quotation mark, and an `@` only where a model id has one: in front (`@cf/meta/name`), or once before
+    a version that begins with a digit, or a digest (`name@20240620`). (The first wording refused every `@`; the
+    coordinator changed it after the repair, by hand, because it withheld the names of one open-model
+    host and made two of its models one participant.) Besides, it is neither equal to, nor part of, nor does it contain the value
     of any other variable of the server's environment that is eight characters or longer, leaving out the
     variables whose purpose is to name models. A name that fails is given as configured with its name withheld,
     and a warning names its position only. No list of known key or address variables decides this; such a list may

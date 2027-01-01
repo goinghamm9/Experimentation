@@ -22,6 +22,9 @@ const SHOTS = A.shots || '/home/user/synforma-wt/shots'
 const NOTES = A.notes ? String(A.notes) : ''
 // In no prompt, so that a run stopped here can be resumed without it and keep every finished agent.
 const STOP_AFTER_ATTACK = A.stopAfterAttack === true
+// Also in no prompt: how many rounds of review there are (two unless asked), and a round after whose attack the run ends.
+const MAX_ROUNDS = Math.max(2, Number(A.rounds || 2))
+const STOP_AFTER_ROUND = Number(A.stopAfterAttackRound || 0)
 // The time written on the stage 2 brief's amendment after the second attack; only the second repair's prompt holds it.
 const AMENDED_R2 = '18:10'
 
@@ -236,7 +239,7 @@ const built = JSON.stringify({ core: brief(core), server: brief(server), claims:
 
 const rounds = []
 let earlier = null
-for (let round = 1; round <= 2; round++) {
+for (let round = 1; round <= MAX_ROUNDS; round++) {
   phase('Attack')
   const prep = await agent(PREP, { label: `prepare:build-r${round}`, phase: 'Attack', schema: PREP_REPORT, model: 'opus' })
   if (!prep || prep.build_exit !== 0) {
@@ -254,7 +257,7 @@ for (let round = 1; round <= 2; round++) {
     break
   }
   const found = { findings, checked_and_sound: reports.flatMap((r) => r.checked_and_sound), spec_gaps: gaps, brief_unclear: reports.flatMap((r) => r.brief_unclear || []) }
-  if (round === 1 && STOP_AFTER_ATTACK) {
+  if ((round === 1 && STOP_AFTER_ATTACK) || round === STOP_AFTER_ROUND) {
     rounds.push({ round, found, fixed: null, note: 'stopped after the first attack, as asked: amend the briefs if the reviewers show they need it, then resume this run without stopAfterAttack' })
     break
   }
@@ -268,6 +271,6 @@ for (let round = 1; round <= 2; round++) {
     break
   }
 }
-if (rounds.length === 2 && rounds[1].fixed) log('stopped after two attack rounds; the last fixes were not attacked again')
+if (rounds.length === MAX_ROUNDS && rounds[MAX_ROUNDS - 1].fixed) log(`stopped after ${MAX_ROUNDS} attack rounds; the last fixes were not attacked again`)
 
 return { core, server, claims, interface: ui, rounds }

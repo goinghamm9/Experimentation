@@ -424,8 +424,25 @@ the gate answers as Synforma would act; a step that holds a judgment field is gu
 What it costs is to be measured, and the repair stops if a form that a default objective needs is no longer
 found.
 
-**The order from here.** Running: the wiring's second repair (resumed 18:11, task `wba1ot3wz`, the same run
-`wf_5b319e47-6c8`), and the vocabulary pass's first repair (resumed 20:05, the same run `wf_40a38e9b-94b`). Next check-in: 23:05 UTC
+**21:25 to 21:40, the wiring's second repair landed; one change by hand; a third review started.** The repair
+ended at `bfbd712` on `claude/ensemble-wiring`: all 29 findings fixed by cause along points 21 to 38
+(`review/ensemble-wiring-fix-2.json`); typecheck, lint, 28 unit spec files, build and the full browser run (27 of
+27 spec files, 1,039 checks). An objective without a list now gives no plan until a person accepts a reader's
+list ("Is this what you mean?", with where the rules' plan from it ends), also with one model; the list of an
+unchanged objective is kept; rulings, take-ons and flags go by a requirement's exact words; a reader's view of
+what a requirement accepts only ever asks for a person; who is asked and what is open each come from one
+function. Confirmed as the repair read them: a model variable that plainly holds a key or token is left out and
+not called (its name would carry the secret to a vendor); a name shorter than eight characters is not looked for
+inside other settings; a program stored before this change whose list only a model wrote is shown as not
+accepted. Changed by the coordinator by hand (`67d42ad`): the form of a name refused every at-sign, which
+withheld names such as `@cf/meta/llama-3.1-8b-instruct` and `name@20240620` and made two such models one
+participant; an at-sign now passes in front of a name, or once before a version that begins with a digit or a
+digest. All unit specs pass on it. Because the second repair built a new step and no review was scripted after
+it, a third round of review was started on the same run, ending after its attack (`rounds: 3`,
+`stopAfterAttackRound: 3`).
+
+**The order from here.** Running: the wiring's third review (started 21:40, the same run `wf_5b319e47-6c8`), and
+the vocabulary pass's first repair (resumed 20:05, the same run `wf_40a38e9b-94b`). Next check-in: 23:05 UTC
 (`trig_01LVfQqiUmU5N4kB6HPTkGaA`). When both have
 landed on `claude/enhanced` (each through the staging branch with a full check), the fleet and source or ask
 start as the second pair, each with `stopAfterAttack`; both briefs name that base and tell their first agent to
