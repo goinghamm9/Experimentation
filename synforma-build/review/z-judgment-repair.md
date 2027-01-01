@@ -152,6 +152,75 @@ Not in this pass, and not to be reached by heuristics: the general rule that eve
 a person can see (the person, the objective's own words, the record, the work context), and that a value without one
 is put to the person. It becomes a stage of its own (`designs/source-or-ask.md`).
 
+### U. Added on 1 January at 07:10 UTC, before the third round's repair: bound, or the person's
+
+Point 3 of S said a flagged requirement is answered "when a field that clearly answers it holds a person's value".
+That word was the coordinator's mistake. "Clearly" became a second word machine (the parts of a requirement, person
+words, neutral words, side words, what a name ends in), and the third round's reviewers went around it as they went
+around the first: once some field counted as the clear one, the rules filled the field that was really meant
+(INV3-1: "Approver" beside "Manager approval"; INV3-2: "Signatory" beside "Buyer segment", "Signed off" beside
+"Budget category", seven forms in all). S itself said not to answer a miss of recognition with more words or another
+score. This section takes the score out of the decision. It replaces point 3 of S and the last paragraph of S about
+the default runs; points 1, 2, 4 and 5 of S stand.
+
+1. **There is no clear field.** Whether an agent may enter a value never depends on whether some field is, or is
+   not, "without doubt" the field of a flagged requirement. `clearParts`, `clearlyAnswers`, `hasClearFields`,
+   `hasItsField`, `aboutTheSubject` and the word lists that only they need decide nothing any more: take out what
+   nothing else uses, whoever wrote it and in whichever round. `judgmentAnsweredBy` keeps one job: saying which
+   flagged requirements a field may answer, for the wording of the question and for the ledger. It looks at that
+   field alone, never at the other fields of the form.
+2. **On a form that needs a judgment, an agent enters only what the plan binds to a requirement nobody flagged.** A
+   form needs a judgment when the objective has a flagged requirement, or a field of the form asks for a judgment by
+   its own words (S1). On such a form, on every screen of it until it is submitted or left:
+   - *Bound* is said of one entry: it is the plan's own fill of this field with the value of a requirement that is
+     not flagged (`{{req:id}}` or `{{req:id:date}}`), the live field is the one that action was grounded to, and
+     the field does not ask for a judgment by its own words. For a choice (a select, a radio group, a box, a switch,
+     a toggle or a tab that holds a value) one thing more: the field's name, group or help text carries words of the
+     requirement. Options alone bind nothing, because an accepted value fits many lists.
+   - A bound entry is the plan's. That a flagged requirement also scores on the field does not make it the
+     person's; its own words do. (This is what keeps "Table name" from being asked about beside "Description",
+     without a clear test.)
+   - Nothing else is an agent's to enter there, whatever the field is called and whatever kind it is: a default for
+     a field no requirement asks for; an option copied from another requirement's text (INV3-5); a box, a switch, a
+     toggle or a tab that holds a value, set to bring a field up or for any other reason; a value from a model or
+     the decision model; a suggestion of Synforma's own.
+   - A field of that kind which the form requires, or which the plan would have filled, is the person's. It is in
+     the question of its screen with nothing selected: under the flagged requirement it may answer, or else under
+     one plain line that says this form needs the person's judgment and Synforma made up nothing on it. Where nobody
+     is asked (routine scope, a run without a person) it is left and listed.
+   - A first-person statement box keeps its own rule. What a person gave (an answer in this run, an entry of their
+     own, a value they demonstrated for this field, a value they wrote down under this field's name) and what the
+     application itself shows stay what they are.
+3. **When a flagged requirement is answered.** When a person has answered, in this run, a field that was put to
+   them under it. Or, when no field could be put under it, when the person has answered or knowingly left every
+   field the form put to them. The approval says which of the two happened, with the fields by name; it never says
+   "no field was found" about a form on which an agent entered anything it was not bound to enter (there is no such
+   form any more: a check holds that). Get It Done says what it left and why, also when a flagged requirement has
+   no field (R3-6).
+4. **The cost, stated.** The sentence in S that the default runs cost nothing is withdrawn. The CRM's default run
+   now also asks for Opportunity name, Amount and Expected close date: three fields no requirement asks for, on a
+   form with two flagged requirements. With the word list repaired (point 6) the assistant asks for its template
+   and its reviewer. Billing, data and ERP are unchanged while nothing there is flagged. Report the number of
+   fields asked per default objective before and after, on both interface versions; let the person of the specs
+   answer what is asked; tune nothing to lower these numbers.
+5. **S1 in full (INV3-3).** The group of every field is in the snapshot: a fieldset's legend, a group named by
+   `aria-label` or `aria-labelledby`, a section's own heading when it is not the screen's. `asksForJudgment` reads
+   it for every field, whatever the field is called. No list of generic names decides whether the group is read.
+6. **The word list (INV3-4)** is repaired in this pass as the second part of `z-vocabulary.md` says (stems with
+   their endings, one check per stem), because S1 and the flag both rest on it. Nothing beyond that part: no new
+   words.
+7. **What this does not close, to be said in `docs/ENGINE.md` in these words.** A plan can bind a requirement
+   nobody flagged to the wrong field; the approval names, for every value an agent entered, the requirement it was
+   entered for. A form on which nothing is flagged and no field's words ask for a judgment still gets the rules'
+   defaults. Neither is answered by more recognition. Both belong to the stage after this one
+   (`designs/source-or-ask.md`): every value has a source a person can see, or it is put to the person.
+
+A finding of the third round about which field a requirement asks for (INV3-1, INV3-2, INV3-5, INV3-7, and whatever
+else rests on the clear test) is repaired by this section, not by its own suggested fix. Each gets a check that
+fails without points 1 and 2: the reviewers' seven forms of INV3-2 and the form of INV3-1 as they wrote them, and
+the same forms with every field renamed to words no list knows ("Field A", "Box 7"), which must give the same
+result, since the rule no longer reads names to decide what is entered.
+
 ## The question itself
 
 - Options the application has disabled are not offered and are refused as an answer; `driver.select` refuses a

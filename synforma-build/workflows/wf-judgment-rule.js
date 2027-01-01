@@ -17,6 +17,9 @@ const NOTES_DIR = '/home/user/Experimentation/synforma-build'
 const REVIEW = NOTES_DIR + '/review'
 const NOTES = (typeof args === 'object' && args && args.notes) ? String(args.notes) : ''
 
+// For the third round's repair only, so that the second repair's prompt stays what it was and its result is kept on a resume.
+const AMENDED_U = `THE REPAIR DOCUMENT WAS AMENDED AFTER THE REVIEWERS OF THIS ROUND READ IT, and after an earlier agent with this task had started. Read its section U first (added at 07:10 on 1 January). It replaces point 3 of section S, takes the "clear field" test out of every decision about what an agent may enter, and decides every finding about which field a requirement asks for (INV3-1, INV3-2, INV3-5, INV3-7, and the reading of point 3 that the second repair left open): repair those by section U, not by their own suggested fixes. Commits of this round that are already on the branch made that test more exact (clearParts, hasClearFields and the word lists around them). Section U takes the test away, so undo what only served it and keep the rest of that work. A field wrongly taken for a judgment field is no longer a reason to make recognition more exact: on a form that needs a judgment a field is the plan's when its entry is bound (section U, point 2) and the person's otherwise.`
+
 const COMMON = `
 You are working on Synforma, a Next.js 16 / React 19 / TypeScript application (repository goinghamm9/synforma, a personal product repository).
 
@@ -187,7 +190,7 @@ Their attack scripts are under /tmp/judgment-attack-${round}-<lens>/, one direct
 
 First of all, write the findings you were given, as they are, to docs/review/judgment-round-${round}.md in the working copy, commit and push: they must not be lost. (That file is removed again before the pull request is merged; say so in its first line.)
 
-For every finding: reproduce it, decide which cause of ${REVIEW}/z-judgment-repair.md it belongs to, fix that cause and not only the example, and add a case to the matching spec that fails without the fix. If a finding does not reproduce, say so with what you ran. If the suggested fix is wrong or a better one exists, use the better one and say why. A finding about a field wrongly taken for a judgment field is fixed by making the recognition more exact, never by removing the guard. Close every listed rule that no check holds.
+For every finding: reproduce it, decide which cause of ${REVIEW}/z-judgment-repair.md it belongs to, fix that cause and not only the example, and add a case to the matching spec that fails without the fix. If a finding does not reproduce, say so with what you ran. If the suggested fix is wrong or a better one exists, use the better one and say why. ${round === 3 ? AMENDED_U : 'A finding about a field wrongly taken for a judgment field is fixed by making the recognition more exact, never by removing the guard.'} Close every listed rule that no check holds.
 
 WHEN DONE: typecheck, lint, test:unit and build pass, then the FULL browser run passes: CHROMIUM_PATH=/opt/pw-browsers/chromium PORT=${PORT} node scripts/ci/run-e2e.mjs. Your last commit has the subject "Judgment: fixes from review round ${round}", a short plain body, and the attribution trailer lines your session's own commit-attribution instruction specifies. Push it. Return the structured report.
 `
