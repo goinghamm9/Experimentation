@@ -257,7 +257,9 @@ const FIXED = {
 const fixer = (round, found) => `${common(MAIN)}
 
 YOUR TASK: repair what three reviewers demonstrated in round ${round} against the core of the planning ensemble on this branch.
-
+${round === 1 ? `
+THE BRIEF WAS AMENDED on 1 January, after the reviewers of this round had read it. Its first section says what changed, and the amended text decides the points the reviewers list as unclear (brief_unclear below): which parse the rules plan from, what a member's hint may do to the commit step, how a judgment flag reaches the caller, what becomes of a ruling the plan cannot follow, how two equal labels are told apart, the size limits. Implement the amended text. An earlier agent with your task read the brief before the amendment and began to change code by its own reading: those are the uncommitted changes you find in the working copy. Keep of them what fits the amended brief and change what does not (for example, the amended brief has the item kinds "wording" and "reading" with the members' own words as answers, keeps the target behaviour, both kinds of hints and the confidence as the rules' own, and applies rulings and hints one at a time).
+` : ''}
 FIRST write their findings into the repository, so that they survive this machine: docs/review/ensemble-core-round-${round}.md, one short entry per finding (id, severity, title, the input that shows it, in plain words), then the rules no spec held, then what they found sound. Commit and push that file before you change any code.
 
 The findings: ${JSON.stringify(found)}

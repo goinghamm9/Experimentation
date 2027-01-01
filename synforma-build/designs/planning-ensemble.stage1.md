@@ -11,11 +11,13 @@ the button that commits, with no item and no dispute. The text below is the amen
 test follows the earlier text, this one decides. What changed:
 
 1. **What plans.** A model's object hints, entry hints, target behaviour and confidence never enter the parse (the
-   objective job, step 4). The property "nothing rises" is measured against the *plan of reference* (defined under
+   objective job, step 5). The property "nothing rises" is measured against the *plan of reference* (defined under
    Properties).
 2. **Every difference has an item**, also in the parse: new item kinds `requirement`, `wording` and `reading`.
 3. **The commit step**: a member's hint never adds to or takes from what it fills, and never moves a requirement to a
    step that automates more. A hint that makes the rules enter a value named in a requirement's text is given up.
+   Rulings are applied first and one at a time, then hints one at a time, so that a person's ruling is never lost to
+   a member's hint and only the hint that breaks a rule is given up ("What is in force").
 4. **Judgment flags reach the caller**: `report.judgment` lists every judgment requirement, whoever flagged it.
 5. **A ruling the plan cannot follow settles nothing**: the dispute stays, and the ruling is listed in `rulingsUnmet`.
 6. **Positions**: rows share a position only within one region; two options never have the same words.
@@ -92,12 +94,12 @@ export type MemberCall = (
 
 - `request` is the protocol's own request for the job. For `mapFields` it is built exactly as `RemotePlanner` builds
   it (states that have fields; the same projection of a field). Every model gets the same request: no member's answer
-  is in another member's request. This holds between the two jobs as well: when the planner did the objective job
-  itself, the parse in the mapping request is the requirement list in force with the rules' own flags
-  (`needsJudgment`, or the rules' own flag) and the rules' own wording, hints and constraints, not the parse with a
-  model's title, flags or constraints in it. (When the rules found no list, the list in force is the models'. That
-  is the question of the mapping job, so it is in the request.) A parse the planner did not make goes into the
-  request as it is.
+  is in another member's request. This holds between the two jobs as well: when `input.parsed` is,
+  value for value, what this planner's own objective job returned, the parse in the mapping request is the
+  requirement list in force with the rules' own flags (`needsJudgment`, or the rules' own flag) and the rules' own
+  wording, hints and constraints, not the parse with a model's title, flags or constraints in it. (When the rules
+  found no list, the list in force is the models'. That is the question of the mapping job, so it is in the request.)
+  Any other parse goes into the request as it is.
 - `result` is validated by the core against the protocol schema of the job (`ParsedObjectiveSchema`,
   `FieldMappingSchema`). The core trusts nothing else about a reply: it may be any value, may throw, may never settle.
 - **Size, before the schema reads anything.** A reply in which a list (`requirements`, `policyConstraints`,
@@ -132,6 +134,7 @@ export const DEFAULT_ENSEMBLE_BUDGET: EnsembleBudget = {
 - `options.budget` overrides single values. `maxRounds` and `maxDepth` other than 1, a value that is not a whole
   number, and a negative value throw a `RangeError` in the constructor. They exist so that the page can show them and
   a later stage can raise them.
+- When several limits would drop the same call, the reason is the first of: members, calls, tokens, time.
 - **Calls.** Who is asked is decided before a job's calls go out, in member order. A call beyond `maxCalls` (counted
   over both jobs) is not made: `dropped`, `"budget: calls"`.
 - **Tokens.** A call's tokens are `inputTokens + outputTokens` from its meta when both are reported, else
@@ -163,10 +166,12 @@ A job that `options.jobs` gives to the rules (`jobs[task].configured === false`)
    - The rules found requirements: the list is theirs, with ids, wording and expectations unchanged. A model's list is
      aligned to it: by position when it has the same length; otherwise by text, one to one, best pair first, a pair
      needing `similarity(a.text, b.text) >= 0.6` (`interaction/text.ts`). Only aligned requirements count.
-   - The rules found none: the list is the first answering model's, then each requirement of a later model that
-     aligns with none already in the list (same 0.6). Ids are renumbered `r1…` in list order, keywords are computed
-     again with `keywordsOf`, wording and expectation are the first member's that has the requirement. Two
-     requirements of one member are never aligned with each other.
+   - The rules found none: the list is the first answering model's. Each later model's list is aligned with the list
+     so far by text, one to one, best pair first (the same 0.6, never by position), and what stays unaligned is added
+     at the end. So two requirements of one member are never one: "Order date" and "Delivery date" from a second
+     model do not both vanish into a first model's "Date". The same line twice from one member is one requirement.
+     Ids are renumbered `r1…` in list order, keywords are computed again with `keywordsOf`, wording and expectation
+     are the first member's that has the requirement.
    - One item `requirement:<id>` for every requirement the rules did not list: the answers are the members that
      listed it, each with its own wording; `applied` is the wording in force; outcome `agreed` (two or more members)
      or `single`. A plan built from such a list exists only because models wrote the list, and the report says so.
@@ -175,11 +180,13 @@ A job that `options.jobs` gives to the rules (`jobs[task].configured === false`)
    requirement says so. Nobody answers "no". The requirement is a judgment requirement when at least one member flags
    it. Outcome `agreed` (two or more), `single` (one) or `silent` (none); never `disputed`.
 3. **Constraints**, one item `constraint:<n>` per distinct constraint, numbered from 1 in order of first appearance:
-   the rules' first, then each model's in member order. Two constraints of different members are the same when
-   their similarity is at least 0.6; two constraints of one member are never the same constraint, and the rules' own
-   listed twice is one. A constraint is *stated* when the rules listed it, or at least 60% of its keywords (`keywordsOf`) are
-   among the keywords of the objective text. A stated constraint is in the result (the rules' wording when they have
-   it, else the first member's), outcome `agreed` or `single`. One that is not stated is left out, outcome `rejected`,
+   the rules' first, then each model's in member order. The rules' own constraints are each one item, however alike
+   (the same sentence twice is one). A model's constraints are aligned with the constraints so far one to one, best
+   pair first, a pair needing a similarity of at least 0.6; what stays unaligned is a constraint of its own. So two
+   constraints of one member are never the same constraint. A wording is *stated* when at least 60% of its keywords
+   (`keywordsOf`) are among the keywords of the objective text; a constraint is stated when the rules listed it or
+   one of its wordings is stated. A stated constraint is in the result (the rules' wording when they have it, else
+   the first member's wording that is itself stated), outcome `agreed` or `single`. One that is not stated is left out, outcome `rejected`,
    note `"not stated in the objective"`, and stays in the table with who proposed it.
 4. **Wording a person reads.** Title, population and success definition: the first answering model's value that is
    not empty, else the rules'. One item `wording:title`, `wording:population` or `wording:successDefinition` for each
@@ -223,30 +230,41 @@ added.
 
 **What is in force.**
 
-- `agreed` or `single` at the position where the rules' plan already has it: nothing changes.
-- `agreed` or `single` somewhere else: the position is applied as a field hint, the way `applyMappings` does it, and
-  the rules plan again. If that plan does not put `r` at the position, the hint is dropped, note
-  `"the plan could not place it there"`.
-- `disputed`: nothing is applied. The dispute is reported (below), and the rules' plan stands for `r`.
-- If the hints together make another form win, so that the plan ends on another route or with another commit
-  control, or a judgment requirement leaves the screen the rules' plan had it on, every hint is given up (the guard
-  `RemotePlanner` has today, and wider), each such item with note `"given up: it would move a judgment requirement"`
-  or `"given up: it would change where the plan ends"`.
+- `agreed` or `single` at the position where the plan of reference already has it: nothing changes.
+- `agreed` or `single` somewhere else: the position is a *hint*. It is applied as a field hint, the way
+  `applyMappings` does it, when the procedure below keeps it.
+- `disputed`: nothing is applied. The dispute is reported (below), and the plan of reference stands for `r`.
 - A judgment requirement never moves without a ruling: because the rules' answer always counts for it, any other
   counted position makes a dispute.
-- **Members' hints never touch the commit step.** A hint (not a ruling) is given up when it would put a requirement
-  into the commit step that the plan of reference fills elsewhere or nowhere, or take one out of it: note
-  `"given up: it would change what the commit step fills"`.
-- **Never with less care.** A hint (not a ruling) is given up when the step that would fill the requirement
-  automates more than the step the plan of reference fills it on: note `"given up: it would be filled with less care"`.
-  A requirement the plan of reference fills nowhere may be placed on any step that is not the commit step; that step
-  keeps the mode the rules give it.
-- **No new values.** When a hint frees a choice field and the rules, planning again, enter there an option named in
-  a requirement's text (a fill that is not `{{req:…}}` or `{{field:…}}`) which the plan of reference did not have,
-  the hint is given up: note `"given up: it would add a value the rules did not enter"`. This holds for rulings too:
-  such a ruling is unmet (below).
-- Hints are given up one cause at a time and the plan is made again, until the plan breaks none of these rules. The
-  plan of reference breaks none, so this ends.
+
+**The procedure.** Rulings first, in item order, then hints, in item order, each one on top of everything kept
+before it. For each, the rules plan again with it. It is kept when that plan breaks none of the rules below;
+otherwise it is given up, with the note of the first rule it breaks, and the plan without it stands. A hint is
+`"given up: …"` and its item keeps its outcome with nothing applied; a ruling that is given up is *unmet* (below).
+Rulings come first so that a person's ruling is never lost to a member's hint. The rules, in this order:
+
+1. **Placed.** The requirement is at the position, and every requirement kept before is still at its own. Note
+   `"the plan could not place it there"`.
+2. **Where the plan ends.** The plan ends on the same route and with the same commit control as the plan of
+   reference. Note `"given up: it would change where the plan ends"`. This holds for rulings too: a person who ruled
+   on one field did not rule on which form the objective is about.
+3. **Judgment stays.** No judgment requirement leaves the screen the plan of reference has it on, except by its own
+   ruling. Note `"given up: it would move a judgment requirement"`.
+4. **One requirement a field.** The position does not already hold another requirement in the plan. Note
+   `"given up: the field already holds another requirement"`. For rulings too.
+5. **The commit step.** A hint (not a ruling) does not put a requirement into the commit step that the plan of
+   reference fills elsewhere or nowhere, and does not take one out of it. Note
+   `"given up: it would change what the commit step fills"`.
+6. **Never with less care.** A hint (not a ruling) does not move a requirement to a step that automates more than
+   the step the plan of reference fills it on. Note `"given up: it would be filled with less care"`. A requirement
+   the plan of reference fills nowhere may be placed on any step that is not the commit step; that step keeps the
+   mode the rules give it.
+7. **No new values.** The plan has no fill of a choice field with an option named in a requirement's text (a fill
+   that is not `{{req:…}}` or `{{field:…}}`) which the plan of reference did not have. Note
+   `"given up: it would add a value the rules did not enter"`. For rulings too.
+
+A position the plan of reference already has needs no planning. The plan of reference breaks none of the rules, and
+each thing kept was checked on top of the ones before it, so the final plan breaks none.
 
 **Rulings.** `options.rulings` holds what a person decided earlier:
 
@@ -263,16 +281,18 @@ export interface Ruling {
 ```
 
 A ruling fits a disputed item when the ids are equal and `among` holds exactly the positions now on offer (any
-order). A ruling that fits settles the item: outcome `ruled`, the chosen position applied like an agreed one, also for
+order; a position listed twice counts once). Of two fitting rulings for one item the one with the later time counts,
+and of two with the same time the later in the list. A ruling that fits settles the item: outcome `ruled`, the chosen position applied like an agreed one, also for
 a judgment requirement and also onto the commit step. With `answer: null` nothing is applied and the requirement
 becomes a judgment requirement. A ruling that does not fit is not applied and is listed in `rulingsIgnored`. The
 newest fitting ruling for an item counts, and an item with a ruling in force is not in `rulingsIgnored` because of an
 older one.
 
-**A ruling the plan cannot follow settles nothing.** When the rules, planning with the ruled position, do not put the
-requirement there, the item stays `disputed` with note `"ruled, but the plan could not place it there"`, the dispute
-stays in `report.disputes`, the rules' plan stands for the requirement, and the item's id is listed in
-`rulingsUnmet` and not in `rulingsApplied`. A later stage treats it like any open dispute.
+**A ruling the plan cannot follow settles nothing.** When the procedure above gives a ruling up, the item stays
+`disputed` with a note that begins `"ruled, but "` and gives the reason (`"ruled, but the plan could not place it
+there"`, `"ruled, but it would change where the plan ends"`, and so on), the dispute stays in `report.disputes`, the
+plan of reference stands for the requirement, and the item's id is listed in `rulingsUnmet` and not in
+`rulingsApplied`. A later stage treats it like any open dispute.
 
 **Judgment flags reach the caller.** `inferWorkflow` returns only a workflow, and a commit step carries no judgment
 flag. So the report lists, in `judgment`, the id of every requirement that is a judgment requirement in the end, in
@@ -340,8 +360,11 @@ export interface EnsembleItem {
 export interface Dispute {
   itemId: string;
   requirementId: string;
-  /** Every counted position, with words for a person and the members behind it. */
-  options: { answer: string; label: string; members: string[] }[];
+  /**
+   * Every counted position, with words for a person and the members behind it. `elsewhere` is true when the position
+   * is on another route than the plan of reference ends on: this plan cannot fill it, and a ruling for it is unmet.
+   */
+  options: { answer: string; label: string; members: string[]; elsewhere: boolean }[];
   /** Where the rules' plan has the requirement now, if anywhere. */
   inForce?: string;
 }
@@ -354,7 +377,10 @@ export interface EnsembleReport {
   rulingsIgnored: string[];
   /** Rulings that fit but that the plan could not follow. Their disputes are still open. */
   rulingsUnmet: string[];
-  /** Every requirement that is a judgment requirement in the end, whoever flagged it. Set by the mapping job. */
+  /**
+   * Every requirement that is a judgment requirement, whoever flagged it: after the objective job, those of the
+   * parse it returned; after the mapping job, those that hold in the end.
+   */
   judgment: string[];
   budget: { limit: EnsembleBudget; calls: number; tokens: number; waitedMs: number };
 }
@@ -436,6 +462,10 @@ closing line the unit runner looks for). A case for every rule above and every p
 - replies that throw, never settle, arrive after the deadline, do not match the schema, carry a huge text, carry
   `__proto__`, and report no tokens;
 - each budget limit reached exactly and exceeded by one;
+- every threshold the text gives as "at least" (0.5, 0.6, 60%, within 0.1) with a case exactly at it and one just
+  below;
+- a ruling and a member's hint that cannot both hold (the ruling stays), two hints that only together would move the
+  plan's end (the first stays), and a hint onto a field that already holds another requirement;
 - rulings that fit, that no longer fit, with `answer: null`, two for one item, one for a judgment requirement, one
   the plan cannot follow, and one for a requirement on the commit step;
 - end to end over both jobs, with models that change object hints, entry hints, target behaviour (a destructive
