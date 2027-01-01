@@ -116,6 +116,42 @@ suggestion and so passes as written by a person (INV-4, question-1, J1-5: the sa
   field became invalid. A banner that was already on the page ends nothing (J1-3: Get It Done, "Do this step for me"
   and agent runs must click Next again as they did before 50c8834).
 
+### S. Added on 1 January at 02:20 UTC, for the third round: when Synforma cannot tell, it does not enter
+
+The second round's reviewers showed the limit of cause W. Whether a live field is a judgment field is decided by
+words, and words miss: a field called "Signatory", "Primary contact" or "Approved by" answers "a named decision-maker
+contact", scores below the threshold, and gets a value the rules made up (their INV2-1); a flagged requirement with a
+percentage in it was classed as an outcome and its approval field was set to "Approved" (INV2-2); routine fields with
+a shared word were asked about, and some ended the run (INV2-4). A better word list, a new threshold or another
+scoring rule moves the hole. **Do not answer a miss of recognition with more words or another score.** What closes it
+is a rule about what an agent may enter when it is not sure:
+
+1. **A field is also a judgment field by its own words.** Its name, the name of its group and its help text are read
+   with the same list that flags a requirement (`needsJudgment`). What the objective says, and how a requirement was
+   classed, does not matter for this.
+2. **The flag does not depend on the kind.** A requirement with the judgment flag is never dropped and never left out
+   of a check because of its kind.
+3. **A flagged requirement is answered, or it is open.** It is answered when a field that clearly answers it holds a
+   person's value for this run. While it is open, an agent enters no value that a rule made up (the source `rule`:
+   a default, a first option, a senior title, a generated date or text) into any field of that form that is bound to
+   no requirement, and into no choice field at all (a select, a radio group, a switch, a box that is not a
+   first-person statement, a tab or a toggle that holds a value). Those fields go into the question for that
+   requirement as what they are: "Synforma is not sure which field requirement N asks for. These fields have no value
+   from you", with nothing selected. The person answers them, or leaves them, and the rule then goes on as written.
+   In routine scope they are left.
+4. **Looking is not choosing.** A tab or a section opened to look for a field is put back as it was when nothing was
+   entered there.
+5. **The statement says what happened.** The approval never says "Synforma found no field for it" about a form on
+   which a rule of Synforma's chose a value: it names that field and that value and says a rule chose it.
+
+Point 3 costs questions. That is the cheap mistake this document already chose. It does not cost the five practice
+applications' default runs anything while only the first one has flagged requirements and their fields are found:
+show that with the counts of questions per default objective before and after, on both interface versions.
+
+Not in this pass, and not to be reached by heuristics: the general rule that every value an agent enters has a source
+a person can see (the person, the objective's own words, the record, the work context), and that a value without one
+is put to the person. It becomes a stage of its own (`designs/source-or-ask.md`).
+
 ## The question itself
 
 - Options the application has disabled are not offered and are refused as an answer; `driver.select` refuses a
