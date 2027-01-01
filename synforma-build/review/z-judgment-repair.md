@@ -333,6 +333,29 @@ It put two questions to the coordinator. Both answers change what it built, and 
 
 Everything else section V decided stands as the fourth repair built it.
 
+### Y. Added on 1 January at 16:00 UTC, to be built after the vocabulary pass: a choice made of buttons has a name
+
+The point fix for section X (`3aa185a`) ended with all checks passing and left two cases, both about a choice that
+an application builds from toggle buttons, tabs or a menu instead of a list. Such a choice has no label of its own.
+Both are about how the snapshot names things, and the vocabulary pass is changing the snapshot at this moment, so
+this section waits for it.
+
+1. **A choice without a name of its own is named by the heading, legend or label nearest above it, always.** Also
+   when that heading stands over every field of the screen and is therefore no group for the named fields beside
+   it (X2). X2's exclusion is about groups of named fields; it does not take away the only name an unnamed choice
+   has. So the toggles Requested and Approved under "Budget status", beside an input "Delivery note", are the
+   choice "Budget status", and a flagged requirement it answers is put to the person there. Today that run
+   completes with the application's "Requested" and an approval that says the requirement has no field. The cost,
+   to be said in `docs/ENGINE.md`: a choice of buttons that stands directly under a step's heading with a judgment
+   word in it ("Review") is asked about as a judgment.
+2. **Toggle buttons, tabs that hold a value and menu choices inside a fieldset or a group with a label take that
+   group's name**, as a real field does. The snapshot records groups for the members of a choice too. (Found by
+   reading; write the case first and see it fail.)
+
+Each point gets a check through a real document and a planned run, the way `verify/judgment-forms.spec.js` does it,
+with the independent check's own pages for X2-1 as cases, and the default runs are measured again on both
+interface versions.
+
 ## The question itself
 
 - Options the application has disabled are not offered and are refused as an answer; `driver.select` refuses a

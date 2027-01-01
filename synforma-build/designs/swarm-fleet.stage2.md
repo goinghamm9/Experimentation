@@ -131,6 +131,12 @@ export function checkPlan(input: { programId: string; workflow: Workflow; states
 - **Trust** (`stepTrust`) also reads claims whose subject is the step. A contested one stops the step, as a
   contested claim about a requirement does today, in Mission Control's run, a single step, Get It Done and the
   simulated users. The stop says what was not found and when, and offers to discover and plan again.
+- (1 January, after the ensemble's wiring was reviewed.) A stop that a caller has to ask for is not a stop: the
+  wiring's first review found the employee guide's two ways of running going past a contested step, because they
+  ran without the trust policy. Its repair builds one function through which everything runs a program's workflow
+  and which derives the stops from the program's claims. The fleet adds its claims to what that function reads and
+  adds no stop of its own in any caller. Build on that function as the wiring left it; if this stage is started
+  before it is merged, say so and stop.
 - A check that finds everything retires the `control_missing` claims of an earlier one.
 - A program's check is **out of date** when the plan changed after it or the application was discovered again; the
   page says so, and an out-of-date check stops nothing.
