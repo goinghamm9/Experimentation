@@ -66,6 +66,13 @@ These come first because the five features stand on them. Each gets a check that
   after an agent run in Mission Control (`claimsFromRegrounding`) and after nothing else. A guided run in the
   employee workspace that meets the same renamed control leaves no trace, so the next run asks again. Fold a guided
   run's re-groundings into the program's claims the same way, with the person's run as the source.
+- **0.10 One source list, one place for what is kept (added 1 January, after source or ask was briefed).** This
+  stage is built after source or ask (`source-or-ask.stage1.md`), which records for every value an agent enters
+  where it comes from, and keeps the values a person said to use every time. Build on both, do not build beside
+  them: "where the value comes from" in the hand-over preview and in "What goes here?" is that recorded source, in
+  the approval's own words, and a field without one is said to be the person's, with the draft when there is one.
+  The answer sources `work_context` and `your_record` are read from it. The panel of part 5 shows the list of
+  standing values as a section of its own, so that a person finds everything Synforma keeps for them in one place.
 
 Faults 1 and 2 belong to the judgment rule. Check them on the base: if either is still open, fix it in the write
 guard and say so.
