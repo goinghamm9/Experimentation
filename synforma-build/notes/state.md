@@ -42,6 +42,12 @@ First written 31 December 2026, about 20:30 UTC, after the machine was replaced.
   adaptive guide and the fleet.
 - **`needsJudgment` does not flag "Approved by" or "A named approver".** For the vocabulary pass and the review of
   the judgment rule.
+- **The judgment rule's second review** (29 findings, 2 critical) showed that recognising a judgment field by words
+  keeps missing fields ("Signatory", "Approved by", a percentage with an approval in it). For the third round the
+  rule's document gained cause S: a field is a judgment field by its own words too; the flag does not depend on the
+  requirement's kind; while a flagged requirement is open, no invented value goes into a choice field or an unbound
+  field of that form. The rule under it, **source or ask** (`designs/source-or-ask.md`), becomes a stage of its own:
+  every value an agent enters has a source a person can see, or the person is asked.
 - A snapshot loop cannot run without end: the platform stops a background command after two hours and asks that an
   endless one is not restarted. A run of eleven rounds ends by itself and is started again at each check-in.
 
@@ -139,9 +145,10 @@ First written 31 December 2026, about 20:30 UTC, after the machine was replaced.
   `resumeFromRunId` and the same arguments, and only the agent that had not finished runs again.
 
 ## Check-ins
-The session wakes itself at 02:10 and 06:20 UTC on 1 January (the second is after the usage window resets). Each
+The session wakes itself at 04:10 and 06:20 UTC on 1 January (the second is after the usage window resets). Each
 check-in looks at the machine, resumes a workflow the usage limit cut, starts a bounded snapshot run, and goes on
-with the queue above. At 01:15 both workflows were running and nothing had been cut.
+with the queue above. At 02:10 the judgment rule was in the repair of its second review round (a third round follows) and the swarm
+competition's three builders and examiner were working; nothing had been cut.
 
 ## Ports and places
 Builders use one port per working copy (3100 upward); a reviewer panel uses `3200 + (port - 3100) * 10 + 1..3`.

@@ -116,7 +116,7 @@ suggestion and so passes as written by a person (INV-4, question-1, J1-5: the sa
   field became invalid. A banner that was already on the page ends nothing (J1-3: Get It Done, "Do this step for me"
   and agent runs must click Next again as they did before 50c8834).
 
-### S. Added on 1 January at 02:20 UTC, for the third round: when Synforma cannot tell, it does not enter
+### S. Added on 1 January at 02:15 UTC, for the third round: when Synforma cannot tell, it does not enter
 
 The second round's reviewers showed the limit of cause W. Whether a live field is a judgment field is decided by
 words, and words miss: a field called "Signatory", "Primary contact" or "Approved by" answers "a named decision-maker
