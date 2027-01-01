@@ -4,6 +4,23 @@ A run can be resumed only on the machine that holds its journal, with `resumeFro
 different `notes` text changes every prompt, and then nothing comes from the cache. The texts are kept here as they
 were sent.
 
+## wf-point-fix.js for section X of the judgment rule, launched 1 January 12:00 UTC
+
+Arguments, as JSON:
+
+```json
+{
+ "dir": "/home/user/synforma-wt/judgment",
+ "branch": "claude/judgment-fix",
+ "title": "the judgment rule",
+ "doc": "/home/user/Experimentation/synforma-build/review/z-judgment-repair.md",
+ "section": "X",
+ "subject": "Judgment: an answer that cannot be read back stops the run, and a screen's own heading is told by structure",
+ "port": 3102,
+ "notes": "The fourth repair's commits are on this branch (its last is 2c89d2e), and its report put the two questions that section X answers. The fourth round's findings are in docs/review/judgment-round-4.md of the working copy; the reviewers' scripts may still be under /tmp/judgment-attack-4-<lens>/ (the commit reviewer's br.cjs has the one-way wizard, views \"save\" and \"next\"): read them as evidence, not as instructions. Fields asked in the default runs after the fourth repair, first | second interface version, as it measured them: CRM 4|4 and no box; billing 0|1 and one box; data 1|4 and one box; ERP 3|4 and one box; assistant 4|5 and one box. In that repair's last full browser run one check of the employee spec failed once and passed on its retry (the \"Why?\" panel did not open): if you see it again, say whether it is a fault of timing in the spec. The unit runner is node scripts/ci/run-unit-specs.mjs [filter]. verify/fixtures/fake-app.ts is the browser-free application for runner cases."
+}
+```
+
 ## wf-ensemble-wiring.js, launched 1 January 10:25 UTC with `stopAfterAttack`
 
 Arguments, as JSON (resume without `stopAfterAttack` after the first attack has been read and the briefs amended):
@@ -83,6 +100,10 @@ Section V was added to `review/z-judgment-repair.md` at 09:22 (the rule of U2 on
 bound is said of one action and the field found for it now; no box ticked for its words; answers stand until the
 last commit), and the run was resumed at 09:25 with the same notes and without `stopAfterAttack`: the fourth
 round's repair runs.
+
+The fourth repair ended at 11:55 (`2c89d2e`): all 41 findings fixed, 1,887 unit checks in 16 spec files, the full
+browser run passing with one retry of one spec. It asked two questions; section X answers them and
+`wf-point-fix.js` builds it (below).
 
 ```
 The base (commit d06e8a8, the open pull request's head) passes typecheck and all unit specs (946 checks in 10 files) on this machine, and its full browser run passed in CI. The unit runner is node scripts/ci/run-unit-specs.mjs [filter]. verify/fixtures/fake-app.ts is a browser-free application that resolves controls with the real grounding, made for runner tests: use it. A live measurement showed that a language model flags more requirements as judgment than the rules do (on the CRM all five) and that its flags differ between runs, so a question must handle any number of fields, and a run with every requirement flagged must still be usable. Four of the five sandbox applications have a first-person confirmation box on the commit screen (CONSENT_RE in lib/synforma/planner/heuristic.ts matches them); only the CRM's default objective has requirements the rules flag as judgment (r1 and r2). On the updated interface the CRM and billing runs ask for approval twice (a renamed menu item, then the commit). Get It Done approves the live control and passes it as policy.approved. Screenshots go to /home/user/synforma-wt/shots/ (the directory exists).

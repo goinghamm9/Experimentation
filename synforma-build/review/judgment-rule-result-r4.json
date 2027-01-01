@@ -3455,5 +3455,350 @@
     "OPERATIONS.md does not say that hover targets can be the choices of a judgment field."
    ]
   }
+ },
+ {
+  "label": "repair:round-4",
+  "result": {
+   "summary": "I implemented section V of the repair document. All 41 findings are fixed, and each has a check, most of them in the new verify/judgment-anyform.spec.ts.\n\nNo form is special any more. An agent enters only what the plan binds to an unflagged requirement, in the field just found for it. Boxes come unticked with the approval and only the person's ticks are made. Answers stand until the plan's last commit is accepted. Anything entered after an approval goes into a new one. Exports carry nothing a person wrote.\n\nTypecheck, lint, unit specs and build pass. The final full browser run passed 20 of 21 spec files. One employee check (\"Why?\" panel did not open) failed there, and employee passed on the one allowed retry; it had also passed in the two earlier runs that day.\n\nCost per default objective, current | updated interface:\n- CRM fields: 5|5 before, 4|4 after; no boxes.\n- Billing fields: 0|0 before, 0|1 after; 1 box after.\n- Data fields: 0|0 before, 1|4 after; 1 box after.\n- ERP fields: 0|0 before, 3|4 after; 1 box after.\n- Assistant fields: 3|4 before, 4|5 after; 1 box after.\nBefore this change none of these boxes was put to the person: the rules ticked them.\n\nThis is more than the coordinator estimated. V5 exempts only the page heading, so every field under a step called \"Review\" counts as a judgment. ERP also does not mark Item description and Quantity as required.\n\nOne consequence of V6 to know: on a one-way wizard an answer that cannot be read back no longer stops the run. The approval lists it as \"entered earlier on <screen>, not visible here\". With approvals off the run still stops.",
+   "commit": "2c89d2e5a90d89f2e9215da9dc7e63733283b893",
+   "pushed": true,
+   "per_finding": [
+    {
+     "id": "invention-INV4-1",
+     "status": "fixed",
+     "what_changed": "Cause W, V1. The code that remembered whether a form needs a judgment (needsPerson, asksItself, planAsks, takeBack) is gone. Every required or planned field that is not bound is the person's, on every screen.",
+     "test": "judgment-anyform: a judgment on the screen after/before a field no requirement covers, known by group, section, help text or live name"
+    },
+    {
+     "id": "invention-INV4-2",
+     "status": "fixed",
+     "what_changed": "Cause W, V1. Nothing is made up on the first address, so there is nothing to take back later.",
+     "test": "judgment-anyform: screens with addresses of their own / with a parameter"
+    },
+    {
+     "id": "invention-INV4-3",
+     "status": "fixed",
+     "what_changed": "Cause W/T, V1 and V9. Get It Done enters no default, so it cannot report one as left.",
+     "test": "judgment-anyform: Get It Done makes nothing up that it then says it left"
+    },
+    {
+     "id": "invention-INV4-4",
+     "status": "fixed",
+     "what_changed": "Cause W, V5. SCREEN_TASK_RE is removed; only the page heading is no group.",
+     "test": "judgment-rules: no section is exempt because its heading reads like a task; judgment-forms: a section that reads like a task"
+    },
+    {
+     "id": "invention-INV4-5",
+     "status": "fixed",
+     "what_changed": "Cause W, V5. The snapshot collects all named enclosing groups and skips unnamed ones; the title attribute is read as help text. Outer groups only add care and bind nothing.",
+     "test": "judgment-forms: nested fieldsets, a group without a name inside, a radio question in a fieldset, a title; judgment-rules: every group and section is read, but lets no value in"
+    },
+    {
+     "id": "invention-INV4-6",
+     "status": "fixed",
+     "what_changed": "Cause W, V3. No wording ticks a box. Boxes of the commit screen are in the approval unticked, others are in the question.",
+     "test": "judgment-rules: no wording ticks a box (8 names); judgment-forms: a box to tick"
+    },
+    {
+     "id": "invention-INV4-7",
+     "status": "fixed",
+     "what_changed": "Cause W, V2. A fill without a found field ends as 'not found' and never reaches the driver's own matching; the guard refuses any other live field. The runner had in fact found these fields itself, because the requirement's text repeated the old name; now a requirement counts only for what it says beyond that name.",
+     "test": "judgment-anyform: a fill whose field is not there ends as not found (6 names)"
+    },
+    {
+     "id": "invention-INV4-8",
+     "status": "fixed",
+     "what_changed": "Cause W, V3. An item that is ticked or not (menuitemradio, menuitemcheckbox), or whose menu asks for a judgment, is not clicked; the run ends and names the menu. The snapshot keeps aria-checked.",
+     "test": "judgment-anyform: four menu checks; judgment-forms: an item of a menu says whether it is ticked"
+    },
+    {
+     "id": "invention-INV4-9",
+     "status": "fixed",
+     "what_changed": "Cause W, V3. Decided on the live control that was clicked, for every step. A tab that shows other fields, or the control a later action needs, is a way through the form.",
+     "test": "judgment-anyform: a tab that holds a value, without a fill in its step / planned as a button"
+    },
+    {
+     "id": "invention-INV4-10",
+     "status": "fixed",
+     "what_changed": "Cause W, V5. isSearch is removed.",
+     "test": "judgment-rules: a field that is called a search is asked about like any other"
+    },
+    {
+     "id": "invention-INV4-11",
+     "status": "fixed",
+     "what_changed": "Cause W, V3. A control with aria-pressed is never used to look around; planned, it is put to the person.",
+     "test": "judgment-anyform: a toggle button is no way to look around"
+    },
+    {
+     "id": "invention-INV4-12",
+     "status": "fixed",
+     "what_changed": "Cause E, V8. A repair keeps the plan's fill and its requirement. Options copied from a requirement's text are not entered by an agent any more.",
+     "test": "judgment-anyform: the approval names the requirement of every value; judgment-rules: a repaired value; targets: no unnamed rule value on any application"
+    },
+    {
+     "id": "invention-INV4-13",
+     "status": "fixed",
+     "what_changed": "Checks added for the rules that still exist; the needsPerson, takeBack and isSearch rules were removed with their code.",
+     "test": "judgment-anyform, the checks marked INV4-13"
+    },
+    {
+     "id": "commit-R4-C1",
+     "status": "fixed",
+     "what_changed": "Cause T, V6. Answers and entered values stand until the plan's last commit is accepted. Only a field the plan fills once more is asked about once more, and a field at another address is another one after a save. The run steps back to read only where a plain Next led on.",
+     "test": "judgment-anyform: save and continue, Add line (two cases), confirmation (two cases), stepping back; judgment-forms: saved screen by screen; judgment-screens: Save and add another"
+    },
+    {
+     "id": "commit-R4-C2",
+     "status": "fixed",
+     "what_changed": "Cause W, V2. A later fill binds nothing. Only a fill for exactly that field postpones the question, at the latest to the next consequential click, and a field whose screen is gone is not forgotten.",
+     "test": "judgment-anyform: a later fill for a field of a like name binds nothing; at the latest before the next consequential click; not forgotten"
+    },
+    {
+     "id": "commit-R4-C3",
+     "status": "fixed",
+     "what_changed": "Cause W, V2. On the next screen an entry counts only for the very same field, or one that holds the value.",
+     "test": "judgment-anyform: a field of the same name on the next screen, with another key and with the same key"
+    },
+    {
+     "id": "commit-R4-C4",
+     "status": "fixed",
+     "what_changed": "Cause W, V1. Same as INV4-2.",
+     "test": "judgment-anyform: screens with addresses of their own"
+    },
+    {
+     "id": "commit-R4-C5",
+     "status": "fixed",
+     "what_changed": "Cause W, V6. Open fields are noted as waiting and settled before the screen is left; the exception for a decision model is gone.",
+     "test": "judgment-anyform: a required field on the tab the run leaves, with and without a decision model"
+    },
+    {
+     "id": "commit-R4-C6",
+     "status": "fixed",
+     "what_changed": "Cause G, V4. Any entry the approval did not show means a new request, whoever makes it.",
+     "test": "judgment-anyform: a box the application asks for after the approval; trust: what is entered after an approval is in another one"
+    },
+    {
+     "id": "commit-R4-C7",
+     "status": "fixed",
+     "what_changed": "Cause W, V5. No word exempts a field or a section. A required text field that already holds a value is kept and listed as already in the form (V12).",
+     "test": "judgment-rules: whatever its words or its type are; no section is exempt"
+    },
+    {
+     "id": "commit-R4-C8",
+     "status": "fixed",
+     "what_changed": "Cause W, V3. Same as INV4-6; isStatement only words a line.",
+     "test": "judgment-rules: no wording ticks a box"
+    },
+    {
+     "id": "commit-R4-C9",
+     "status": "fixed",
+     "what_changed": "Cause G, V6. The list of tabs already seen is cleared with every entry and every move.",
+     "test": "judgment-anyform: every tab is read again before the commit"
+    },
+    {
+     "id": "commit-R4-C10",
+     "status": "fixed",
+     "what_changed": "Cause T, V9. Get It Done and single steps look behind closed tabs before they say what was left.",
+     "test": "judgment-anyform: Get It Done names what it left behind a closed tab; so does the approval of a single step; a step that commits nothing"
+    },
+    {
+     "id": "commit-R4-C11",
+     "status": "fixed",
+     "what_changed": "Cause G, V7. The gate holds from the first action. An approval on the way says that a requirement has no answer yet; with approvals off the run ends in front of the click.",
+     "test": "judgment-anyform: the gate holds before the first fill (4 checks); judgment-bound: on the way to the form"
+    },
+    {
+     "id": "commit-R4-C12",
+     "status": "fixed",
+     "what_changed": "Cause G, V6. The approval reads each value from its field, behind a tab, or from a review screen; otherwise it says 'entered earlier on <screen>, not visible here'.",
+     "test": "judgment-anyform: a value the review screen shows otherwise; what the run reads behind a tab"
+    },
+    {
+     "id": "commit-R4-C13",
+     "status": "fixed",
+     "what_changed": "Checks added for the rules that still exist; the rules on beforeForm, takeBack, asksItself and search fields are gone with their code.",
+     "test": "judgment-anyform, the checks marked R4-C13 and V6/V7"
+    },
+    {
+     "id": "records-records-R4-1",
+     "status": "fixed",
+     "what_changed": "Cause E/G. One identity rule (sameField) is used for entries, asHeldNow, shownValues and the last look before the click.",
+     "test": "judgment-anyform: a routine field that drifts (section count, '(required)', autosave address, after the approval, form gone); judgment-stored: still that field"
+    },
+    {
+     "id": "records-records-R4-2",
+     "status": "fixed",
+     "what_changed": "Cause E, V8. A switch that reveals fields is planned for its requirement ({{req:id}}), a repair keeps its requirement, and an unbound choice is not entered.",
+     "test": "judgment-anyform: a switch that shows other fields, a choice that shares no word; targets: unnamed values"
+    },
+    {
+     "id": "records-records-R4-3",
+     "status": "fixed",
+     "what_changed": "Cause P, V10. The export drops every entry a person wrote, together with personKeys; the import ignores personKeys.",
+     "test": "judgment-stored: whoever runs an imported program is asked; judgment, judgment-rules and demo-judgment: export"
+    },
+    {
+     "id": "records-records-R4-4",
+     "status": "fixed",
+     "what_changed": "Cause T, V9. The routine run returns undecided and boxes, and the dialog shows them. 'Nothing was left' is said only when nothing is open.",
+     "test": "judgment-anyform: a judgment field the form holds locked is in what Get It Done returns (the runner's result; the dialog's wording has no check of its own)"
+    },
+    {
+     "id": "records-records-R4-5",
+     "status": "fixed",
+     "what_changed": "Cause W, V2. The guard compares the live field with the one that was found, also in the driver's last look.",
+     "test": "judgment-anyform: the value goes into the field that was found for it and into no other"
+    },
+    {
+     "id": "records-records-R4-6",
+     "status": "fixed",
+     "what_changed": "Cause E, V11. noteTypedValues covers whatever a person types in a guided run, in any field; what the field held before and what Synforma entered is excepted.",
+     "test": "judgment-stored: the guide keeps out what a person types in any field"
+    },
+    {
+     "id": "records-records-R4-7",
+     "status": "fixed",
+     "what_changed": "Cause E. Addresses in approval records and in exported ledger entries are generalised; the ledger in the browser keeps them for Undo.",
+     "test": "judgment-stored: records-R4-7 (two checks)"
+    },
+    {
+     "id": "records-records-R4-8",
+     "status": "fixed",
+     "what_changed": "Cause E. Mission Control passes earlier ledger entries; the comparison tolerates a changed label and another way of writing a number.",
+     "test": "judgment-anyform: what an earlier run made up (4 checks)"
+    },
+    {
+     "id": "records-records-R4-9",
+     "status": "fixed",
+     "what_changed": "Cause E, V11. Pointer windows carry the field's name in place of a choice.",
+     "test": "judgment-stored: no stored window of the pointer names a choice"
+    },
+    {
+     "id": "records-records-R4-10",
+     "status": "fixed",
+     "what_changed": "Cause P, V10. Units count in names, and an entry counts only under the field's own name.",
+     "test": "judgment: another unit is another field; judgment-anyform: an entry for another unit is no answer"
+    },
+    {
+     "id": "records-records-R4-11",
+     "status": "fixed",
+     "what_changed": "Cause T, V9. result.said holds the application's own message and replaces 'submitted nothing'.",
+     "test": "judgment-anyform: \"submitted nothing\" is not said when the application has said that it took something"
+    },
+    {
+     "id": "records-records-R4-12",
+     "status": "fixed",
+     "what_changed": "Cause P/E, V10. One path for a person's entry, with source 'context' and decided by a person; the value is in no event.",
+     "test": "judgment-anyform: what a person wrote for a field goes in as theirs (3 plans)"
+    },
+    {
+     "id": "records-records-R4-13",
+     "status": "fixed",
+     "what_changed": "Cause E. Only the name and the reason of an undecided field are stored; values the form already held are not stored either.",
+     "test": "judgment-stored: nor one the form held already, one nobody decided"
+    },
+    {
+     "id": "records-records-R4-14",
+     "status": "fixed",
+     "what_changed": "Cause E. Text that was typed over or cleared is dropped, unless the screen was left with it or the application repeated it.",
+     "test": "judgment-stored: records-R4-14 (3 checks)"
+    },
+    {
+     "id": "records-records-R4-15",
+     "status": "fixed",
+     "what_changed": "Checks added for ten of the eleven rules. The fifth (no source for a changed value) lost its code, since an entry no longer carries that source.",
+     "test": "judgment-anyform and judgment-stored, the checks marked records-R4-15; undo: a form is kept open only at its own address"
+    }
+   ],
+   "gaps_closed": [
+    "Planned judgment field known by group, section, help text or live name, on a later and on an earlier screen",
+    "Wizards with an address or a parameter per screen",
+    "result.entered and the left list of Get It Done; no default is entered in routine scope",
+    "Sections named 'Confirm the <judgment word>'; the old check that held SCREEN_TASK_RE in place is replaced by its opposite",
+    "Nested fieldsets, unnamed inner groups, a radio question in a fieldset, the title attribute, in a real document",
+    "Boxes whose words start with This, By or I and contain policy, accept or confirm",
+    "A bound fill whose field is gone beside weakly similar optional fields",
+    "Menus whose own name asks for a judgment, and menuitemradio",
+    "Fields called Search or Filter inside a committed form, also with type search",
+    "A text field the application filled beforehand is kept and listed, a choice is asked about (V12)",
+    "When a record ends: saved screen by screen, a line added, a confirmation, a last commit nobody confirmed",
+    "Bound said of a field nothing was entered in yet: it only postpones the question",
+    "What an approval covers after a repair, and for approvals given outside the run",
+    "Get It Done and single steps look behind closed tabs",
+    "A decision model together with a required field the plan does not know",
+    "Drift of routine fields (section count, label, address) before and after approval",
+    "The requirement of every row an agent entered, on all five applications and both versions",
+    "Export before the first run, and import of a file that still has personKeys",
+    "Get It Done with a locked judgment field that holds a value",
+    "A field replaced between the first and the second look of a fill",
+    "The guide's filter for fields that are the person's without being judgment fields",
+    "Hover targets of the pointer are documented in OPERATIONS.md and no longer name a choice",
+    "ENGINE.md: the approval names the requirement for every value an agent entered; targets.spec.js holds it",
+    "Mutation run outside the repository: 95 single changes, run against the unit specs. One that still changes code survives, 'toggle guard without ctx', a second layer behind a rule that is checked. 'V12 judged' also survived, as a redundant condition, and was removed from the code"
+   ],
+   "checks_run": [
+    {
+     "command": "npm run typecheck",
+     "result": "passes"
+    },
+    {
+     "command": "npm run lint",
+     "result": "passes, 0 warnings"
+    },
+    {
+     "command": "npm run test:unit",
+     "result": "16 spec files, 1887 checks, all pass"
+    },
+    {
+     "command": "npm run build",
+     "result": "passes"
+    },
+    {
+     "command": "CHROMIUM_PATH=/opt/pw-browsers/chromium PORT=3102 node scripts/ci/run-e2e.mjs (full, on the final code; only docs/review/judgment-round-4.md changed afterwards)",
+     "result": "20 of 21 spec files, 762 checks, 29 min. employee failed one check: 'Why?' panel opened=false"
+    },
+    {
+     "command": "node scripts/ci/run-e2e.mjs --only employee (the one allowed retry; also runs employee-guide)",
+     "result": "both pass, 79 and 46 checks; the 'Why?' check passes"
+    },
+    {
+     "command": "full browser run on the previous build",
+     "result": "20 of 21; demo-trust expected 9 values to put back and there are 8, because the opportunity's name is no longer entered. Expectation changed, and it passes in the final run"
+    },
+    {
+     "command": "the three reviewers' unit scripts against the working copy, mid-way through the work (commit e.ts and records j1.ts were not read)",
+     "result": "none of the reported wrong submissions comes back, except the unread answer V6 allows"
+    },
+    {
+     "command": "the commit reviewer's browser script br.cjs against a near-final build",
+     "result": "as decided by section V. 'save' and 'next' (one-way wizard) submit the value the application changed, after an approval that lists the answer"
+    },
+    {
+     "command": "mutation script over 95 rules in private copies",
+     "result": "see gaps_closed"
+    }
+   ],
+   "not_done": [
+    "Question for the coordinator: is the heading of a wizard step (\"Step 4 of 4 · Review\") the heading of the whole page in the sense of V5? I followed the text literally: only the page heading is exempt. On the updated interfaces that puts bound fields to the person (Note to customer, Policy name, Justification, Data retention). To change it I would need a structural definition of a screen's heading that does not also exempt a form whose only section is \"Confirm the budget\".",
+    "Question for the coordinator: V6 drops the stop for an answer that nothing shows any more when somebody approves. A one-way wizard that changes an answer after its screen is gone is submitted, with the answer listed as \"entered earlier, not visible here\". The fourth-round reviewers' control case stopped there. Is this what is wanted?",
+    "One shared word still binds a choice ('A project name' binds 'Project risk'), as U2 says. The approval names the requirement. Left for the next stage.",
+    "An optional choice that no requirement asks for and the plan does not touch goes along as the application shows it. It is named only when a flagged requirement has no field.",
+    "Item of a plain menu (menuitem without aria-checked) whose menu's name asks for no judgment: nothing in the document says that it is a value. It stays a click under the approval gate.",
+    "An exported program loses everything a person wrote in the work context, not only answers to judgment fields, because any field can be the person's now.",
+    "docs/review/judgment-round-2.md, -3.md and -4.md are still in the branch and have to be removed before the pull request is merged."
+   ],
+   "specs_changed_by_design": [
+    "judgment.spec.ts: an entry under a requirement's id or hint is no answer (V10); an unreadable answer is listed instead of stopping the run, and stops it with approvals off (V6); context entries are shown as 'From your work context'; boxes are in the approval; an option of an unrecognised list ends the run; the export holds nothing a person wrote",
+    "judgment-rules.spec.ts: statement boxes count by their own words and are ticked by the person; prefilled text is kept (V12); toggles, tabs and menus are the person's on every form; search fields are asked about; repairs touch only bound fields; loose context entries are asked about",
+    "judgment-bound.spec.ts: a form without a judgment field is treated like any other; nothing is taken back; required boxes come with the approval; an approval on the way to the form names the unanswered requirement",
+    "judgment-screens.spec.ts: after 'Save and add another' the answer stands, or the run stops when the form no longer holds it; a saved screen's values are in the next approval as not visible",
+    "judgment-stored.spec.ts: asHeldNow has no 'later' flag; 'unread' is a mark beside the source and no longer a source",
+    "trust.spec.ts and undo.spec.ts: a box the repair used to tick is ticked by the person in the approval; fills are bound to a requirement",
+    "targets.spec.js: a person plays on all five applications; the questions are listed by field name, the boxes counted, and no value of the rules may lack its requirement",
+    "engine, epics, demo-advanced, demo-judgment, demo-trust: the CRM no longer asks for the opportunity's name (4 fields instead of 5; 8 values to put back instead of 9); demo-judgment also answers a second ERP question and checks for a name that is kept",
+    "decider-browser.spec.js: the assistant's confirmation is a box to tick, and Visibility is asked about",
+    "employee.spec.js: the amount the person typed is listed as already in the form and not as left"
+   ]
+  }
  }
 ]

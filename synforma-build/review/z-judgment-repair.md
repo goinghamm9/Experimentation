@@ -302,6 +302,37 @@ end (the critical finding, R4-C1). It decides the findings it names, also agains
 What this section does not do is the subject of the stage after (`designs/source-or-ask.stage1.md`): a bound value
 is still what a rule derived from its requirement. There, a value has a source or is a draft the person takes.
 
+### X. Added on 1 January at 11:57 UTC, after the fourth repair: the two points it asked about
+
+The fourth repair (`2c89d2e`) built section V: all 41 findings fixed, each with a check, 1,887 unit checks in 16
+spec files, and the full browser run passes (one check of the employee spec failed once and passed on its retry).
+It put two questions to the coordinator. Both answers change what it built, and both are small.
+
+1. **A person's answer to a judgment field that cannot be read back stops an agent run in front of the commit.**
+   V6 said what the approval shows for a value that cannot be read at that moment. It did not mean that the run
+   goes on, and for a judgment that was the coordinator's omission: on a one-way wizard whose later screen changes
+   an answer, the approval listed the answer as "entered earlier, not visible here" and another value went out,
+   which is the fourth round's critical finding again. So: when, right before a commit, a person's answer to a
+   judgment field can be read nowhere (not on its screen, not behind a tab that opens without changing a value,
+   not on a review screen), an agent run stops there, whether or not somebody would approve. It says that it
+   cannot see whether the form still holds the answer for that field, and the person finishes the step. The line
+   "entered earlier on <screen>, not visible here" stays for every value that is not a person's answer to a
+   judgment field. The fourth round's control case (a one-way wizard whose second screen changes the
+   decision-maker) ends abandoned with nothing sent, as it did before section V.
+2. **The screen's own heading is told by structure.** V5 left one exclusion, the heading of the whole page. The
+   repair read that literally, so a wizard step called "Step 4 of 4 · Review" made every field on it a judgment
+   field, and bound fields were put to the person on the updated interfaces (Note to customer, Policy name,
+   Justification, Data retention). A wizard shows one step at a time, and the step's heading stands over every
+   field of the screen as a page's heading does. So: a heading under which every field of the screen stands is the
+   screen's own and no group, whatever it says. A heading under which only some of the screen's fields stand is a
+   group and is read. A fieldset's legend and a group named by `aria-label` or `aria-labelledby` are always groups
+   and always read, also when they hold every field. No word decides which is which. Say the limit in
+   `docs/ENGINE.md`: on a screen whose every field stands under one heading, that heading's words are not read.
+   Measure the default runs again on both interface versions and report the fields asked and the boxes, before and
+   after this point.
+
+Everything else section V decided stands as the fourth repair built it.
+
 ## The question itself
 
 - Options the application has disabled are not offered and are refused as an answer; `driver.select` refuses a
