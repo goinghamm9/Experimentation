@@ -93,6 +93,18 @@ differs from the text below, from stage 1, or from the suggested fix of a findin
     is in force; a ruled one says "ruled by you". The activity table has a row for the decision model; the rule
     readers make no calls and have none, and a line says so.
 
+**E. The branch this repair works on.**
+
+20. Before this repair the coordinator merged the judgment rule's final state into the wiring branch (sections V
+    and X of `review/z-judgment-repair.md`). It changed the runner, the question, the approval (a box on the
+    commit screen is a box the person ticks there), the employee guide's two ways of running, the rules' planner,
+    and how a field's groups are read. `docs/review/ensemble-wiring-merge.md` in the working copy says what
+    conflicted and lists the five checks of `verify/ensemble.spec.ts` that fail on the merged branch. They are part
+    of this repair: the core and the shared guard change to read what the judgment rule now does, the judgment
+    rule does not change. The earlier instruction to leave the runner and the two dialogs alone was for the
+    builders, while that work was in flight; the repair may change a caller of the runner, and the one door of
+    point 3 is its to build. It still changes nothing of what the judgment rule decides.
+
 ## Goal
 
 A program can be planned by several readers. Where they agree, the plan is what it would have been. Where they
